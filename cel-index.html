@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function () {
+      var q = window.location.search;
+      if (q.indexOf("cel=1") === -1 && window.innerWidth > 767) {
+        window.location.replace("index.html" + q + window.location.hash);
+      }
+    })();
+  </script>
+  <title>Encardomy — Tareas, presentaciones, escritos e impresiones</title>
+  <meta name="description" content="Presentaciones electrónicas desde $143.84 MXN, trabajos escritos e impresiones escolares desde $3 MXN por hoja, listos para entregar.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://encardomy.shaminket.com/">
+  <meta name="theme-color" content="#2D7FF9">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Encardomy">
+  <meta property="og:title" content="Encardomy — Tareas, presentaciones, escritos e impresiones">
+  <meta property="og:description" content="Presentaciones electrónicas desde $143.84 MXN, trabajos escritos e impresiones escolares desde $3 MXN por hoja, listos para entregar.">
+  <meta property="og:url" content="https://encardomy.shaminket.com/">
+  <meta property="og:image" content="https://encardomy.shaminket.com/assets/images/encardomy.png">
+  <meta property="og:image:alt" content="Encardomy — Presentaciones, escritos e impresiones escolares">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Encardomy — Tareas, presentaciones, escritos e impresiones">
+  <meta name="twitter:description" content="Presentaciones electrónicas desde $143.84 MXN, trabajos escritos e impresiones escolares desde $3 MXN por hoja, listos para entregar.">
+  <meta name="twitter:image" content="https://encardomy.shaminket.com/assets/images/encardomy.png">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/encardomy-logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/template.css">
+  <link rel="stylesheet" href="css/cel.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "@id": "https://encardomy.shaminket.com/#organization",
+        "name": "Encardomy",
+        "url": "https://encardomy.shaminket.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://encardomy.shaminket.com/assets/images/encardomy.png"
+        },
+        "parentOrganization": {
+          "@type": "Organization",
+          "name": "ShaMynKet"
+        },
+        "description": "Presentaciones electrónicas, trabajos escritos, impresiones escolares, cursos y recursos educativos en México.",
+        "areaServed": {
+          "@type": "Country",
+          "name": "México"
+        },
+        "sameAs": [
+          "https://www.youtube.com/channel/UC13BVwQruCNdulTFxbm_MaQ",
+          "https://encardomy.substack.com/"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://encardomy.shaminket.com/#website",
+        "name": "Encardomy",
+        "url": "https://encardomy.shaminket.com/",
+        "inLanguage": "es-MX",
+        "publisher": {
+          "@id": "https://encardomy.shaminket.com/#organization"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="cel-page">
+
+  <header class="site-nav" aria-label="Navegación principal">
+    <div class="site-nav-inner">
+      <a href="index.html" class="nav-brand" data-nav-home aria-label="Encardomy inicio">
+        <img src="assets/icons/encardomy-logo.svg" alt="Encardomy">
+      </a>
+
+      <nav class="nav-links" aria-label="Menú principal">
+        <a href="tienda.html" class="nav-link" data-toggle-tienda aria-expanded="false" aria-controls="drawer-tienda">Tienda</a>
+        <a href="presentaciones.html" class="nav-link">Presentaciones</a>
+        <a href="escritos.html" class="nav-link">Escritos</a>
+        <a href="imprimir.html" class="nav-link">Imprimir</a>
+        <a href="herramientas.html" class="nav-link">Herramientas</a>
+        <a href="blog.html" class="nav-link">Blog</a>
+        <a href="cursos.html" class="nav-link">Cursos</a>
+        <a href="encardomy.html" class="nav-link">Encardomy</a>
+      </nav>
+
+      <div class="nav-right-actions">
+        <button type="button" class="nav-icon-btn" data-toggle-search aria-label="Buscar en Encardomy" aria-expanded="false" aria-controls="drawer-search">
+          <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="nav-icon-btn nav-mobile-toggle" data-toggle-mobile aria-label="Abrir menú" aria-expanded="false" aria-controls="drawer-mobile">
+          <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <!-- Desplegable Tienda -->
+  <section id="drawer-tienda" class="nav-drawer" aria-label="Gama de productos de Encardomy">
+    <div class="nav-drawer-inner">
+      <div class="tienda-grid">
+        <a href="tienda.html" class="tienda-item tienda-item-all">
+          <strong>Ver toda la Tienda</strong>
+          <span>Explora nuestra gama completa de productos y servicios.</span>
+        </a>
+        <a href="presentaciones.html" class="tienda-item">
+          <strong>Presentaciones</strong>
+          <span>Diapositivas listas para exponer con estructura clara.</span>
+        </a>
+        <a href="escritos.html" class="tienda-item">
+          <strong>Escritos</strong>
+          <span>Ensayos, resúmenes, guías y trabajos bien ordenados.</span>
+        </a>
+        <a href="imprimir.html" class="tienda-item">
+          <strong>Imprimir</strong>
+          <span>Paquetes en blanco y negro desde tu enlace de Google Drive.</span>
+        </a>
+        <a href="voy-por-ti.html" class="tienda-item">
+          <strong>Voy por ti</strong>
+          <span>Asisto a tu teatro, museo o cine escolar y te entrego evidencia y resumen.</span>
+        </a>
+        <a href="asesoria.html" class="tienda-item">
+          <strong>Asesorías 1 a 1</strong>
+          <span>Videollamada para revisar tu presentación, ensayar tu exposición o destrabar tu trabajo.</span>
+        </a>
+        <a href="cursos.html" class="tienda-item">
+          <strong>Cursos</strong>
+          <span>Aprende a hacer mejores tareas, presentaciones y proyectos.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Buscador inteligente con filtros y tolerancia a errores -->
+  <section id="drawer-search" class="nav-drawer" aria-label="Buscar en Encardomy">
+    <div class="nav-drawer-inner">
+      <div class="search-input-wrap">
+        <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input
+          type="search"
+          id="enc-search-input"
+          class="search-input"
+          placeholder="Buscar tareas, presentaciones, unir PDF, imprimir, cursos..."
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="search-filters" role="group" aria-label="Filtrar por categoría">
+        <button type="button" class="filter-pill is-active" data-search-filter="Todo">Todo</button>
+        <button type="button" class="filter-pill" data-search-filter="Tienda">Tienda</button>
+        <button type="button" class="filter-pill" data-search-filter="Presentaciones">Presentaciones</button>
+        <button type="button" class="filter-pill" data-search-filter="Escritos">Escritos</button>
+        <button type="button" class="filter-pill" data-search-filter="Imprimir">Imprimir</button>
+        <button type="button" class="filter-pill" data-search-filter="Herramientas">Herramientas</button>
+        <button type="button" class="filter-pill" data-search-filter="Blog">Blog</button>
+        <button type="button" class="filter-pill" data-search-filter="Cursos">Cursos</button>
+        <button type="button" class="filter-pill" data-search-filter="Encardomy">Encardomy</button>
+      </div>
+
+      <p id="enc-search-status" class="search-status"></p>
+      <div id="enc-search-results" class="search-results"></div>
+    </div>
+  </section>
+
+  <!-- Menú desplegable en tablet y celular -->
+  <section id="drawer-mobile" class="nav-drawer" aria-label="Menú móvil">
+    <div class="nav-drawer-inner">
+      <div class="mobile-nav-list">
+        <a href="tienda.html" class="mobile-nav-link">Tienda</a>
+        <a href="presentaciones.html" class="mobile-nav-link">Presentaciones</a>
+        <a href="escritos.html" class="mobile-nav-link">Escritos</a>
+        <a href="imprimir.html" class="mobile-nav-link">Imprimir</a>
+        <a href="asesoria.html" class="mobile-nav-link">Asesorías 1 a 1</a>
+        <a href="herramientas.html" class="mobile-nav-link">Herramientas</a>
+        <a href="blog.html" class="mobile-nav-link">Blog</a>
+        <a href="cursos.html" class="mobile-nav-link">Cursos</a>
+        <a href="encardomy.html" class="mobile-nav-link">Encardomy</a>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- SECCIÓN 1: PORTADA (Metodología 3P · Fondo Blanco Puro #FFFFFF + imagen de fondo) -->
+    <section class="section section-white hero-section" aria-label="Portada de Encardomy">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title">Tus tareas, presentaciones e impresiones listas para entregar</h1>
+          <p class="hero-urgency">
+            <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M8.5 12.5l2.3 2.3 4.7-5.1"></path>
+            </svg>
+            <span>¡Estás a un pedido de lograrlo! Cupos limitados cada día.</span>
+          </p>
+          <div class="actions">
+            <a href="tienda.html" class="btn btn-primary">Ver todos los servicios</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: PRESENTACIONES (Estilo Apple + claridad 3P · Fondo Azul Marino #12386A) -->
+    <section id="presentaciones" class="section section-navy showcase-section" aria-label="Presentaciones Encardomy">
+      <div class="container showcase-inner">
+        <div class="showcase-header">
+          <h2 class="showcase-title">Presentaciones</h2>
+          <p class="showcase-subtitle">
+            Más de 3 formatos diseñados desde cero para que expongas con seguridad, desde $143.84 MXN.
+          </p>
+          <div class="actions showcase-actions">
+            <a href="presentaciones.html" class="btn btn-primary">Más información</a>
+            <a href="cotizar-presentacion.html" class="btn btn-secondary">Cotizar presentación</a>
+          </div>
+        </div>
+
+        <a href="presentaciones.html" class="showcase-stage" aria-label="Ir a la página de Presentaciones">
+
+
+          <!-- Diapositiva central protagonista: Formato 20 x 20 -->
+          <div class="slide-mockup slide-center">
+            <div class="slide-top-bar">
+              <span class="slide-badge slide-badge-blue">Formato 20 × 20</span>
+              <span class="slide-ready">
+                <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M8.5 12.5l2.3 2.3 4.7-5.1"></path>
+                </svg>
+                Lista para exponer
+              </span>
+            </div>
+            <h3 class="slide-center-heading">Menos texto, más impacto al presentar</h3>
+            <div class="slide-center-accent"></div>
+            <ul class="slide-center-list">
+              <li>
+                <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Jerarquía visual clara en cada diapositiva</span>
+              </li>
+              <li>
+                <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Archivo editable + versión lista en PDF</span>
+              </li>
+              <li>
+                <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Diseño hecho a la medida de tu tema</span>
+              </li>
+            </ul>
+          </div>
+
+        </a>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: ESCRITOS (Estilo banner horizontal Apple · Fondo Gris Claro #EEF2F7) -->
+    <section id="escritos" class="section section-soft escritos-banner" aria-label="Trabajos escritos Encardomy">
+      <div class="container escritos-grid">
+        <a href="escritos.html" class="doc-card doc-card-left" aria-hidden="true" tabindex="-1">
+          <div class="doc-corner"></div>
+          <span class="doc-pill doc-pill-blue">Ensayo</span>
+          <div class="doc-line doc-line-title"></div>
+          <div class="doc-line"></div>
+          <div class="doc-line"></div>
+          <div class="doc-line doc-line-short"></div>
+          <div class="doc-footer-tag">
+            <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M8.5 12.5l2.3 2.3 4.7-5.1"></path>
+            </svg>
+            <span>Redacción clara</span>
+          </div>
+        </a>
+
+        <div class="escritos-center">
+          <h2 class="escritos-title">Escritos</h2>
+          <p class="escritos-subtitle">
+            Ensayos, resúmenes, guías e investigaciones con estructura ordenada y listos para entregar.
+          </p>
+          <div class="actions showcase-actions">
+            <a href="escritos.html" class="btn btn-primary">Más información</a>
+          </div>
+        </div>
+
+        <a href="escritos.html" class="doc-card doc-card-right" aria-hidden="true" tabindex="-1">
+          <div class="doc-corner"></div>
+          <span class="doc-pill doc-pill-navy">Guía / Resumen</span>
+          <div class="doc-line doc-line-title"></div>
+          <div class="doc-line"></div>
+          <div class="doc-line doc-line-short"></div>
+          <div class="doc-footer-tag">
+            <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M8.5 12.5l2.3 2.3 4.7-5.1"></path>
+            </svg>
+            <span>Word y PDF</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: IMPRESIONES + VOY POR TI (Bloque doble estilo Apple · Fondo Blanco Puro #FFFFFF) -->
+    <section class="section-white apple-grid-section" aria-label="Impresiones y Voy por ti">
+      <div class="apple-grid">
+        <!-- Bloque 1: Impresiones (Azul Eléctrico #2D7FF9) -->
+        <article class="promo-tile promo-blue">
+          <div class="promo-copy">
+            <h2 class="promo-title">Impresiones</h2>
+            <p class="promo-subtitle">
+              Manda tu enlace de Drive y recibe tus hojas en blanco y negro desde $3 MXN por hoja.
+            </p>
+            <div class="actions showcase-actions">
+              <a href="imprimir.html" class="btn btn-primary">Más información</a>
+            </div>
+          </div>
+          <a href="imprimir.html" class="promo-visual" aria-label="Ir a Impresiones">
+            <div class="visual-print">
+              <div class="visual-print-sheet">
+                <span class="visual-print-badge">Desde $3 MXN / hoja</span>
+                <div class="visual-print-lines">
+                  <span></span>
+                  <span></span>
+                  <span class="short"></span>
+                </div>
+                <span class="visual-print-foot">Envío rápido por Google Drive</span>
+              </div>
+            </div>
+          </a>
+        </article>
+
+        <!-- Bloque 2: Voy por ti (Azul Marino #12386A) -->
+        <article class="promo-tile promo-navy">
+          <div class="promo-copy">
+            <h2 class="promo-title">Voy por ti</h2>
+            <p class="promo-subtitle">
+              Asisto a tu teatro, museo o cine escolar y te entrego evidencia y resumen listos.
+            </p>
+            <div class="actions showcase-actions">
+              <a href="voy-por-ti.html" class="btn btn-primary">Más información</a>
+            </div>
+          </div>
+          <a href="voy-por-ti.html" class="promo-visual" aria-label="Ir a Voy por ti">
+            <div class="visual-ticket">
+              <div class="visual-ticket-top">
+                <span>TEATRO • MUSEO • CINE</span>
+              </div>
+              <div class="visual-ticket-body">
+                <strong>Asistencia escolar completa</strong>
+                <div class="visual-ticket-checks">
+                  <span>
+                    <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Evidencia fotográfica
+                  </span>
+                  <span>
+                    <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Resumen para entregar
+                  </span>
+                </div>
+              </div>
+            </div>
+          </a>
+        </article>
+
+        <!-- Bloque 3 ancho completo: Asesorías 1 a 1 (Gris Claro #EEF2F7) -->
+        <article class="promo-tile promo-soft promo-wide">
+          <div class="promo-copy">
+            <h2 class="promo-title">Asesorías 1 a 1</h2>
+            <p class="promo-subtitle">
+              Videollamada directa para revisar tu presentación, aclarar dudas o ensayar antes de exponer, con la duración que necesites.
+            </p>
+            <div class="actions showcase-actions">
+              <a href="asesoria.html" class="btn btn-primary">Más información</a>
+            </div>
+          </div>
+          <a href="asesoria.html" class="promo-visual" aria-label="Ir a Asesorías 1 a 1">
+            <div class="visual-video">
+              <span class="visual-video-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" style="fill:none;stroke:#FFFFFF;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-left:0;">
+                  <rect x="3" y="6" width="13" height="12" rx="2"></rect>
+                  <path d="M16 10l5-3v10l-5-3"></path>
+                </svg>
+              </span>
+              <div class="visual-video-info">
+                <strong>Sesión 1 a 1 por videollamada</strong>
+                <span>Duración a tu medida · En vivo</span>
+              </div>
+            </div>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: CURSOS (Pantalla completa exclusiva · Fondo Verde Menta #21C98D) -->
+    <section id="cursos" class="section section-mint cursos-fullscreen" aria-label="Cursos de Encardomy">
+      <div class="container cursos-grid">
+        <div class="cursos-copy">
+          <h2 class="cursos-title">Cursos</h2>
+          <p class="cursos-subtitle">
+            Clases prácticas para dominar presentaciones, trabajos escolares y herramientas que te ahorran horas cada semana.
+          </p>
+          <div class="actions">
+            <a href="cursos.html" class="btn btn-primary">Ver cursos</a>
+          </div>
+        </div>
+
+        <a href="cursos.html" class="cursos-visual" aria-label="Explorar los cursos de Encardomy">
+          <img src="assets/images/cursos-birrete-cel.png" loading="lazy" decoding="async" alt="Birrete, cuadernos, gráfica de presentaciones y video de cursos Encardomy" class="cursos-art">
+        </a>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 6: BLOQUE HUMANO (Estilo Mercatitlán con identidad Encardomy · Fondo Blanco Puro #FFFFFF) -->
+    <section id="sobre-diego" class="section section-white about-section" aria-label="Quién está detrás de Encardomy">
+      <div class="container about-inner">
+        <div class="about-header">
+          <h2 class="about-title">¡Qué onda! Yo soy Diego</h2>
+          <div class="about-accent" aria-hidden="true"></div>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-copy">
+            <ul class="about-list">
+              <li>
+                <svg class="enc-icon about-icon-blue" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path>
+                  <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>
+                </svg>
+                <span>Fundador de <strong>Encardomy</strong> y del ecosistema <strong>ShaMynKet</strong>, creado para hacer tus entregas escolares más claras y sin estrés.</span>
+              </li>
+              <li>
+                <svg class="enc-icon about-icon-blue" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+                  <path d="M8 20h8M12 16v4"></path>
+                </svg>
+                <span>Llevo <strong>más de 12 años mejorando metodologías en presentaciones electrónicas</strong> para que pararte a exponer se sienta ligero y seguro.</span>
+              </li>
+              <li>
+                <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M8.5 12.5l2.3 2.3 4.7-5.1"></path>
+                </svg>
+                <span>Con Encardomy hemos entregado <strong>más de 23,679 trabajos</strong> y apoyado a <strong>más de 13,653 alumnos satisfechos</strong>.</span>
+              </li>
+              <li>
+                <svg class="enc-icon about-icon-blue" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="12" rx="2"></rect>
+                  <path d="M2 19h20"></path>
+                </svg>
+                <span>Apasionado por la <strong>tecnología</strong>, el diseño limpio y crear herramientas digitales prácticas que te ahorran horas.</span>
+              </li>
+              <li>
+                <svg class="enc-icon about-icon-mint" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"></path>
+                </svg>
+                <span>Amante de la <strong>pizza</strong>, la buena música y fiel seguidor del <strong>Cruz Azul</strong> (y sí, para mí Cristiano Ronaldo es el mejor).</span>
+              </li>
+            </ul>
+
+            <a href="encardomy.html" class="about-more-link">Conoce más sobre Encardomy</a>
+          </div>
+
+          <div class="about-media">
+            <div class="about-circle">
+              <div class="about-placeholder" aria-hidden="true">
+                <svg class="enc-icon" viewBox="0 0 24 24">
+                  <circle cx="12" cy="8" r="4"></circle>
+                  <path d="M5 20a7 7 0 0 1 14 0"></path>
+                </svg>
+                <strong>Tu foto o video aquí</strong>
+                <span>Guárdalo en assets/images/diego.jpg</span>
+              </div>
+              <img
+                src="assets/images/diego.jpg" loading="lazy" decoding="async"
+                alt="Diego, fundador de Encardomy"
+                class="about-photo"
+                onerror="this.style.display='none'"
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 7: FRANJA DE CONFIANZA CON CIFRAS REALES (Fondo Azul Eléctrico #2D7FF9) -->
+    <section class="section section-blue trust-strip" aria-label="Resultados de Encardomy">
+      <div class="container trust-inner">
+        <h2 class="trust-heading">Respaldado por entregas reales</h2>
+        <div class="trust-stats">
+          <div class="trust-stat">
+            <strong data-count-target="23679" data-count-prefix="+" data-count-sep="true">+23,679</strong>
+            <span>Trabajos entregados</span>
+          </div>
+          <div class="trust-stat">
+            <strong data-count-target="12" data-count-prefix="+" data-count-suffix=" años">+12 años</strong>
+            <span>Mejorando metodologías en presentaciones</span>
+          </div>
+          <div class="trust-stat">
+            <strong data-count-target="13653" data-count-prefix="+" data-count-sep="true">+13,653</strong>
+            <span>Alumnos satisfechos</span>
+          </div>
+          <div class="trust-stat">
+            <strong data-count-target="13" data-count-prefix="+" data-count-suffix=" años">+13 años</strong>
+            <span>Realizando los mejores trabajos</span>
+          </div>
+          <div class="trust-stat">
+            <strong data-count-target="5" data-count-prefix="+" data-count-suffix=" años">+5 años</strong>
+            <span>Dominando la IA</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 8: CANAL DE YOUTUBE EDUCATIVO (Estilo Mercatitlán · Fondo Gris Claro #EEF2F7) -->
+    <section id="youtube" class="section section-soft yt-section" aria-label="Canal de YouTube de Encardomy">
+      <div class="container yt-inner">
+        <div class="yt-header">
+          <h2 class="yt-title">Aprende gratis en nuestro canal de YouTube</h2>
+          <p class="yt-subtitle">
+            Resúmenes claros y directos para repasar tus materias y llegar seguro a tu clase o examen.
+          </p>
+        </div>
+
+        <div class="yt-grid">
+          <a href="https://youtu.be/c5g2YzyUgOg" target="_blank" rel="noopener noreferrer" class="yt-card">
+            <div class="yt-thumb-wrap">
+              <img data-yt-id="c5g2YzyUgOg" alt="Las 3 Leyes de Kepler: Entiéndelas en Menos de 8 Minutos" class="yt-thumb" loading="lazy">
+              <span class="yt-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"></polygon></svg>
+              </span>
+            </div>
+            <div class="yt-card-body">
+              <h3>Las 3 Leyes de Kepler: Entiéndelas en Menos de 8 Minutos</h3>
+            </div>
+          </a>
+
+          <a href="https://youtu.be/FpkerCTSYuE" target="_blank" rel="noopener noreferrer" class="yt-card">
+            <div class="yt-thumb-wrap">
+              <img data-yt-id="FpkerCTSYuE" alt="Movimientos de 1968" class="yt-thumb" loading="lazy">
+              <span class="yt-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"></polygon></svg>
+              </span>
+            </div>
+            <div class="yt-card-body">
+              <h3>Movimientos de 1968</h3>
+            </div>
+          </a>
+
+          <a href="https://youtu.be/7Zkz0JtXpp4" target="_blank" rel="noopener noreferrer" class="yt-card">
+            <div class="yt-thumb-wrap">
+              <img data-yt-id="7Zkz0JtXpp4" alt="Protesta e Identidad" class="yt-thumb" loading="lazy">
+              <span class="yt-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"></polygon></svg>
+              </span>
+            </div>
+            <div class="yt-card-body">
+              <h3>Protesta e Identidad</h3>
+            </div>
+          </a>
+
+          <a href="https://youtu.be/YYZOYGfxdSY" target="_blank" rel="noopener noreferrer" class="yt-card">
+            <div class="yt-thumb-wrap">
+              <img data-yt-id="YYZOYGfxdSY" alt="Resumen de Historia Universal y Nelson Mandela" class="yt-thumb" loading="lazy">
+              <span class="yt-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19"></polygon></svg>
+              </span>
+            </div>
+            <div class="yt-card-body">
+              <h3>¿Qué fue el Apartheid en Sudáfrica? Resumen Fácil + Nelson Mandela</h3>
+            </div>
+          </a>
+        </div>
+
+        <div class="actions showcase-actions yt-actions">
+          <a href="blog.html" class="btn btn-primary">Ver todos los videos</a>
+          <a href="https://www.youtube.com/channel/UC13BVwQruCNdulTFxbm_MaQ" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Ir al canal de YouTube</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 9: NEWSLETTER MYNKARD (Split 50/50 estilo Mercatitlán · Azul Eléctrico #2D7FF9 + Blanco Puro #FFFFFF) -->
+    <section id="newsletter" class="newsletter-split" aria-label="Newsletter Mynkard de Encardomy">
+<div class="newsletter-copy">
+        <div class="newsletter-copy-inner">
+          <span class="cel-mynkard-pill">MYNKARD · Semanal y gratis</span>
+          <h2 class="newsletter-title">Nuestro newsletter: Mynkard</h2>
+          <p class="newsletter-desc">Herramientas de estudio, trucos de presentaciones y recursos de IA cada semana, sin relleno.</p>
+
+          <div class="newsletter-box">
+            <div class="newsletter-input-row">
+              <input
+                type="email"
+                id="mynkard-email"
+                class="newsletter-input"
+                placeholder="Escribe tu correo electrónico"
+                aria-label="Escribe tu correo electrónico"
+              >
+              <button type="button" id="mynkard-submit" class="newsletter-submit">Suscribirse</button>
+            </div>
+            <p class="newsletter-legal">
+              Al suscribirte, aceptas los
+              <a href="https://substack.com/tos" target="_blank" rel="noopener noreferrer">Términos de uso de Substack</a>, su
+              <a href="https://substack.com/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad</a> y su
+              <a href="https://substack.com/ccpa" target="_blank" rel="noopener noreferrer">aviso de recopilación de información</a>.
+            </p>
+          </div>
+
+          <p class="newsletter-archive">
+            Te enviaremos un correo a la semana. Si quieres leer los anteriores, entra aquí:
+            <a href="https://encardomy.substack.com/" target="_blank" rel="noopener noreferrer">biblioteca</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 10: BLOG (Estilo Mercatitlán · Fondo Gris Claro #EEF2F7) -->
+    <section id="blog" class="section section-soft blog-section" aria-label="Blog de Encardomy">
+      <div class="container blog-inner">
+        <div class="blog-header">
+          <h2 class="blog-title">Para aprender sin rodeos: Nuestro Blog</h2>
+          <div class="about-accent" aria-hidden="true"></div>
+          <p class="blog-subtitle">
+            Guías claras y prácticas que te ahorran horas al estudiar, redactar y exponer.
+          </p>
+        </div>
+
+        <div class="blog-grid">
+          <a href="blog.html" class="blog-card">
+            <div class="blog-cover blog-cover-blue">
+              <span class="blog-cover-pill">Presentaciones</span>
+              <span class="blog-cover-label">Guía práctica 20 × 20</span>
+            </div>
+            <div class="blog-card-body">
+              <h3>¿Cómo hacer una presentación 20 × 20 sin dormir a tu salón?</h3>
+              <p>
+                Descubre cómo organizar tus diapositivas con menos texto, jerarquía visual clara y una estructura lista para exponer sin nervios.
+              </p>
+            </div>
+          </a>
+
+          <a href="blog.html" class="blog-card">
+            <div class="blog-cover blog-cover-navy">
+              <span class="blog-cover-pill">Escritos</span>
+              <span class="blog-cover-label">Estructura paso a paso</span>
+            </div>
+            <div class="blog-card-body">
+              <h3>Cómo estructurar un ensayo escolar desde cero sin trabarte</h3>
+              <p>
+                Desde definir tu idea principal hasta cerrar con una conclusión sólida: el método directo para entregar trabajos bien ordenados.
+              </p>
+            </div>
+          </a>
+
+          <a href="blog.html" class="blog-card">
+            <div class="blog-cover blog-cover-mint">
+              <span class="blog-cover-pill">Herramientas PDF</span>
+              <span class="blog-cover-label">Listo para imprimir</span>
+            </div>
+            <div class="blog-card-body">
+              <h3>Cómo unir y preparar tus PDFs antes de mandarlos a imprimir</h3>
+              <p>
+                Evita errores de márgenes, archivos sueltos o páginas volteadas con estos pasos rápidos antes de entregar tus hojas.
+              </p>
+            </div>
+          </a>
+        </div>
+
+        <div class="actions showcase-actions blog-actions">
+          <a href="blog.html" class="btn btn-primary">Checa nuestro blog</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 11: CONTACTO RÁPIDO POR WHATSAPP (Estilo Mercatitlán · Fondo Blanco Puro #FFFFFF) -->
+    <section id="contacto" class="section section-white contact-section" aria-label="Contacto directo por WhatsApp">
+      <div class="container contact-inner">
+        <div class="contact-header">
+          <h2 class="contact-title">¿En qué te ayudamos hoy?</h2>
+          <div class="about-accent" aria-hidden="true"></div>
+        </div>
+
+        <form id="wa-contact-form" class="contact-card" novalidate>
+          <div class="contact-field">
+            <label for="wa-contact-service" class="contact-label">Servicio o tema</label>
+            <select id="wa-contact-service" class="contact-control contact-select">
+              <option value="Presentación electrónica" data-explore="presentaciones.html">Presentación electrónica</option>
+              <option value="Trabajo escrito o ensayo" data-explore="escritos.html">Trabajo escrito o ensayo</option>
+              <option value="Impresiones" data-explore="imprimir.html">Impresiones</option>
+              <option value="Voy por ti (teatro, museo o cine)" data-explore="voy-por-ti.html">Voy por ti (teatro, museo o cine)</option>
+              <option value="Asesoría 1 a 1 (videollamada)" data-explore="asesoria.html">Asesoría 1 a 1 (videollamada)</option>
+              <option value="Cursos o duda general" data-explore="cursos.html">Cursos o duda general</option>
+            </select>
+          </div>
+
+          <div class="contact-field">
+            <label for="wa-contact-message" class="contact-label">Mensaje</label>
+            <textarea
+              id="wa-contact-message"
+              class="contact-control contact-textarea"
+              rows="5"
+              placeholder="Cuéntanos tu tema, materia o fecha de entrega..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="contact-actions">
+            <button type="submit" class="btn btn-primary contact-submit">Enviar por WhatsApp</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- PIE DE PÁGINA (Fondo Azul Marino #12386A) -->
+  <footer class="site-footer" aria-label="Pie de página">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <span class="footer-logo-text">Encardomy</span>
+        <p>Presentaciones, trabajos escritos, impresiones y recursos educativos listos para entregar.</p>
+        <span class="footer-parent">Un proyecto de ShaMynKet</span>
+      </div>
+
+      <div class="footer-col">
+        <strong>Servicios</strong>
+        <ul>
+          <li><a href="tienda.html">Tienda</a></li>
+          <li><a href="presentaciones.html">Presentaciones</a></li>
+          <li><a href="escritos.html">Escritos</a></li>
+          <li><a href="imprimir.html">Imprimir</a></li>
+          <li><a href="voy-por-ti.html">Voy por ti</a></li>
+          <li><a href="asesoria.html">Asesorías 1 a 1</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <strong>Aprende y herramientas</strong>
+        <ul>
+          <li><a href="cursos.html">Cursos</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="herramientas.html">Herramientas PDF</a></li>
+          <li><a href="https://www.youtube.com/channel/UC13BVwQruCNdulTFxbm_MaQ" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <strong>Encardomy</strong>
+        <ul>
+          <li><a href="encardomy.html">Sobre nosotros</a></li>
+          <li><a href="https://wa.me/525571985641" data-wa-explore="tienda.html" target="_blank" rel="noopener">Dudas por WhatsApp</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>© 2026 Encardomy · Operado por ShaMynKet</span>
+      <span>Términos y condiciones sujetos a confirmación al cotizar.</span>
+    </div>
+  </footer>
+
+  <script src="js/nav.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+/* =========================================================
+   Encardomy — Hoja de estilos exclusiva para versión celular
+   Paleta oficial: #2D7FF9, #12386A, #FFFFFF, #21C98D, #40464F, #EEF2F7
+   ========================================================= */
+
+/* Hero móvil limpio y enfocado (Punto 1) */
+.cel-page .hero-section {
+  padding-top: 28px;
+  padding-bottom: 36px;
+}
+
+.cel-page .hero-grid {
+  gap: 28px;
+}
+
+.cel-page .hero-copy {
+  gap: 16px;
+}
+
+.cel-page .hero-title {
+  font-size: clamp(2rem, 8.2vw, 2.55rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+.cel-page .hero-urgency {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.cel-page .hero-copy .actions {
+  margin-top: 4px;
+}
+
+.cel-page .hero-copy .btn-primary {
+  width: 100%;
+  justify-content: center;
+  min-height: 52px;
+  font-size: 1rem;
+}
+
+/* Hero compacto sin tarjetas repetidas (Punto 2) */
+.cel-page .hero-section {
+  padding-top: 32px;
+  padding-bottom: 40px;
+}
+
+/* Evitar que el botón flotante de WhatsApp se corte a la derecha en pantallas angostas */
+.cel-page .wa-float {
+  right: 14px;
+  bottom: 16px;
+  max-width: calc(100vw - 28px);
+}
+
+/* === Punto 3: Secciones compactas al ~80% de pantalla celular === */
+
+/* Presentaciones: ~75-80% del viewport, solo tarjeta protagonista compacta */
+.cel-page .showcase-section {
+  padding: 40px 0 44px;
+}
+
+.cel-page .showcase-inner {
+  gap: 20px;
+}
+
+.cel-page .showcase-title {
+  font-size: clamp(1.85rem, 7.6vw, 2.25rem);
+  margin-bottom: 8px;
+}
+
+.cel-page .showcase-subtitle {
+  font-size: 0.94rem;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+
+.cel-page .showcase-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.cel-page .showcase-actions .btn {
+  padding: 12px 10px;
+  font-size: 0.88rem;
+  min-height: 44px;
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+.cel-page .showcase-stage {
+  padding: 0;
+  gap: 0;
+}
+
+.cel-page .slide-center {
+  padding: 18px 18px 16px;
+  border-radius: 20px;
+}
+
+.cel-page .slide-top-bar {
+  margin-bottom: 10px;
+}
+
+.cel-page .slide-center-heading {
+  font-size: 1.2rem;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+.cel-page .slide-center-accent {
+  margin-bottom: 12px;
+}
+
+.cel-page .slide-center-list {
+  gap: 8px;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+/* Escritos, Impresiones, Voy por ti y Asesorías: más esenciales y compactas */
+.cel-page .escritos-banner {
+  padding: 40px 0;
+}
+
+.cel-page .escritos-banner .section-title,
+.cel-page .apple-card-title {
+  font-size: clamp(1.7rem, 7vw, 2.05rem);
+  margin-bottom: 8px;
+}
+
+.cel-page .escritos-banner .section-subtitle,
+.cel-page .apple-card-desc {
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.cel-page .apple-grid-section {
+  padding: 20px 0 36px;
+}
+
+.cel-page .apple-grid {
+  gap: 16px;
+}
+
+.cel-page .apple-card {
+  padding: 28px 20px 24px;
+  border-radius: 24px;
+  min-height: auto;
+  gap: 16px;
+}
+
+.cel-page .apple-card-visual {
+  margin-top: 4px;
+}
+
+/* Cursos: ~75-80% del viewport, sin pills redundantes e ilustración proporcionada */
+.cel-page .cursos-fullscreen {
+  min-height: auto;
+  padding: 40px 0 36px;
+}
+
+.cel-page .cursos-grid {
+  gap: 20px;
+}
+
+.cel-page .cursos-title {
+  font-size: clamp(1.9rem, 7.6vw, 2.3rem);
+  margin-bottom: 8px;
+}
+
+.cel-page .cursos-subtitle {
+  font-size: 0.96rem;
+  line-height: 1.45;
+  margin-bottom: 18px;
+}
+
+.cel-page .cursos-visual {
+  max-width: 185px;
+  margin: 0 auto;
+}
+
+.cel-page .cursos-art {
+  width: 100%;
+  height: auto;
+}
+
+/* === Punto 4: Página fija sin movimiento lateral + Mynkard minimalista === */
+
+/* Bloqueo total de movimiento horizontal: página 100% fija en vertical */
+html:has(body.cel-page),
+body.cel-page {
+  overflow-x: clip !important;
+  width: 100%;
+  max-width: 100%;
+  overscroll-behavior-x: none;
+}
+
+.cel-page header,
+.cel-page main,
+.cel-page section,
+.cel-page footer,
+.cel-page .container {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Neutralizar desplazamientos laterales de animaciones en móvil */
+.cel-page [data-reveal],
+.cel-page .apple-card,
+.cel-page .slide-mockup {
+  transform: none !important;
+}
+
+/* Mynkard minimalista y compacto (solo lo indispensable) */
+.cel-page .newsletter-split {
+  display: block;
+  background-color: #FFFFFF;
+  min-height: auto;
+  padding: 36px 0;
+}
+
+.cel-page .newsletter-copy {
+  padding: 0 20px;
+  width: 100%;
+}
+
+.cel-page .newsletter-copy-inner {
+  max-width: 100%;
+  gap: 12px;
+}
+
+.cel-page .cel-mynkard-pill {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 980px;
+  background-color: #EEF2F7;
+  color: #12386A;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.cel-page .newsletter-title {
+  font-size: clamp(1.65rem, 6.8vw, 1.95rem);
+  line-height: 1.12;
+  margin: 0;
+}
+
+.cel-page .newsletter-desc {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.cel-page .newsletter-box {
+  padding: 14px;
+  border-radius: 18px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cel-page .newsletter-input-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.cel-page .newsletter-input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid #D9E2EC;
+  border-radius: 12px;
+  background-color: #FFFFFF;
+  font-size: 0.94rem;
+  box-sizing: border-box;
+}
+
+.cel-page .newsletter-submit {
+  width: 100%;
+  height: 46px;
+  border-radius: 12px;
+  font-size: 0.94rem;
+}
+
+.cel-page .newsletter-legal {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  margin-top: 8px;
+}
+
+.cel-page .newsletter-archive {
+  font-size: 0.84rem;
+  margin: 0;
+}
+
+/* Ajuste limpio del resto de secciones inferiores (Diego, stats, YouTube, Blog, Contacto) */
+.cel-page .about-section,
+.cel-page .trust-strip,
+.cel-page .yt-section,
+.cel-page .blog-section,
+.cel-page .contact-section {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
