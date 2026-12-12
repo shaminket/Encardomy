@@ -4,22 +4,61 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Encardomy — Tareas, presentaciones, escritos e impresiones</title>
-  <meta name="description" content="Presentaciones, trabajos escritos e impresiones escolares listas para entregar, desde $3 MXN por hoja en impresiones y $143.84 MXN en presentaciones.">
+  <meta name="description" content="Presentaciones electrónicas desde $143.84 MXN, trabajos escritos e impresiones escolares desde $3 MXN por hoja, listos para entregar.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://encardomy.shaminket.com/">
+  <meta name="theme-color" content="#2D7FF9">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Encardomy">
+  <meta property="og:title" content="Encardomy — Tareas, presentaciones, escritos e impresiones">
+  <meta property="og:description" content="Presentaciones electrónicas desde $143.84 MXN, trabajos escritos e impresiones escolares desde $3 MXN por hoja, listos para entregar.">
+  <meta property="og:url" content="https://encardomy.shaminket.com/">
+  <meta property="og:image" content="https://encardomy.shaminket.com/assets/images/encardomy.png">
+  <meta property="og:image:alt" content="Encardomy — Presentaciones, escritos e impresiones escolares">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Encardomy — Tareas, presentaciones, escritos e impresiones">
+  <meta name="twitter:description" content="Presentaciones electrónicas desde $143.84 MXN, trabajos escritos e impresiones escolares desde $3 MXN por hoja, listos para entregar.">
+  <meta name="twitter:image" content="https://encardomy.shaminket.com/assets/images/encardomy.png">
   <link rel="icon" type="image/svg+xml" href="assets/icons/encardomy-logo.svg">
   <link rel="stylesheet" href="css/template.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    "name": "Encardomy",
-    "parentOrganization": {
-      "@type": "Organization",
-      "name": "ShaMynKet"
-    },
-    "description": "Presentaciones electrónicas, trabajos escritos, impresiones escolares, cursos y recursos educativos en México.",
-    "sameAs": [
-      "https://www.youtube.com/channel/UC13BVwQruCNdulTFxbm_MaQ",
-      "https://encardomy.substack.com/"
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "@id": "https://encardomy.shaminket.com/#organization",
+        "name": "Encardomy",
+        "url": "https://encardomy.shaminket.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://encardomy.shaminket.com/assets/images/encardomy.png"
+        },
+        "parentOrganization": {
+          "@type": "Organization",
+          "name": "ShaMynKet"
+        },
+        "description": "Presentaciones electrónicas, trabajos escritos, impresiones escolares, cursos y recursos educativos en México.",
+        "areaServed": {
+          "@type": "Country",
+          "name": "México"
+        },
+        "sameAs": [
+          "https://www.youtube.com/channel/UC13BVwQruCNdulTFxbm_MaQ",
+          "https://encardomy.substack.com/"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://encardomy.shaminket.com/#website",
+        "name": "Encardomy",
+        "url": "https://encardomy.shaminket.com/",
+        "inLanguage": "es-MX",
+        "publisher": {
+          "@id": "https://encardomy.shaminket.com/#organization"
+        }
+      }
     ]
   }
   </script>
@@ -157,7 +196,7 @@
           <h1 class="hero-title">Tus tareas, presentaciones e impresiones listas para entregar</h1>
           <p class="hero-lead">Presentaciones, trabajos escritos e impresiones desde $3 MXN por hoja</p>
           <p class="hero-bio">
-            ¡Hola! Soy Diego. En Encardomy hemos hecho más de 3,000 trabajos con 10 años de experiencia en presentaciones electrónicas, convirtiendo tu entrega en la mejor del curso.
+            ¡Hola! Soy Diego. En Encardomy hemos entregado más de 23,679 trabajos con más de 12 años perfeccionando presentaciones electrónicas, convirtiendo tu entrega en la mejor del curso.
           </p>
           <p class="hero-urgency">
             <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
@@ -168,7 +207,6 @@
           </p>
           <div class="actions">
             <a href="tienda.html" class="btn btn-primary">Ver todos los servicios</a>
-            <a href="https://wa.me/525571985641" data-wa-explore="tienda.html" target="_blank" rel="noopener" class="btn btn-secondary">Cotizar por WhatsApp</a>
           </div>
         </div>
 
@@ -287,7 +325,7 @@
           </p>
           <div class="actions showcase-actions">
             <a href="presentaciones.html" class="btn btn-primary">Más información</a>
-            <a href="https://wa.me/525571985641" data-wa-explore="presentaciones.html" target="_blank" rel="noopener" class="btn btn-secondary">Pedir presentación</a>
+            <a href="cotizar-presentacion.html" class="btn btn-secondary">Cotizar presentación</a>
           </div>
         </div>
 
@@ -396,7 +434,6 @@
           </p>
           <div class="actions showcase-actions">
             <a href="escritos.html" class="btn btn-primary">Más información</a>
-            <a href="https://wa.me/525571985641" data-wa-explore="escritos.html" target="_blank" rel="noopener" class="btn btn-secondary">Pedir escrito</a>
           </div>
         </div>
 
@@ -429,7 +466,6 @@
             </p>
             <div class="actions showcase-actions">
               <a href="imprimir.html" class="btn btn-primary">Más información</a>
-              <a href="https://wa.me/525571985641" data-wa-explore="imprimir.html" target="_blank" rel="noopener" class="btn btn-secondary">Pedir impresiones</a>
             </div>
           </div>
           <a href="imprimir.html" class="promo-visual" aria-label="Ir a Impresiones">
@@ -456,7 +492,6 @@
             </p>
             <div class="actions showcase-actions">
               <a href="voy-por-ti.html" class="btn btn-primary">Más información</a>
-              <a href="https://wa.me/525571985641" data-wa-explore="voy-por-ti.html" target="_blank" rel="noopener" class="btn btn-secondary">Cotizar visita</a>
             </div>
           </div>
           <a href="voy-por-ti.html" class="promo-visual" aria-label="Ir a Voy por ti">
@@ -494,7 +529,6 @@
             </p>
             <div class="actions showcase-actions">
               <a href="asesoria.html" class="btn btn-primary">Más información</a>
-              <a href="https://wa.me/525571985641" data-wa-explore="asesoria.html" target="_blank" rel="noopener" class="btn btn-secondary">Agendar asesoría</a>
             </div>
           </div>
           <a href="asesoria.html" class="promo-visual" aria-label="Ir a Asesorías 1 a 1">
@@ -530,7 +564,6 @@
           </div>
           <div class="actions">
             <a href="cursos.html" class="btn btn-primary">Ver cursos</a>
-            <a href="https://wa.me/525571985641" data-wa-explore="cursos.html" target="_blank" rel="noopener" class="btn btn-secondary">Pedir informes</a>
           </div>
         </div>
 
@@ -563,14 +596,14 @@
                   <rect x="3" y="4" width="18" height="12" rx="2"></rect>
                   <path d="M8 20h8M12 16v4"></path>
                 </svg>
-                <span>Llevo <strong>10 años diseñando presentaciones electrónicas</strong> para que pararte a exponer se sienta ligero y seguro.</span>
+                <span>Llevo <strong>más de 12 años mejorando metodologías en presentaciones electrónicas</strong> para que pararte a exponer se sienta ligero y seguro.</span>
               </li>
               <li>
                 <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="12" r="9"></circle>
                   <path d="M8.5 12.5l2.3 2.3 4.7-5.1"></path>
                 </svg>
-                <span>Con Encardomy hemos realizado <strong>más de 3,000 trabajos</strong>, convirtiendo tareas pesadas en la mejor entrega del curso.</span>
+                <span>Con Encardomy hemos entregado <strong>más de 23,679 trabajos</strong> y apoyado a <strong>más de 13,653 alumnos satisfechos</strong>.</span>
               </li>
               <li>
                 <svg class="enc-icon about-icon-blue" viewBox="0 0 24 24" aria-hidden="true">
@@ -619,20 +652,24 @@
         <h2 class="trust-heading">Respaldado por entregas reales</h2>
         <div class="trust-stats">
           <div class="trust-stat">
-            <strong data-count-target="3000" data-count-prefix="+" data-count-sep="true">+3,000</strong>
+            <strong data-count-target="23679" data-count-prefix="+" data-count-sep="true">+23,679</strong>
             <span>Trabajos entregados</span>
           </div>
           <div class="trust-stat">
-            <strong data-count-target="10" data-count-suffix=" años">10 años</strong>
-            <span>En presentaciones</span>
+            <strong data-count-target="12" data-count-prefix="+" data-count-suffix=" años">+12 años</strong>
+            <span>Mejorando metodologías en presentaciones</span>
           </div>
           <div class="trust-stat">
-            <strong data-count-target="3" data-count-prefix="+">+3</strong>
-            <span>Formatos disponibles</span>
+            <strong data-count-target="13653" data-count-prefix="+" data-count-sep="true">+13,653</strong>
+            <span>Alumnos satisfechos</span>
           </div>
           <div class="trust-stat">
-            <strong data-count-target="100" data-count-suffix="%">100%</strong>
-            <span>Atención directa</span>
+            <strong data-count-target="13" data-count-prefix="+" data-count-suffix=" años">+13 años</strong>
+            <span>Realizando los mejores trabajos</span>
+          </div>
+          <div class="trust-stat">
+            <strong data-count-target="5" data-count-prefix="+" data-count-suffix=" años">+5 años</strong>
+            <span>Dominando la IA</span>
           </div>
         </div>
       </div>
@@ -904,7 +941,7 @@
         <strong>Encardomy</strong>
         <ul>
           <li><a href="encardomy.html">Sobre nosotros</a></li>
-          <li><a href="https://wa.me/525571985641" data-wa-explore="tienda.html" target="_blank" rel="noopener">WhatsApp directo</a></li>
+          <li><a href="https://wa.me/525571985641" data-wa-explore="tienda.html" target="_blank" rel="noopener">Dudas por WhatsApp</a></li>
         </ul>
       </div>
     </div>

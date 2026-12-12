@@ -5,6 +5,13 @@
  * - Buscador: tolera errores de ortografía, interpreta palabras clave y filtra por categoría.
  */
 (function () {
+  /* Arquitectura de dos números de WhatsApp:
+     - ENCARDOMY_WA_DUDAS: dudas generales (atendido por IA)
+     - ENCARDOMY_WA_PEDIDOS: pedidos pagados y entrega de Drive (atendido por humanos) */
+  window.ENCARDOMY_WA_DUDAS = window.ENCARDOMY_WA_DUDAS || '525571985641';
+  window.ENCARDOMY_WA_PEDIDOS = window.ENCARDOMY_WA_PEDIDOS || '525571985641';
+  var WA_DUDAS_URL = 'https://wa.me/' + window.ENCARDOMY_WA_DUDAS;
+
   var CATALOG = [
     {
       title: 'Tienda completa Encardomy',
@@ -406,7 +413,7 @@
 
     document.addEventListener('click', function (e) {
       var link = e.target.closest('a[href*="wa.me"]');
-      if (!link || link.id === 'wa-modal-go') return;
+      if (!link || link.id === 'wa-modal-go' || link.hasAttribute('data-wa-direct') || link.hasAttribute('data-thx-wa-direct')) return;
       e.preventDefault();
       var exploreHref = link.getAttribute('data-wa-explore') || 'tienda.html';
       openWaModal(link.getAttribute('href'), exploreHref);
@@ -548,11 +555,7 @@
           navigator.clipboard.writeText(draftText).catch(function () {});
         }
 
-        var baseWa = document.querySelector('a[href*="wa.me"]');
-        var waHref = baseWa ? baseWa.getAttribute('href') : '';
-        if (waHref) {
-          openWaModal(waHref, exploreHref);
-        }
+        openWaModal(WA_DUDAS_URL, exploreHref);
       });
     }
 
@@ -905,7 +908,7 @@
           feedback.innerHTML =
             '<div class="faq-feedback-wa">' +
             '  <span>Esa duda no está en la lista. Ya copiamos tu pregunta para que solo la pegues en WhatsApp y te respondamos directo.</span>' +
-            '  <a href="https://wa.me/525571985641" data-wa-explore="cotizar-presentacion.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Preguntar por WhatsApp</a>' +
+            '  <a href="' + WA_DUDAS_URL + '" data-wa-explore="cotizar-presentacion.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Preguntar por WhatsApp</a>' +
             '</div>';
         }
       });
@@ -1689,7 +1692,7 @@
     /* Página de confirmación post-pago (gracias.html) */
     document.querySelectorAll('[data-thx-root]').forEach(function (root) {
       var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
-      var WA_BASE = 'https://wa.me/525571985641';
+      var WA_BASE = 'https://wa.me/' + (window.ENCARDOMY_WA_PEDIDOS || '525571985641');
 
       var badgeEl = root.querySelector('[data-thx-badge]');
       var titleEl = root.querySelector('[data-thx-title]');
@@ -1863,5 +1866,36 @@
         });
       }
     });
+
+    /* Botón flotante compacto y cerrable de dudas por WhatsApp */
+    (function initWaFloat() {
+      if (document.querySelector('[data-thx-root]') || document.getElementById('dev-pay-form')) return;
+      try {
+        if (window.sessionStorage.getItem('encardomy_wa_float_hidden') === '1') return;
+      } catch (e) {}
+
+      var wrap = document.createElement('div');
+      wrap.className = 'wa-float';
+      wrap.setAttribute('role', 'region');
+      wrap.setAttribute('aria-label', 'Dudas por WhatsApp');
+      wrap.innerHTML =
+        '<a href="' + WA_DUDAS_URL + '" class="wa-float-btn" data-wa-direct="true" target="_blank" rel="noopener noreferrer" aria-label="Resolver dudas por WhatsApp">' +
+        '  <svg class="wa-float-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' +
+        '  <span>¿Dudas?</span>' +
+        '</a>' +
+        '<button type="button" class="wa-float-close" aria-label="Ocultar botón de dudas" title="Ocultar">×</button>';
+
+      var closeBtn = wrap.querySelector('.wa-float-close');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+          wrap.remove();
+          try {
+            window.sessionStorage.setItem('encardomy_wa_float_hidden', '1');
+          } catch (e) {}
+        });
+      }
+
+      document.body.appendChild(wrap);
+    })();
   });
 })();

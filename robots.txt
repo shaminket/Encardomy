@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /gracias.html
+Disallow: /dev-pago-prueba.html
+Disallow: /backend/
+
+Sitemap: https://encardomy.shaminket.com/sitemap.xml
