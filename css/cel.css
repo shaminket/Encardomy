@@ -180,7 +180,7 @@
 }
 
 .cel-page .cursos-visual {
-  max-width: 185px;
+  max-width: 340px;
   margin: 0 auto;
 }
 
@@ -314,4 +314,97 @@ body.cel-page {
 .cel-page .contact-section {
   padding-top: 40px;
   padding-bottom: 40px;
+}
+
+/* === Punto 5: Centrado exacto de botones + imagen grande en Cursos === */
+
+/* Resetear min-width global de botones en móvil para evitar desbordes y desalineación */
+.cel-page .btn {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Centrar todos los contenedores de botones en secciones centradas */
+.cel-page .actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cel-page .hero-copy .actions .btn,
+.cel-page .escritos-banner .actions .btn,
+.cel-page .apple-card .actions .btn,
+.cel-page .cursos-copy .actions .btn,
+.cel-page .yt-actions .btn,
+.cel-page .blog-actions .btn,
+.cel-page .contact-section .actions .btn {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Presentaciones: dos botones perfectamente simétricos y centrados sin desbordar */
+.cel-page .showcase-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  align-items: stretch;
+}
+
+.cel-page .showcase-actions .btn {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 8px;
+  font-size: 0.85rem;
+  min-height: 46px;
+  white-space: nowrap;
+}
+
+/* Cursos: sin padding-left heredado, altura compacta y birrete grande cubriendo bien la zona verde */
+.cel-page .cursos-fullscreen {
+  min-height: auto;
+  padding: 36px 0 24px;
+}
+
+.cel-page .cursos-grid {
+  min-height: auto;
+  gap: 16px;
+}
+
+.cel-page .cursos-copy {
+  padding-left: 0;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.cel-page .cursos-copy .btn {
+  min-height: 48px;
+  padding: 12px 32px;
+  font-size: 1rem;
+  min-width: 190px;
+}
+
+.cel-page .cursos-visual {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.cel-page .cursos-art {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
 }
