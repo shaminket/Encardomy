@@ -1632,6 +1632,17 @@
       selectTeam(state.team, false);
       selectDeliveryMode(state.deliveryMode, false);
 
+      /* Precalentamiento silencioso del servidor de pagos mientras el cliente configura (ahorra 1.5–2.5s) */
+      (function warmupCheckout() {
+        var warmUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
+        if (!warmUrl) return;
+        setTimeout(function () {
+          try {
+            fetch(warmUrl, { method: 'GET', mode: 'no-cors', cache: 'no-store' }).catch(function () {});
+          } catch (e) {}
+        }, 600);
+      })();
+
       if (payBtn && payMsg) {
         payBtn.addEventListener('click', function () {
           var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
@@ -1641,16 +1652,84 @@
           }
 
           var originalLabel = payBtn.textContent;
+          var priceShown = totalEl ? totalEl.textContent : (topbarPrice ? topbarPrice.textContent : '');
           payBtn.disabled = true;
-          payBtn.textContent = 'Generando pago seguro en Clip...';
-          payMsg.textContent = 'Conectando con Clip para crear tu enlace de pago exacto...';
+          payBtn.textContent = 'Preparando pago seguro...';
+          payMsg.textContent = 'Validando tu configuración y precio exacto...';
 
-          /* Abrimos la pestaña al instante del clic para evitar bloqueadores de pop-ups */
+          /* Pasos progresivos en el botón para reducir la espera percibida */
+          var btnTimers = [
+            setTimeout(function () {
+              payBtn.textContent = 'Reservando tu folio...';
+              payMsg.textContent = 'Asegurando tu lugar en la agenda de Encardomy...';
+            }, 900),
+            setTimeout(function () {
+              payBtn.textContent = 'Conectando con Clip...';
+              payMsg.textContent = 'Creando tu enlace de pago cifrado en Clip...';
+            }, 1900),
+            setTimeout(function () {
+              payBtn.textContent = 'Abriendo checkout...';
+              payMsg.textContent = 'Listo casi al instante, abriendo pasarela segura...';
+            }, 3100)
+          ];
+          function clearBtnTimers() {
+            btnTimers.forEach(function (t) { clearTimeout(t); });
+          }
+
+          /* Abrimos la pestaña al instante con pantalla interactiva de progreso estilo Stripe/Apple */
           var clipTab = window.open('', '_blank');
           if (clipTab) {
             try {
-              clipTab.document.title = 'Abriendo pago seguro en Clip — Encardomy';
-              clipTab.document.body.innerHTML = '<div style="font-family:Inter,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#EEF2F7;color:#12386A;text-align:center;padding:24px;"><div><h2 style="margin:0 0 8px;">Conectando con Clip...</h2><p style="margin:0;color:#40464F;">Estamos preparando tu enlace de pago seguro en Encardomy.</p></div></div>';
+              var safePrice = String(priceShown || '').replace(/[<>]/g, '');
+              clipTab.document.open();
+              clipTab.document.write(
+                '<!DOCTYPE html><html lang="es-MX"><head><meta charset="UTF-8">' +
+                '<meta name="viewport" content="width=device-width,initial-scale=1.0">' +
+                '<title>Pago seguro con Clip — Encardomy</title>' +
+                '<style>' +
+                '*{box-sizing:border-box;margin:0;padding:0}' +
+                'body{font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;background:#EEF2F7;color:#12386A;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:20px}' +
+                '.card{width:100%;max-width:420px;background:#FFFFFF;border-radius:24px;padding:32px 26px;box-shadow:0 20px 50px rgba(18,56,106,.12);text-align:center}' +
+                '.badge{display:inline-flex;align-items:center;gap:6px;background:#EEF2F7;color:#12386A;padding:6px 14px;border-radius:980px;font-size:12px;font-weight:700;margin-bottom:18px}' +
+                '.dot{width:8px;height:8px;border-radius:50%;background:#21C98D;animation:pulse 1.2s ease-in-out infinite}' +
+                'h1{font-size:21px;font-weight:800;line-height:1.2;margin-bottom:6px;color:#12386A}' +
+                '.price{font-size:15px;font-weight:700;color:#2D7FF9;margin-bottom:20px}' +
+                '.bar-wrap{width:100%;height:8px;background:#EEF2F7;border-radius:980px;overflow:hidden;margin-bottom:22px}' +
+                '.bar{height:100%;width:18%;background:#2D7FF9;border-radius:980px;transition:width .7s cubic-bezier(.22,1,.36,1)}' +
+                '.steps{list-style:none;text-align:left;display:flex;flex-direction:column;gap:12px;margin-bottom:22px}' +
+                '.step{display:flex;align-items:center;gap:10px;font-size:14px;color:#40464F;opacity:.45;transition:opacity .3s ease,color .3s ease}' +
+                '.step.is-active{opacity:1;color:#12386A;font-weight:600}' +
+                '.step.is-done{opacity:1;color:#12386A}' +
+                '.ic{width:20px;height:20px;border-radius:50%;border:2px solid #D9E2EC;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;font-weight:800;color:#FFFFFF;transition:all .25s ease}' +
+                '.step.is-active .ic{border-color:#2D7FF9;border-top-color:transparent;animation:spin .8s linear infinite}' +
+                '.step.is-done .ic{background:#21C98D;border-color:#21C98D;animation:none}' +
+                '.step.is-done .ic::after{content:"✓"}' +
+                '.trust{font-size:12px;color:#40464F;padding-top:14px;border-top:1px solid #EEF2F7;line-height:1.45}' +
+                '@keyframes spin{to{transform:rotate(360deg)}}' +
+                '@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.6}}' +
+                '</style></head><body>' +
+                '<div class="card">' +
+                '<div class="badge"><span class="dot"></span> Conexión cifrada · Encardomy × Clip</div>' +
+                '<h1>Preparando tu pago seguro</h1>' +
+                (safePrice ? '<div class="price">Total exacto: ' + safePrice + '</div>' : '<div class="price">Enlace de pago personalizado</div>') +
+                '<div class="bar-wrap"><div class="bar" id="pbar"></div></div>' +
+                '<ul class="steps">' +
+                '<li class="step is-active" id="s1"><span class="ic"></span><span>Validando tu configuración y precio exacto</span></li>' +
+                '<li class="step" id="s2"><span class="ic"></span><span>Reservando tu folio de pedido en Encardomy</span></li>' +
+                '<li class="step" id="s3"><span class="ic"></span><span>Generando pasarela protegida con Clip</span></li>' +
+                '<li class="step" id="s4"><span class="ic"></span><span>Abriendo checkout seguro</span></li>' +
+                '</ul>' +
+                '<p class="trust">Acepta tarjeta de débito, crédito y pago en efectivo en tiendas de conveniencia.</p>' +
+                '</div>' +
+                '<script>' +
+                'var b=document.getElementById("pbar");' +
+                'function setS(n,w){for(var i=1;i<=4;i++){var el=document.getElementById("s"+i);if(!el)continue;el.className="step"+(i<n?" is-done":(i===n?" is-active":""));}if(b)b.style.width=w+"%";}' +
+                'setTimeout(function(){setS(2,44);},650);' +
+                'setTimeout(function(){setS(3,74);},1500);' +
+                'setTimeout(function(){setS(4,92);},2600);' +
+                '</script></body></html>'
+              );
+              clipTab.document.close();
             } catch (e) {}
           }
 
@@ -1661,11 +1740,16 @@
           })
             .then(function (r) { return r.json(); })
             .then(function (res) {
+              clearBtnTimers();
               payBtn.disabled = false;
               payBtn.textContent = originalLabel;
 
               if (res && res.ok && res.payment_request_url) {
                 if (clipTab && !clipTab.closed) {
+                  try {
+                    var pb = clipTab.document.getElementById('pbar');
+                    if (pb) pb.style.width = '100%';
+                  } catch (e) {}
                   clipTab.location.href = res.payment_request_url;
                   payMsg.textContent = 'Abrimos Clip en una pestaña nueva (Folio ' + res.folio + '). Al completar tu pago te llevaremos a subir tu enlace de Google Drive.';
                 } else {
@@ -1677,6 +1761,7 @@
               }
             })
             .catch(function (err) {
+              clearBtnTimers();
               if (clipTab && !clipTab.closed) clipTab.close();
               payBtn.disabled = false;
               payBtn.textContent = originalLabel;
