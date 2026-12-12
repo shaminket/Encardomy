@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda — Encardomy</title>
+  <meta name="description" content="Explora toda la gama de servicios de Encardomy: presentaciones, trabajos escritos, impresiones, Voy por ti y cursos.">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/encardomy-logo.svg">
+  <link rel="stylesheet" href="css/template.css">
+</head>
+<body>
+
+  <header class="site-nav" aria-label="Navegación principal">
+    <div class="site-nav-inner">
+      <a href="index.html" class="nav-brand" data-nav-home aria-label="Encardomy inicio">
+        <img src="assets/icons/encardomy-logo.svg" alt="Encardomy">
+      </a>
+
+      <nav class="nav-links" aria-label="Menú principal">
+        <a href="tienda.html" class="nav-link is-open" aria-current="page" data-toggle-tienda aria-expanded="false" aria-controls="drawer-tienda">Tienda</a>
+        <a href="presentaciones.html" class="nav-link">Presentaciones</a>
+        <a href="escritos.html" class="nav-link">Escritos</a>
+        <a href="imprimir.html" class="nav-link">Imprimir</a>
+        <a href="herramientas.html" class="nav-link">Herramientas</a>
+        <a href="blog.html" class="nav-link">Blog</a>
+        <a href="cursos.html" class="nav-link">Cursos</a>
+        <a href="encardomy.html" class="nav-link">Encardomy</a>
+      </nav>
+
+      <div class="nav-right-actions">
+        <button type="button" class="nav-icon-btn" data-toggle-search aria-label="Buscar en Encardomy" aria-expanded="false" aria-controls="drawer-search">
+          <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="nav-icon-btn nav-mobile-toggle" data-toggle-mobile aria-label="Abrir menú" aria-expanded="false" aria-controls="drawer-mobile">
+          <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <section id="drawer-tienda" class="nav-drawer" aria-label="Gama de productos de Encardomy">
+    <div class="nav-drawer-inner">
+      <div class="tienda-grid">
+        <a href="tienda.html" class="tienda-item tienda-item-all">
+          <strong>Ver toda la Tienda</strong>
+          <span>Explora nuestra gama completa de productos y servicios.</span>
+        </a>
+        <a href="presentaciones.html" class="tienda-item">
+          <strong>Presentaciones</strong>
+          <span>Diapositivas listas para exponer con estructura clara.</span>
+        </a>
+        <a href="escritos.html" class="tienda-item">
+          <strong>Escritos</strong>
+          <span>Ensayos, resúmenes, guías y trabajos bien ordenados.</span>
+        </a>
+        <a href="imprimir.html" class="tienda-item">
+          <strong>Imprimir</strong>
+          <span>Paquetes en blanco y negro desde tu enlace de Google Drive.</span>
+        </a>
+        <a href="voy-por-ti.html" class="tienda-item">
+          <strong>Voy por ti</strong>
+          <span>Asisto a tu teatro, museo o cine escolar y te entrego evidencia y resumen.</span>
+        </a>
+        <a href="asesoria.html" class="tienda-item">
+          <strong>Asesorías 1 a 1</strong>
+          <span>Videollamada para revisar tu presentación, ensayar tu exposición o destrabar tu trabajo.</span>
+        </a>
+        <a href="cursos.html" class="tienda-item">
+          <strong>Cursos</strong>
+          <span>Aprende a hacer mejores tareas, presentaciones y proyectos.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="drawer-search" class="nav-drawer" aria-label="Buscar en Encardomy">
+    <div class="nav-drawer-inner">
+      <div class="search-input-wrap">
+        <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input type="search" id="enc-search-input" class="search-input" placeholder="Buscar tareas, presentaciones, unir PDF, imprimir, cursos..." autocomplete="off">
+      </div>
+      <div class="search-filters" role="group" aria-label="Filtrar por categoría">
+        <button type="button" class="filter-pill is-active" data-search-filter="Todo">Todo</button>
+        <button type="button" class="filter-pill" data-search-filter="Tienda">Tienda</button>
+        <button type="button" class="filter-pill" data-search-filter="Presentaciones">Presentaciones</button>
+        <button type="button" class="filter-pill" data-search-filter="Escritos">Escritos</button>
+        <button type="button" class="filter-pill" data-search-filter="Imprimir">Imprimir</button>
+        <button type="button" class="filter-pill" data-search-filter="Herramientas">Herramientas</button>
+        <button type="button" class="filter-pill" data-search-filter="Blog">Blog</button>
+        <button type="button" class="filter-pill" data-search-filter="Cursos">Cursos</button>
+        <button type="button" class="filter-pill" data-search-filter="Encardomy">Encardomy</button>
+      </div>
+      <p id="enc-search-status" class="search-status"></p>
+      <div id="enc-search-results" class="search-results"></div>
+    </div>
+  </section>
+
+  <section id="drawer-mobile" class="nav-drawer" aria-label="Menú móvil">
+    <div class="nav-drawer-inner">
+      <div class="mobile-nav-list">
+        <a href="tienda.html" class="mobile-nav-link">Tienda</a>
+        <a href="presentaciones.html" class="mobile-nav-link">Presentaciones</a>
+        <a href="escritos.html" class="mobile-nav-link">Escritos</a>
+        <a href="imprimir.html" class="mobile-nav-link">Imprimir</a>
+        <a href="asesoria.html" class="mobile-nav-link">Asesorías 1 a 1</a>
+        <a href="herramientas.html" class="mobile-nav-link">Herramientas</a>
+        <a href="blog.html" class="mobile-nav-link">Blog</a>
+        <a href="cursos.html" class="mobile-nav-link">Cursos</a>
+        <a href="encardomy.html" class="mobile-nav-link">Encardomy</a>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- TIENDA SECCIÓN 1: ENCABEZADO ESTILO APPLE STORE + TIRA DE CATEGORÍAS (GRIS CLARO #EEF2F7) -->
+    <section class="section section-soft store-hero" aria-label="Tienda de Encardomy">
+      <div class="container">
+        <div class="store-top">
+          <h1 class="store-title">Tienda</h1>
+
+          <div class="store-emblem" aria-hidden="true">
+            <img src="assets/icons/encardomy-logo.svg" alt="">
+          </div>
+
+          <div class="store-help">
+            <p class="store-help-headline">Todo para tus entregas, en un solo lugar.</p>
+            <div class="store-help-links">
+              <a href="https://wa.me/525571985641" data-wa-explore="tienda.html" target="_blank" rel="noopener" class="store-help-link">
+                <span>Habla directo por WhatsApp</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a href="asesoria.html" class="store-help-link">
+                <span>Agenda una asesoría 1 a 1</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <nav class="store-cat-strip" aria-label="Categorías de la tienda">
+          <a href="presentaciones.html" class="store-cat-item">
+            <span class="store-cat-icon store-cat-blue">
+              <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+                <path d="M8 20h8M12 16v4"></path>
+              </svg>
+            </span>
+            <span>Presentaciones</span>
+          </a>
+
+          <a href="escritos.html" class="store-cat-item">
+            <span class="store-cat-icon store-cat-navy">
+              <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+                <path d="M14 3v5h5M9 13h6M9 17h4"></path>
+              </svg>
+            </span>
+            <span>Escritos</span>
+          </a>
+
+          <a href="imprimir.html" class="store-cat-item">
+            <span class="store-cat-icon store-cat-mint">
+              <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9V4h12v5"></path>
+                <rect x="4" y="9" width="16" height="8" rx="2"></rect>
+                <path d="M7 14h10v6H7z"></path>
+              </svg>
+            </span>
+            <span>Imprimir</span>
+          </a>
+
+          <a href="voy-por-ti.html" class="store-cat-item">
+            <span class="store-cat-icon store-cat-blue">
+              <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"></path>
+              </svg>
+            </span>
+            <span>Voy por ti</span>
+          </a>
+
+          <a href="asesoria.html" class="store-cat-item">
+            <span class="store-cat-icon store-cat-navy">
+              <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="6" width="13" height="12" rx="2"></rect>
+                <path d="M16 10l5-3v10l-5-3"></path>
+              </svg>
+            </span>
+            <span>Asesorías 1 a 1</span>
+          </a>
+
+          <a href="cursos.html" class="store-cat-item">
+            <span class="store-cat-icon store-cat-mint">
+              <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"></path>
+              </svg>
+            </span>
+            <span>Cursos</span>
+          </a>
+
+          <a href="herramientas.html" class="store-cat-item">
+            <span class="store-cat-icon store-cat-white">
+              <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <path d="M14 2v6h6M9 15h6M12 12v6"></path>
+              </svg>
+            </span>
+            <span>Herramientas PDF</span>
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- TIENDA SECCIÓN 2: LO MÁS PEDIDO (CARRUSEL HORIZONTAL ESTILO APPLE · BLANCO PURO #FFFFFF) -->
+    <section class="section section-white store-row-section" aria-label="Lo más pedido en Encardomy">
+      <div class="container">
+        <div class="store-row-head">
+          <h2 class="store-row-title">
+            <strong>Lo más pedido.</strong>
+            <span>Servicios listos para entregar.</span>
+          </h2>
+          <div class="store-shelf-controls">
+            <button type="button" class="store-arrow-btn" data-shelf-prev="shelf-top" aria-label="Ver servicios anteriores">‹</button>
+            <button type="button" class="store-arrow-btn" data-shelf-next="shelf-top" aria-label="Ver más servicios">›</button>
+          </div>
+        </div>
+
+        <div id="shelf-top" class="store-shelf">
+          <a href="presentaciones.html" class="store-card store-card-navy">
+            <div class="store-card-copy">
+              <h3>Presentaciones</h3>
+              <p>Desde $143.84 MXN · +3 formatos editables</p>
+            </div>
+            <div class="store-card-art">
+              <div class="store-mini-slide">
+                <span class="store-mini-badge">Formato 20 × 20</span>
+                <strong>Estructura lista para exponer</strong>
+                <div class="store-mini-bars">
+                  <span style="width: 85%;"></span>
+                  <span style="width: 62%;"></span>
+                </div>
+              </div>
+            </div>
+          </a>
+
+          <a href="escritos.html" class="store-card store-card-soft">
+            <div class="store-card-copy">
+              <h3>Escritos</h3>
+              <p>Ensayos, resúmenes y guías a tu medida</p>
+            </div>
+            <div class="store-card-art">
+              <div class="store-mini-doc">
+                <span class="store-mini-pill">Word y PDF</span>
+                <div class="store-mini-lines">
+                  <span class="title"></span>
+                  <span></span>
+                  <span></span>
+                  <span class="short"></span>
+                </div>
+              </div>
+            </div>
+          </a>
+
+          <a href="imprimir.html" class="store-card store-card-blue">
+            <div class="store-card-copy">
+              <h3>Impresiones</h3>
+              <p>Desde $3 MXN por hoja · Blanco y negro</p>
+            </div>
+            <div class="store-card-art">
+              <div class="store-mini-sheet">
+                <span class="store-mini-price">$3 MXN / hoja</span>
+                <p>Manda tu enlace de Google Drive y recíbelas listas</p>
+              </div>
+            </div>
+          </a>
+
+          <a href="cursos.html" class="store-card store-card-mint">
+            <div class="store-card-copy">
+              <h3>Cursos</h3>
+              <p>Aprende a dominar presentaciones y entregas</p>
+            </div>
+            <div class="store-card-art store-card-art-img">
+              <img src="assets/images/cursos-birrete.png" alt="Cursos Encardomy">
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIENDA SECCIÓN 3: A TU MEDIDA (CARRUSEL ESTILO PERSONALIZACIÓN APPLE · GRIS CLARO #EEF2F7) -->
+    <section class="section section-soft store-row-section" aria-label="Soluciones a tu medida">
+      <div class="container">
+        <div class="store-row-head">
+          <h2 class="store-row-title">
+            <strong>A tu medida.</strong>
+            <span>Acompañamiento y soluciones directas.</span>
+          </h2>
+          <div class="store-shelf-controls">
+            <button type="button" class="store-arrow-btn" data-shelf-prev="shelf-custom" aria-label="Ver opciones anteriores">‹</button>
+            <button type="button" class="store-arrow-btn" data-shelf-next="shelf-custom" aria-label="Ver más opciones">›</button>
+          </div>
+        </div>
+
+        <div id="shelf-custom" class="store-shelf">
+          <a href="https://wa.me/525571985641" data-wa-explore="tienda.html" target="_blank" rel="noopener" class="store-card store-card-lead">
+            <div class="store-card-copy">
+              <h3>Cada entrega hecha justo como la pide tu profesor.</h3>
+              <p>Mándanos tu rúbrica por WhatsApp y te cotizamos en minutos.</p>
+            </div>
+            <span class="store-card-circle store-card-circle-dark" aria-hidden="true">↗</span>
+          </a>
+
+          <a href="voy-por-ti.html" class="store-card store-card-white">
+            <div class="store-card-visual">
+              <span class="store-visual-icon store-cat-navy">
+                <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"></path>
+                </svg>
+              </span>
+            </div>
+            <div class="store-card-foot">
+              <div>
+                <h3>Voy por ti</h3>
+                <p>Teatro, museo o cine escolar con evidencia y resumen.</p>
+                <span class="store-card-price">Cotizar visita</span>
+              </div>
+              <span class="store-card-circle" aria-hidden="true">›</span>
+            </div>
+          </a>
+
+          <a href="asesoria.html" class="store-card store-card-white">
+            <div class="store-card-visual">
+              <span class="store-visual-icon store-cat-blue">
+                <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="6" width="13" height="12" rx="2"></rect>
+                  <path d="M16 10l5-3v10l-5-3"></path>
+                </svg>
+              </span>
+            </div>
+            <div class="store-card-foot">
+              <div>
+                <h3>Asesorías 1 a 1</h3>
+                <p>Videollamada para revisar tu presentación, aclarar dudas o ensayar tu exposición con duración a tu medida.</p>
+                <span class="store-card-price">Agendar sesión</span>
+              </div>
+              <span class="store-card-circle" aria-hidden="true">›</span>
+            </div>
+          </a>
+
+          <a href="herramientas.html" class="store-card store-card-white">
+            <div class="store-card-visual">
+              <span class="store-visual-icon store-cat-mint">
+                <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <path d="M14 2v6h6M9 15h6M12 12v6"></path>
+                </svg>
+              </span>
+            </div>
+            <div class="store-card-foot">
+              <div>
+                <h3>Herramientas PDF</h3>
+                <p>Une, ordena y prepara tus archivos antes de imprimir.</p>
+                <span class="store-card-price">Gratis en línea</span>
+              </div>
+              <span class="store-card-circle" aria-hidden="true">›</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIENDA SECCIÓN 4: LA DIFERENCIA ENCARDOMY (BLANCO PURO #FFFFFF) -->
+    <section class="section section-white store-diff-section" aria-label="Por qué pedir en Encardomy">
+      <div class="container">
+        <div class="store-row-head">
+          <h2 class="store-row-title">
+            <strong>La diferencia Encardomy.</strong>
+            <span>Más razones para pedir con nosotros.</span>
+          </h2>
+        </div>
+
+        <div class="store-diff-grid">
+          <div class="store-diff-card">
+            <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M8.5 12.5l2.3 2.3 4.7-5.1"></path>
+            </svg>
+            <h3>+3,000 trabajos entregados</h3>
+            <p>Experiencia real ayudando a estudiantes a entregar a tiempo y sin estrés.</p>
+          </div>
+
+          <div class="store-diff-card">
+            <svg class="enc-icon about-icon-blue" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+              <path d="M8 20h8M12 16v4"></path>
+            </svg>
+            <h3>10 años en presentaciones</h3>
+            <p>Diapositivas claras, limpias y ordenadas para que expongas con seguridad.</p>
+          </div>
+
+          <div class="store-diff-card">
+            <svg class="enc-icon about-icon-mint" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+            <h3>Atención directa con Diego</h3>
+            <p>Sin bots ni intermediarios: aclaras tus dudas y cotizas directo por WhatsApp.</p>
+          </div>
+
+          <div class="store-diff-card">
+            <svg class="enc-icon about-icon-blue" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            <h3>Precios claros desde el inicio</h3>
+            <p>Desde $3 MXN por hoja en impresiones y $143.84 MXN en presentaciones.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" aria-label="Pie de página">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <span class="footer-logo-text">Encardomy</span>
+        <p>Presentaciones, trabajos escritos, impresiones y recursos educativos listos para entregar.</p>
+        <span class="footer-parent">Un proyecto de ShaMynKet</span>
+      </div>
+      <div class="footer-col">
+        <strong>Servicios</strong>
+        <ul>
+          <li><a href="tienda.html">Tienda</a></li>
+          <li><a href="presentaciones.html">Presentaciones</a></li>
+          <li><a href="escritos.html">Escritos</a></li>
+          <li><a href="imprimir.html">Imprimir</a></li>
+          <li><a href="voy-por-ti.html">Voy por ti</a></li>
+          <li><a href="asesoria.html">Asesorías 1 a 1</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <strong>Aprende y herramientas</strong>
+        <ul>
+          <li><a href="cursos.html">Cursos</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="herramientas.html">Herramientas PDF</a></li>
+          <li><a href="https://www.youtube.com/channel/UC13BVwQruCNdulTFxbm_MaQ" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <strong>Encardomy</strong>
+        <ul>
+          <li><a href="encardomy.html">Sobre nosotros</a></li>
+          <li><a href="https://wa.me/525571985641" data-wa-explore="tienda.html" target="_blank" rel="noopener">WhatsApp directo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 Encardomy · Operado por ShaMynKet</span>
+      <span>Términos y condiciones sujetos a confirmación al cotizar.</span>
+    </div>
+  </footer>
+
+  <script src="js/nav.js"></script>
+</body>
+</html>

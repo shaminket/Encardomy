@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Dev Sandbox Clip — Encardomy</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/encardomy-logo.svg">
+  <link rel="stylesheet" href="css/template.css">
+  <style>
+    body {
+      background-color: #12386A;
+      color: #FFFFFF;
+    }
+    .dev-wrap {
+      min-height: 100svh;
+      padding: 48px 20px 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dev-card {
+      width: 100%;
+      max-width: 640px;
+      background-color: #FFFFFF;
+      color: #40464F;
+      border-radius: 28px;
+      padding: 40px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      box-shadow: 0 28px 64px rgba(5, 18, 42, 0.38);
+    }
+    .dev-head {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dev-pill {
+      align-self: flex-start;
+      padding: 6px 14px;
+      border-radius: 980px;
+      background-color: #12386A;
+      color: #21C98D;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .dev-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #12386A;
+    }
+    .dev-desc {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: #40464F;
+    }
+    .dev-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .dev-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .dev-preset-btn {
+      padding: 8px 14px;
+      border-radius: 980px;
+      border: 1.5px solid #D9E2EC;
+      background-color: #EEF2F7;
+      color: #12386A;
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+    .dev-preset-btn:hover {
+      background-color: #2D7FF9;
+      border-color: #2D7FF9;
+      color: #FFFFFF;
+    }
+    .dev-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .dev-actions .btn {
+      flex: 1;
+      min-width: 200px;
+    }
+    .dev-console {
+      background-color: #12386A;
+      color: #EEF2F7;
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+    .dev-console-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #21C98D;
+      font-weight: 700;
+    }
+    .dev-console pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #FFFFFF;
+    }
+    .dev-link-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background-color: #EEF2F7;
+    }
+    .dev-link-bar[hidden] {
+      display: none;
+    }
+    .dev-link-bar strong {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      color: #12386A;
+    }
+    .dev-link-bar a {
+      color: #2D7FF9;
+      font-weight: 700;
+      word-break: break-all;
+      text-decoration: underline;
+    }
+    @media (max-width: 767px) {
+      .dev-card {
+        padding: 28px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="dev-wrap">
+    <section class="dev-card" aria-label="Consola de pruebas de pago Clip">
+      <div class="dev-head">
+        <span class="dev-pill">Modo desarrollador · Privado</span>
+        <h1 class="dev-title">Prueba de cobro en Clip</h1>
+        <p class="dev-desc">Genera un link real de Clip con el monto que elijas para verificar Google Sheets, el webhook en Cloudflare, el correo automático y <code>gracias.html</code>.</p>
+      </div>
+
+      <form class="dev-form" id="dev-pay-form">
+        <label class="cfg-input-field" for="dev-pin">
+          <span class="cfg-select-label">Clave de desarrollador (DEV_PIN en Apps Script)</span>
+          <input
+            type="password"
+            id="dev-pin"
+            class="cfg-number-input"
+            placeholder="Escribe tu clave secreta DEV_PIN"
+            autocomplete="off"
+            required
+          >
+        </label>
+
+        <label class="cfg-input-field" for="dev-amount">
+          <span class="cfg-select-label">Monto a cobrar en MXN</span>
+          <input
+            type="number"
+            id="dev-amount"
+            class="cfg-number-input"
+            step="0.01"
+            min="1"
+            max="5000"
+            value="10.00"
+            required
+          >
+        </label>
+
+        <div class="dev-presets" aria-label="Montos rápidos de prueba">
+          <button type="button" class="dev-preset-btn" data-dev-amt="5.00">$5.00</button>
+          <button type="button" class="dev-preset-btn" data-dev-amt="10.00">$10.00</button>
+          <button type="button" class="dev-preset-btn" data-dev-amt="15.00">$15.00</button>
+          <button type="button" class="dev-preset-btn" data-dev-amt="20.00">$20.00</button>
+        </div>
+
+        <label class="cfg-input-field" for="dev-desc">
+          <span class="cfg-select-label">Concepto / nota de prueba</span>
+          <input
+            type="text"
+            id="dev-desc"
+            class="cfg-number-input"
+            value="Prueba interna Clip Encardomy"
+            maxlength="80"
+          >
+        </label>
+
+        <div class="dev-actions">
+          <button type="submit" class="btn btn-primary" id="dev-submit-btn">
+            Generar pago de prueba en Clip
+          </button>
+          <button type="button" class="btn btn-secondary" id="dev-check-btn" disabled>
+            Verificar estado del folio
+          </button>
+        </div>
+      </form>
+
+      <div class="dev-link-bar" id="dev-link-bar" hidden>
+        <strong id="dev-folio-title">Folio generado</strong>
+        <a href="#" id="dev-clip-link" target="_blank" rel="noopener noreferrer">Abrir checkout de Clip →</a>
+      </div>
+
+      <div class="dev-console" aria-live="polite">
+        <div class="dev-console-top">
+          <span>Consola de respuesta</span>
+          <span id="dev-status-tag">En espera</span>
+        </div>
+        <pre id="dev-log">Listo. Ingresa tu DEV_PIN y el monto que quieras probar.</pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/nav.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var form = document.getElementById('dev-pay-form');
+      var pinInput = document.getElementById('dev-pin');
+      var amtInput = document.getElementById('dev-amount');
+      var descInput = document.getElementById('dev-desc');
+      var submitBtn = document.getElementById('dev-submit-btn');
+      var checkBtn = document.getElementById('dev-check-btn');
+      var linkBar = document.getElementById('dev-link-bar');
+      var folioTitle = document.getElementById('dev-folio-title');
+      var clipLink = document.getElementById('dev-clip-link');
+      var logEl = document.getElementById('dev-log');
+      var statusTag = document.getElementById('dev-status-tag');
+
+      var lastFolio = '';
+
+      document.querySelectorAll('[data-dev-amt]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          amtInput.value = btn.getAttribute('data-dev-amt');
+        });
+      });
+
+      function setLog(tag, obj) {
+        statusTag.textContent = tag;
+        logEl.textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2);
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
+        if (!apiUrl) {
+          setLog('Falta URL', 'No se encontró ENCARDOMY_CHECKOUT_API_URL en js/nav.js.');
+          return;
+        }
+
+        var amount = parseFloat(amtInput.value);
+        if (!isFinite(amount) || amount < 1) {
+          setLog('Error', 'Ingresa un monto válido mayor o igual a $1.00 MXN.');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Generando cobro...';
+        setLog('Enviando...', 'Solicitando cobro de prueba por $' + amount.toFixed(2) + ' MXN a Clip...');
+
+        var clipTab = window.open('', '_blank');
+        if (clipTab) {
+          try {
+            clipTab.document.title = 'Abriendo prueba Clip — Encardomy Dev';
+            clipTab.document.body.innerHTML = '<div style="font-family:Inter,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#12386A;color:#FFFFFF;text-align:center;padding:24px;"><div><h2 style="margin:0 0 8px;">Generando pago de prueba...</h2><p style="margin:0;opacity:0.85;">Monto: $' + amount.toFixed(2) + ' MXN</p></div></div>';
+          } catch (err) {}
+        }
+
+        fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'dev_test',
+            devPin: pinInput.value.trim(),
+            amount: amount,
+            description: descInput.value.trim() || 'Prueba interna Clip Encardomy'
+          })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Generar pago de prueba en Clip';
+
+            if (res && res.ok && res.payment_request_url) {
+              lastFolio = res.folio || '';
+              checkBtn.disabled = !lastFolio;
+              folioTitle.textContent = 'Folio: ' + lastFolio + ' · $' + Number(res.total).toFixed(2) + ' MXN';
+              clipLink.href = res.payment_request_url;
+              clipLink.textContent = res.payment_request_url;
+              linkBar.hidden = false;
+              setLog('Creado OK', res);
+
+              if (clipTab && !clipTab.closed) {
+                clipTab.location.href = res.payment_request_url;
+              }
+            } else {
+              if (clipTab && !clipTab.closed) clipTab.close();
+              setLog('Rechazado', res || 'Respuesta inesperada del servidor.');
+            }
+          })
+          .catch(function (err) {
+            if (clipTab && !clipTab.closed) clipTab.close();
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Generar pago de prueba en Clip';
+            setLog('Error de red', err.message);
+          });
+      });
+
+      checkBtn.addEventListener('click', function () {
+        var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
+        if (!apiUrl || !lastFolio) return;
+
+        checkBtn.disabled = true;
+        checkBtn.textContent = 'Consultando...';
+        setLog('Consultando Clip...', 'Verificando estado del folio ' + lastFolio + '...');
+
+        fetch(apiUrl + '?action=confirm&folio=' + encodeURIComponent(lastFolio))
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            checkBtn.disabled = false;
+            checkBtn.textContent = 'Verificar estado del folio';
+            setLog(res && res.paid ? 'PAGADO' : 'Pendiente', res);
+          })
+          .catch(function (err) {
+            checkBtn.disabled = false;
+            checkBtn.textContent = 'Verificar estado del folio';
+            setLog('Error', err.message);
+          });
+      });
+    });
+  </script>
+</body>
+</html>

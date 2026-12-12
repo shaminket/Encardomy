@@ -1,0 +1,10 @@
+# Archivos del sistema macOS
+.DS_Store
+
+# Backend y archivos internos (no publicar en GitHub Pages)
+backend/
+AUDITORIA_PROYECTOS.md
+Enp4.pdf
+Mapa S3 202602.pdf
+Captura de pantalla*.png
+sunganmadi.mp3

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedido confirmado — Encardomy</title>
+  <meta name="description" content="Confirma tu pedido de presentación en Encardomy, comparte tu enlace de Google Drive y continúa directo por WhatsApp.">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/encardomy-logo.svg">
+  <link rel="stylesheet" href="css/template.css">
+</head>
+<body>
+
+  <header class="site-nav" aria-label="Navegación principal">
+    <div class="site-nav-inner">
+      <a href="index.html" class="nav-brand" data-nav-home aria-label="Encardomy inicio">
+        <img src="assets/icons/encardomy-logo.svg" alt="Encardomy">
+      </a>
+      <nav class="nav-links" aria-label="Menú principal">
+        <a href="tienda.html" class="nav-link">Tienda</a>
+        <a href="presentaciones.html" class="nav-link is-open">Presentaciones</a>
+        <a href="escritos.html" class="nav-link">Escritos</a>
+        <a href="imprimir.html" class="nav-link">Imprimir</a>
+        <a href="herramientas.html" class="nav-link">Herramientas</a>
+        <a href="blog.html" class="nav-link">Blog</a>
+        <a href="cursos.html" class="nav-link">Cursos</a>
+        <a href="encardomy.html" class="nav-link">Encardomy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section-white thx-section" data-thx-root>
+      <div class="container thx-inner">
+        <div class="thx-card">
+          <span class="thx-badge" data-thx-badge>Verificando tu pago...</span>
+          <h1 class="thx-title" data-thx-title>¡Gracias por tu pedido!</h1>
+          <p class="thx-lead" data-thx-lead>Estamos confirmando tu pago con Clip. Mientras tanto, prepara el enlace de Google Drive con tu tema, apuntes o rúbrica.</p>
+
+          <div class="thx-summary" data-thx-summary hidden>
+            <div class="thx-summary-head">
+              <span>Folio de tu pedido</span>
+              <strong data-thx-folio>—</strong>
+            </div>
+            <ul class="cfg-summary-list" data-thx-list></ul>
+          </div>
+
+          <form class="thx-drive-form" data-thx-form hidden>
+            <label class="cfg-input-field" for="thx-drive-url">
+              <span class="cfg-select-label">Pega aquí tu enlace de Google Drive (tema, apuntes o rúbrica)</span>
+              <input
+                type="url"
+                id="thx-drive-url"
+                class="cfg-number-input"
+                data-thx-drive-input
+                placeholder="https://drive.google.com/drive/folders/..."
+                required
+              >
+            </label>
+            <p class="cfg-exact-hint">Asegúrate de compartirlo como «Cualquier persona con el enlace puede ver». Este enlace es de un solo uso por pedido.</p>
+
+            <button type="submit" class="btn btn-primary cfg-pay-btn" data-thx-submit>
+              Guardar enlace y continuar por WhatsApp
+            </button>
+            <p class="cfg-exact-hint" data-thx-feedback></p>
+          </form>
+
+          <a href="https://wa.me/525571985641" class="thx-skip-link" data-thx-wa-direct target="_blank" rel="noopener noreferrer" hidden>
+            ¿Todavía no tienes el enlace? Escríbenos directo por WhatsApp →
+          </a>
+
+          <a href="cotizar-presentacion.html" class="btn btn-primary cfg-pay-btn" data-thx-back hidden>
+            Ir a cotizar una presentación
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" aria-label="Pie de página">
+    <div class="container footer-bottom">
+      <span>© 2026 Encardomy · Operado por ShaMynKet</span>
+      <span>Seguimiento directo por WhatsApp: +52 55 7198 5641</span>
+    </div>
+  </footer>
+
+  <script src="js/nav.js"></script>
+</body>
+</html>

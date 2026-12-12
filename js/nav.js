@@ -1,0 +1,1867 @@
+/**
+ * ENCARDOMY — NAVEGACIÓN SUPERIOR Y BUSCADOR INTELIGENTE (js/nav.js)
+ * - Isotipo: vuelve al inicio o sube suavemente si ya estás en la portada.
+ * - Tienda: despliega el catálogo de lo que hacemos.
+ * - Buscador: tolera errores de ortografía, interpreta palabras clave y filtra por categoría.
+ */
+(function () {
+  var CATALOG = [
+    {
+      title: 'Tienda completa Encardomy',
+      category: 'Tienda',
+      href: 'tienda.html',
+      desc: 'Explora toda nuestra gama de productos y servicios educativos.',
+      keywords: ['tienda', 'productos', 'catalogo', 'comprar', 'servicios', 'todo', 'precios', 'hacer tarea', 'tarea']
+    },
+    {
+      title: 'Presentaciones 20 × 20',
+      category: 'Presentaciones',
+      href: 'presentaciones.html',
+      desc: 'Diseño y estructura de presentaciones listas para exponer.',
+      keywords: ['presentaciones', 'diapositivas', 'powerpoint', 'exposicion', 'exponer', 'slides', '20x20', 'hacer tarea', 'tarea']
+    },
+    {
+      title: 'Trabajos escritos y ensayos',
+      category: 'Escritos',
+      href: 'escritos.html',
+      desc: 'Ensayos, resúmenes, guías de estudio y redacción estructurada.',
+      keywords: ['escritos', 'trabajos', 'ensayo', 'resumen', 'guias', 'investigacion', 'redaccion', 'hacer tarea', 'tarea', 'word', 'pdf']
+    },
+    {
+      title: 'Imprimir documentos y hojas',
+      category: 'Imprimir',
+      href: 'imprimir.html',
+      desc: 'Sube tus archivos o enlaces y recibe tus impresiones listas para entregar.',
+      keywords: ['imprimir', 'impresiones', 'impreciones', 'inprimir', 'hojas', 'copias', 'drive', 'documentos', 'blanco y negro', 'pdf']
+    },
+    {
+      title: 'Herramientas para PDF',
+      category: 'Herramientas',
+      href: 'herramientas.html',
+      desc: 'Une, organiza y prepara tus archivos PDF en segundos y mándalos directo a imprimir.',
+      keywords: ['herramientas', 'heramientas', 'pdf', 'unir pdf', 'juntar pdf', 'combinar pdf', 'dividir pdf', 'comprimir pdf', 'archivos', 'imprimir']
+    },
+    {
+      title: 'Voy a tu teatro, museo o cine por ti',
+      category: 'Tienda',
+      href: 'voy-por-ti.html',
+      desc: 'Asisto a tus visitas escolares de teatro, museo o cine y te entrego evidencia y resumen.',
+      keywords: ['teatro', 'museo', 'cine', 'boletos', 'visita', 'voy por ti', 'obra', 'pelicula', 'exposicion', 'puntos']
+    },
+    {
+      title: 'Blog y videos educativos',
+      category: 'Blog',
+      href: 'blog.html',
+      desc: 'Videos, guías rápidas y consejos prácticos para estudiar y entregar mejor.',
+      keywords: ['blog', 'blok', 'videos', 'youtube', 'tutoriales', 'consejos', 'aprender', 'estudiar', 'hacer tarea']
+    },
+    {
+      title: 'Asesorías 1 a 1 por videollamada',
+      category: 'Tienda',
+      href: 'asesoria.html',
+      desc: 'Videollamada personalizada para revisar tu presentación, ensayar tu exposición o destrabar tu trabajo, con duración a tu medida.',
+      keywords: ['asesoria', 'asesorias', 'videollamada', '1 a 1', 'uno a uno', 'mentoria', 'consultoria', 'exposicion', 'revisar', 'ayuda', 'zoom', 'meet', '30 minutos', 'ensayo', 'ensayar', 'dudas', 'sesion']
+    },
+    {
+      title: 'Cursos de Encardomy',
+      category: 'Cursos',
+      href: 'cursos.html',
+      desc: 'Cursos prácticos para dominar herramientas, exposiciones y estudio.',
+      keywords: ['cursos', 'clases', 'aprender', 'educacion', 'taller', 'capacitacion', 'videos']
+    },
+    {
+      title: 'Sobre Encardomy',
+      category: 'Encardomy',
+      href: 'encardomy.html',
+      desc: 'Nuestra historia, filosofía y quién está detrás del proyecto.',
+      keywords: ['encardomy', 'historia', 'creador', 'creadores', 'quienes somos', 'shamynket', 'contacto']
+    }
+  ];
+
+  /* Normaliza acentos, mayúsculas y errores fonéticos frecuentes en español */
+  function normalizeText(str) {
+    return (str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function phoneticKey(str) {
+    return normalizeText(str)
+      .replace(/h/g, '')
+      .replace(/v/g, 'b')
+      .replace(/z/g, 's')
+      .replace(/ce/g, 'se')
+      .replace(/ci/g, 'si')
+      .replace(/qu/g, 'k')
+      .replace(/c([aou])/g, 'k$1')
+      .replace(/k/g, 'c')
+      .replace(/ll/g, 'y')
+      .replace(/x/g, 's');
+  }
+
+  function levenshtein(a, b) {
+    if (a === b) return 0;
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    var matrix = [];
+    for (var i = 0; i <= b.length; i++) matrix[i] = [i];
+    for (var j = 0; j <= a.length; j++) matrix[0][j] = j;
+    for (var r = 1; r <= b.length; r++) {
+      for (var c = 1; c <= a.length; c++) {
+        var cost = b.charAt(r - 1) === a.charAt(c - 1) ? 0 : 1;
+        matrix[r][c] = Math.min(
+          matrix[r - 1][c] + 1,
+          matrix[r][c - 1] + 1,
+          matrix[r - 1][c - 1] + cost
+        );
+      }
+    }
+    return matrix[b.length][a.length];
+  }
+
+  function scoreItem(item, rawQuery) {
+    var q = normalizeText(rawQuery);
+    if (!q) return 1;
+
+    var qTokens = q.split(' ').filter(Boolean);
+    var haystack = [item.title, item.category, item.desc].concat(item.keywords);
+    var normHay = haystack.map(normalizeText);
+    var phonHay = haystack.map(phoneticKey);
+
+    var score = 0;
+    qTokens.forEach(function (token) {
+      var pToken = phoneticKey(token);
+      var bestTokenScore = 0;
+
+      for (var i = 0; i < normHay.length; i++) {
+        if (normHay[i].indexOf(token) !== -1) {
+          bestTokenScore = Math.max(bestTokenScore, 10);
+        } else if (pToken.length >= 2 && phonHay[i].indexOf(pToken) !== -1) {
+          bestTokenScore = Math.max(bestTokenScore, 8);
+        } else {
+          var words = normHay[i].split(' ');
+          for (var w = 0; w < words.length; w++) {
+            var word = words[w];
+            if (word.length < 3 || token.length < 3) continue;
+            var dist = levenshtein(token, word);
+            var pDist = levenshtein(pToken, phoneticKey(word));
+            var maxAllowed = token.length <= 4 ? 1 : 2;
+            if (dist <= maxAllowed || pDist <= maxAllowed) {
+              bestTokenScore = Math.max(bestTokenScore, 6 - Math.min(dist, pDist));
+            }
+          }
+        }
+      }
+
+      score += bestTokenScore;
+    });
+
+    return score;
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var isotipoLink = document.querySelector('[data-nav-home]');
+    var tiendaTrigger = document.querySelector('[data-toggle-tienda]');
+    var searchTrigger = document.querySelector('[data-toggle-search]');
+    var mobileTrigger = document.querySelector('[data-toggle-mobile]');
+
+    var tiendaDrawer = document.getElementById('drawer-tienda');
+    var searchDrawer = document.getElementById('drawer-search');
+    var mobileDrawer = document.getElementById('drawer-mobile');
+    var backdrop = document.getElementById('nav-backdrop');
+
+    var searchInput = document.getElementById('enc-search-input');
+    var searchResults = document.getElementById('enc-search-results');
+    var searchStatus = document.getElementById('enc-search-status');
+    var filterPills = document.querySelectorAll('[data-search-filter]');
+
+    var activeCategory = 'Todo';
+
+    function closeAll() {
+      [tiendaDrawer, searchDrawer, mobileDrawer].forEach(function (d) {
+        if (d) d.classList.remove('is-open');
+      });
+      [tiendaTrigger, searchTrigger, mobileTrigger].forEach(function (b) {
+        if (b) {
+          b.classList.remove('is-open');
+          b.setAttribute('aria-expanded', 'false');
+        }
+      });
+      if (backdrop) backdrop.classList.remove('is-visible');
+    }
+
+    function openDrawer(drawer, trigger) {
+      var alreadyOpen = drawer && drawer.classList.contains('is-open');
+      closeAll();
+      if (!alreadyOpen && drawer) {
+        drawer.classList.add('is-open');
+        if (trigger) {
+          trigger.classList.add('is-open');
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+        if (backdrop) backdrop.classList.add('is-visible');
+      }
+    }
+
+    /* Isotipo: si ya estamos en la principal, sube al inicio */
+    if (isotipoLink) {
+      isotipoLink.addEventListener('click', function (e) {
+        var path = window.location.pathname;
+        var isHome = path === '/' || path.endsWith('/index.html') || path.endsWith('/Encardomy/');
+        if (isHome) {
+          e.preventDefault();
+          closeAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
+
+    if (tiendaTrigger && tiendaDrawer) {
+      var tiendaHoverTimer = null;
+
+      function openTiendaHover() {
+        if (tiendaHoverTimer) {
+          clearTimeout(tiendaHoverTimer);
+          tiendaHoverTimer = null;
+        }
+        if (!tiendaDrawer.classList.contains('is-open')) {
+          openDrawer(tiendaDrawer, tiendaTrigger);
+        }
+      }
+
+      function scheduleCloseTienda() {
+        if (tiendaHoverTimer) clearTimeout(tiendaHoverTimer);
+        tiendaHoverTimer = setTimeout(function () {
+          if (tiendaDrawer.classList.contains('is-open')) {
+            closeAll();
+            if (tiendaTrigger.getAttribute('aria-current') === 'page') {
+              tiendaTrigger.classList.add('is-open');
+            }
+          }
+        }, 180);
+      }
+
+      tiendaTrigger.addEventListener('mouseenter', openTiendaHover);
+      tiendaTrigger.addEventListener('mouseleave', scheduleCloseTienda);
+      tiendaDrawer.addEventListener('mouseenter', openTiendaHover);
+      tiendaDrawer.addEventListener('mouseleave', scheduleCloseTienda);
+    }
+
+    if (searchTrigger && searchDrawer) {
+      searchTrigger.addEventListener('click', function () {
+        openDrawer(searchDrawer, searchTrigger);
+        if (searchDrawer.classList.contains('is-open') && searchInput) {
+          setTimeout(function () { searchInput.focus(); }, 120);
+          renderSearch();
+        }
+      });
+    }
+
+    if (mobileTrigger && mobileDrawer) {
+      mobileTrigger.addEventListener('click', function () {
+        openDrawer(mobileDrawer, mobileTrigger);
+      });
+    }
+
+    if (backdrop) {
+      backdrop.addEventListener('click', closeAll);
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeAll();
+    });
+
+    function renderSearch() {
+      if (!searchResults || !searchInput) return;
+      var query = searchInput.value.trim();
+
+      var pool = activeCategory === 'Todo'
+        ? CATALOG
+        : CATALOG.filter(function (item) { return item.category === activeCategory; });
+
+      var scored = pool
+        .map(function (item) { return { item: item, score: scoreItem(item, query) }; })
+        .filter(function (entry) { return !query || entry.score > 0; })
+        .sort(function (a, b) { return b.score - a.score; });
+
+      var fallbackUsed = false;
+      if (query && !scored.length) {
+        fallbackUsed = true;
+        scored = pool.slice(0, 4).map(function (item) { return { item: item, score: 0 }; });
+      }
+
+      if (searchStatus) {
+        if (!query) {
+          searchStatus.textContent = activeCategory === 'Todo'
+            ? 'Recomendados en todas las categorías'
+            : 'Explorando ' + activeCategory;
+        } else if (fallbackUsed) {
+          searchStatus.textContent = 'No encontramos una coincidencia exacta para "' + query + '", pero te recomendamos:';
+        } else {
+          searchStatus.textContent = scored.length + ' resultado(s) para "' + query + '"';
+        }
+      }
+
+      searchResults.innerHTML = scored.map(function (entry) {
+        var it = entry.item;
+        return (
+          '<a href="' + it.href + '" class="search-result-card">' +
+          '  <span class="search-result-cat">' + it.category + '</span>' +
+          '  <span class="search-result-title">' + it.title + '</span>' +
+          '  <span class="search-result-desc">' + it.desc + '</span>' +
+          '</a>'
+        );
+      }).join('');
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', renderSearch);
+    }
+
+    filterPills.forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        filterPills.forEach(function (p) { p.classList.remove('is-active'); });
+        pill.classList.add('is-active');
+        activeCategory = pill.getAttribute('data-search-filter') || 'Todo';
+        renderSearch();
+      });
+    });
+
+    /* ======================================================================
+       VENTANA EMERGENTE ANTES DE IR A WHATSAPP (3s automático + explorar)
+       ====================================================================== */
+    var waModal = document.createElement('div');
+    waModal.className = 'wa-modal-backdrop';
+    waModal.setAttribute('role', 'dialog');
+    waModal.setAttribute('aria-modal', 'true');
+    waModal.setAttribute('aria-labelledby', 'wa-modal-title');
+    waModal.innerHTML =
+      '<div class="wa-modal-card">' +
+      '  <button type="button" class="wa-modal-close" data-wa-close aria-label="Cerrar aviso">×</button>' +
+      '  <div class="wa-modal-badge" aria-hidden="true">' +
+      '    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' +
+      '  </div>' +
+      '  <h3 id="wa-modal-title" class="wa-modal-title">Estás por ir a WhatsApp</h3>' +
+      '  <p class="wa-modal-text" id="wa-modal-text">Te llevaremos automáticamente en <span class="wa-modal-count" id="wa-modal-count">3</span> segundos para continuar.</p>' +
+      '  <div class="wa-modal-actions">' +
+      '    <a href="#" id="wa-modal-go" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Ir a WhatsApp ahora</a>' +
+      '    <a href="#" id="wa-modal-explore" class="btn btn-secondary">Explorar el servicio primero</a>' +
+      '  </div>' +
+      '</div>';
+    document.body.appendChild(waModal);
+
+    var waCountEl = document.getElementById('wa-modal-count');
+    var waTextEl = document.getElementById('wa-modal-text');
+    var waGoBtn = document.getElementById('wa-modal-go');
+    var waExploreBtn = document.getElementById('wa-modal-explore');
+    var waCloseBtn = waModal.querySelector('[data-wa-close]');
+    var waTimer = null;
+    var waTargetUrl = '';
+
+    function closeWaModal() {
+      if (waTimer) {
+        clearInterval(waTimer);
+        waTimer = null;
+      }
+      waModal.classList.remove('is-open');
+    }
+
+    function openWaModal(url, exploreHref) {
+      closeWaModal();
+      waTargetUrl = url;
+      waGoBtn.setAttribute('href', url);
+
+      if (exploreHref) {
+        waExploreBtn.setAttribute('href', exploreHref);
+        waExploreBtn.style.display = 'inline-flex';
+      } else {
+        waExploreBtn.style.display = 'none';
+      }
+
+      var seconds = 3;
+      waTextEl.innerHTML = 'Te llevaremos automáticamente en <span class="wa-modal-count" id="wa-modal-count">3</span> segundos para continuar.';
+      waCountEl = document.getElementById('wa-modal-count');
+      waModal.classList.add('is-open');
+
+      waTimer = setInterval(function () {
+        seconds -= 1;
+        if (seconds > 0) {
+          if (waCountEl) waCountEl.textContent = String(seconds);
+        } else {
+          clearInterval(waTimer);
+          waTimer = null;
+          var opened = window.open(waTargetUrl, '_blank', 'noopener,noreferrer');
+          if (opened) {
+            closeWaModal();
+          } else {
+            waTextEl.textContent = 'Listo para continuar. Da clic abajo para abrir WhatsApp en otra pestaña.';
+          }
+        }
+      }, 1000);
+    }
+
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest('a[href*="wa.me"]');
+      if (!link || link.id === 'wa-modal-go') return;
+      e.preventDefault();
+      var exploreHref = link.getAttribute('data-wa-explore') || 'tienda.html';
+      openWaModal(link.getAttribute('href'), exploreHref);
+    });
+
+    waGoBtn.addEventListener('click', function () {
+      closeWaModal();
+    });
+
+    waExploreBtn.addEventListener('click', function () {
+      closeWaModal();
+    });
+
+    if (waCloseBtn) {
+      waCloseBtn.addEventListener('click', closeWaModal);
+    }
+
+    waModal.addEventListener('click', function (e) {
+      if (e.target === waModal) closeWaModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && waModal.classList.contains('is-open')) {
+        closeWaModal();
+      }
+    });
+
+    /* Carga automática de miniaturas de YouTube */
+    document.querySelectorAll('img[data-yt-id]').forEach(function (img) {
+      var id = img.getAttribute('data-yt-id');
+      if (id) {
+        img.src = 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg';
+      }
+    });
+
+    /* Conteo progresivo al deslizar hasta la Sección 7 (Franja de confianza) */
+    var trustStrip = document.querySelector('.trust-strip');
+    if (trustStrip) {
+      var counters = trustStrip.querySelectorAll('[data-count-target]');
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function formatCount(val, el) {
+        var prefix = el.getAttribute('data-count-prefix') || '';
+        var suffix = el.getAttribute('data-count-suffix') || '';
+        var useSep = el.getAttribute('data-count-sep') === 'true';
+        var numStr = useSep ? Math.round(val).toLocaleString('en-US') : String(Math.round(val));
+        return prefix + numStr + suffix;
+      }
+
+      function animateCounters() {
+        trustStrip.classList.add('is-visible');
+        var duration = 1500;
+        var startTime = null;
+
+        function step(timestamp) {
+          if (!startTime) startTime = timestamp;
+          var elapsed = timestamp - startTime;
+          var progress = Math.min(elapsed / duration, 1);
+          var eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+
+          counters.forEach(function (el) {
+            var target = parseInt(el.getAttribute('data-count-target'), 10) || 0;
+            el.textContent = formatCount(target * eased, el);
+          });
+
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          }
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      if (!reduceMotion && 'IntersectionObserver' in window) {
+        trustStrip.classList.add('is-armed');
+        counters.forEach(function (el) {
+          el.textContent = formatCount(0, el);
+        });
+
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              animateCounters();
+              observer.disconnect();
+            }
+          });
+        }, { threshold: 0.35 });
+
+        observer.observe(trustStrip);
+      }
+    }
+
+    /* Newsletter Mynkard (abre Substack de Encardomy) */
+    var mynkardInput = document.getElementById('mynkard-email');
+    var mynkardBtn = document.getElementById('mynkard-submit');
+    if (mynkardBtn) {
+      function openMynkard() {
+        if (mynkardInput && mynkardInput.value.trim() && !mynkardInput.checkValidity()) {
+          mynkardInput.reportValidity();
+          return;
+        }
+        window.open('https://encardomy.substack.com/', '_blank', 'noopener,noreferrer');
+      }
+
+      mynkardBtn.addEventListener('click', openMynkard);
+      if (mynkardInput) {
+        mynkardInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            openMynkard();
+          }
+        });
+      }
+    }
+
+    /* Contacto rápido por WhatsApp (Sección 11) */
+    var waContactForm = document.getElementById('wa-contact-form');
+    if (waContactForm) {
+      var waServiceEl = document.getElementById('wa-contact-service');
+      var waMsgEl = document.getElementById('wa-contact-message');
+
+      waContactForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var msg = waMsgEl ? waMsgEl.value.trim() : '';
+        if (!msg) {
+          if (waMsgEl) {
+            waMsgEl.focus();
+            waMsgEl.reportValidity();
+          }
+          return;
+        }
+
+        var service = waServiceEl ? waServiceEl.value : 'Consulta general';
+        var selectedOpt = waServiceEl && waServiceEl.options[waServiceEl.selectedIndex];
+        var exploreHref = (selectedOpt && selectedOpt.getAttribute('data-explore')) || 'tienda.html';
+        var draftText = 'Hola Diego, vengo de Encardomy.\nServicio: ' + service + '\nMensaje: ' + msg;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(draftText).catch(function () {});
+        }
+
+        var baseWa = document.querySelector('a[href*="wa.me"]');
+        var waHref = baseWa ? baseWa.getAttribute('href') : '';
+        if (waHref) {
+          openWaModal(waHref, exploreHref);
+        }
+      });
+    }
+
+    /* Controles de carrusel horizontal en Tienda (tienda.html) */
+    document.querySelectorAll('[data-shelf-prev], [data-shelf-next]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var isNext = btn.hasAttribute('data-shelf-next');
+        var shelfId = btn.getAttribute(isNext ? 'data-shelf-next' : 'data-shelf-prev');
+        var shelf = document.getElementById(shelfId);
+        if (!shelf) return;
+        shelf.scrollBy({ left: isNext ? 390 : -390, behavior: 'smooth' });
+      });
+    });
+
+    /* Comparador interactivo Antes y Después (Sección 3 en presentaciones.html) */
+    document.querySelectorAll('[data-compare-slider]').forEach(function (stage) {
+      var range = stage.querySelector('.compare-range');
+      if (!range) return;
+
+      function updatePos() {
+        stage.style.setProperty('--compare-pos', range.value + '%');
+      }
+
+      range.addEventListener('input', updatePos);
+      range.addEventListener('change', updatePos);
+      updatePos();
+    });
+
+    /* Reproductor de muestra de canción (Regalo 2 en presentaciones.html) */
+    document.querySelectorAll('[data-gift-audio]').forEach(function (player) {
+      var audio = player.querySelector('[data-audio-el]');
+      var btn = player.querySelector('[data-audio-toggle]');
+      var seek = player.querySelector('[data-audio-seek]');
+      var timeEl = player.querySelector('[data-audio-time]');
+      if (!audio || !btn) return;
+
+      function fmt(sec) {
+        if (!isFinite(sec) || sec < 0) return '--:--';
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function syncTime() {
+        if (timeEl) {
+          timeEl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
+        }
+        if (seek && isFinite(audio.duration) && audio.duration > 0) {
+          seek.value = String((audio.currentTime / audio.duration) * 100);
+        }
+      }
+
+      btn.addEventListener('click', function () {
+        if (audio.paused) {
+          audio.play().catch(function () {});
+        } else {
+          audio.pause();
+        }
+      });
+
+      audio.addEventListener('play', function () {
+        player.classList.add('is-playing');
+        btn.setAttribute('aria-label', 'Pausar ejemplo real de canción');
+      });
+
+      audio.addEventListener('pause', function () {
+        player.classList.remove('is-playing');
+        btn.setAttribute('aria-label', 'Reproducir ejemplo real de canción');
+      });
+
+      audio.addEventListener('ended', function () {
+        player.classList.remove('is-playing');
+        btn.setAttribute('aria-label', 'Reproducir ejemplo real de canción');
+      });
+
+      audio.addEventListener('loadedmetadata', syncTime);
+      audio.addEventListener('timeupdate', syncTime);
+
+      if (seek) {
+        seek.addEventListener('input', function () {
+          if (isFinite(audio.duration) && audio.duration > 0) {
+            audio.currentTime = (parseFloat(seek.value) / 100) * audio.duration;
+          }
+        });
+      }
+    });
+
+    /* Apertura progresiva al scroll de la caja de regalo gigante (presentaciones.html) */
+    document.querySelectorAll('[data-gift-scroll]').forEach(function (section) {
+      var openBtn = section.querySelector('[data-gift-open-btn]');
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var ticking = false;
+
+      function updateGiftProgress() {
+        ticking = false;
+        if (reduceMotion || window.innerWidth < 1024) {
+          section.style.setProperty('--gift-open', '1');
+          section.classList.add('is-revealed');
+          return;
+        }
+
+        var rect = section.getBoundingClientRect();
+        var navOffset = window.innerHeight * 0.08;
+        var scrollable = Math.max(1, section.offsetHeight - window.innerHeight);
+        var scrolled = Math.max(0, navOffset - rect.top);
+        var progress = Math.min(1, Math.max(0, scrolled / (scrollable * 0.72)));
+
+        section.style.setProperty('--gift-open', progress.toFixed(4));
+        section.classList.toggle('is-revealed', progress >= 0.45);
+      }
+
+      function onScroll() {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateGiftProgress);
+        }
+      }
+
+      if (openBtn) {
+        openBtn.addEventListener('click', function () {
+          var targetY = section.offsetTop + Math.max(0, (section.offsetHeight - window.innerHeight) * 0.78);
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        });
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      updateGiftProgress();
+    });
+
+    /* Animación continua vinculada al scroll (Sección 12 ¿Es para ti? en presentaciones.html) */
+    document.querySelectorAll('[data-audience-reveal]').forEach(function (timeline) {
+      var pairs = timeline.querySelectorAll('[data-audience-pair]');
+      if (!pairs.length) return;
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) return;
+
+      var ticking = false;
+
+      function updateAudienceScroll() {
+        ticking = false;
+        var vh = window.innerHeight || 800;
+
+        var tRect = timeline.getBoundingClientRect();
+        var startY = vh * 0.82;
+        var endY = vh * 0.32;
+        var lineProgress = (startY - tRect.top) / Math.max(1, tRect.height - (startY - endY) * 0.25);
+        lineProgress = Math.min(1, Math.max(0, lineProgress));
+        timeline.style.setProperty('--timeline-p', lineProgress.toFixed(4));
+
+        pairs.forEach(function (pair) {
+          var rect = pair.getBoundingClientRect();
+          var center = rect.top + rect.height * 0.5;
+          var p = (vh * 0.96 - center) / (vh * 0.42);
+          p = Math.min(1, Math.max(0, p));
+          var eased = 1 - Math.pow(1 - p, 2.2);
+          pair.style.setProperty('--pair-p', eased.toFixed(4));
+        });
+      }
+
+      function onAudienceScroll() {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateAudienceScroll);
+        }
+      }
+
+      window.addEventListener('scroll', onAudienceScroll, { passive: true });
+      window.addEventListener('resize', onAudienceScroll);
+      updateAudienceScroll();
+    });
+
+    /* Prueba social sticky con scroll vertical (1 captura a la vez en presentaciones.html) */
+    document.querySelectorAll('[data-social-scroll]').forEach(function (section) {
+      var slides = section.querySelectorAll('[data-social-slide]');
+      var dots = section.querySelectorAll('[data-social-jump]');
+      if (!slides.length) return;
+      var total = slides.length;
+      var currentIdx = -1;
+      var ticking = false;
+
+      function setActiveSlide(idx) {
+        if (idx === currentIdx) return;
+        currentIdx = idx;
+        slides.forEach(function (slide, i) {
+          slide.classList.toggle('is-active', i === idx);
+          slide.classList.toggle('is-past', i < idx);
+        });
+        dots.forEach(function (dot, i) {
+          var active = i === idx;
+          dot.classList.toggle('is-active', active);
+          dot.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+      }
+
+      function updateSocialScroll() {
+        ticking = false;
+        if (window.innerWidth < 1024) {
+          setActiveSlide(0);
+          return;
+        }
+        var rect = section.getBoundingClientRect();
+        var navOffset = window.innerHeight * 0.08;
+        var scrollable = Math.max(1, section.offsetHeight - window.innerHeight);
+        var scrolled = Math.max(0, navOffset - rect.top);
+        var progress = Math.min(0.999, Math.max(0, scrolled / scrollable));
+        var idx = Math.min(total - 1, Math.floor(progress * total));
+        setActiveSlide(idx);
+      }
+
+      function onSocialScroll() {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateSocialScroll);
+        }
+      }
+
+      dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          var idx = parseInt(dot.getAttribute('data-social-jump'), 10) || 0;
+          var scrollable = Math.max(1, section.offsetHeight - window.innerHeight);
+          var targetY = section.offsetTop + ((idx + 0.18) / total) * scrollable;
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        });
+      });
+
+      window.addEventListener('scroll', onSocialScroll, { passive: true });
+      window.addEventListener('resize', onSocialScroll);
+      updateSocialScroll();
+    });
+
+    /* Sección 15: Preguntas frecuentes (acordeón + movimiento al scroll + buscador inteligente) */
+    document.querySelectorAll('[data-faq-scroll]').forEach(function (grid) {
+      var cards = Array.prototype.slice.call(grid.querySelectorAll('[data-faq-card]'));
+      if (!cards.length) return;
+
+      cards.forEach(function (card) {
+        var btn = card.querySelector('.faq-trigger');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          var willOpen = !card.classList.contains('is-open');
+          card.classList.toggle('is-open', willOpen);
+          btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+      });
+
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduceMotion) {
+        var faqTicking = false;
+
+        function updateFaqScroll() {
+          faqTicking = false;
+          var vh = window.innerHeight || 800;
+          cards.forEach(function (card) {
+            var rect = card.getBoundingClientRect();
+            var p = (vh * 0.98 - rect.top) / (vh * 0.34);
+            p = Math.min(1, Math.max(0, p));
+            var eased = 1 - Math.pow(1 - p, 2);
+            card.style.setProperty('--faq-p', eased.toFixed(4));
+          });
+        }
+
+        function onFaqScroll() {
+          if (!faqTicking) {
+            faqTicking = true;
+            requestAnimationFrame(updateFaqScroll);
+          }
+        }
+
+        window.addEventListener('scroll', onFaqScroll, { passive: true });
+        window.addEventListener('resize', onFaqScroll);
+        updateFaqScroll();
+      }
+
+      var finder = document.querySelector('[data-faq-finder]');
+      if (!finder) return;
+      var form = finder.querySelector('[data-faq-form]');
+      var input = finder.querySelector('[data-faq-input]');
+      var feedback = finder.querySelector('[data-faq-feedback]');
+      if (!form || !input || !feedback) return;
+
+      var stopWords = { que: 1, como: 1, para: 1, con: 1, por: 1, una: 1, uno: 1, los: 1, las: 1, del: 1, mis: 1, puedo: 1, tiene: 1, tienen: 1, si: 1, no: 1, es: 1, en: 1, de: 1, la: 1, el: 1, mi: 1 };
+
+      function findBestFaq(raw) {
+        var norm = normalizeText(raw);
+        if (!norm) return null;
+        var tokens = norm.split(' ').filter(function (t) { return t.length >= 2 && !stopWords[t]; });
+        if (!tokens.length) tokens = norm.split(' ').filter(Boolean);
+
+        var bestCard = null;
+        var bestScore = 0;
+
+        cards.forEach(function (card) {
+          var qText = card.querySelector('.faq-trigger span') ? card.querySelector('.faq-trigger span').textContent : '';
+          var aText = card.querySelector('.faq-body') ? card.querySelector('.faq-body').textContent : '';
+          var kw = card.getAttribute('data-faq-keywords') || '';
+          var hayNorm = normalizeText(qText + ' ' + kw + ' ' + aText);
+          var hayPhon = phoneticKey(qText + ' ' + kw);
+          var words = hayNorm.split(' ');
+
+          var score = 0;
+          tokens.forEach(function (tok) {
+            var pTok = phoneticKey(tok);
+            if (hayNorm.indexOf(tok) !== -1) {
+              score += 10;
+            } else if (pTok.length >= 3 && hayPhon.indexOf(pTok) !== -1) {
+              score += 7;
+            } else if (tok.length >= 4) {
+              for (var i = 0; i < words.length; i++) {
+                if (words[i].length >= 4 && levenshtein(tok, words[i]) <= 1) {
+                  score += 5;
+                  break;
+                }
+              }
+            }
+          });
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestCard = card;
+          }
+        });
+
+        return bestScore >= 7 ? bestCard : null;
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var query = input.value.trim();
+        cards.forEach(function (c) { c.classList.remove('is-found'); });
+
+        if (!query) {
+          feedback.innerHTML = '';
+          input.focus();
+          return;
+        }
+
+        var match = findBestFaq(query);
+        if (match) {
+          match.classList.add('is-open', 'is-found');
+          var trigger = match.querySelector('.faq-trigger');
+          if (trigger) trigger.setAttribute('aria-expanded', 'true');
+          var matchedTitle = trigger && trigger.querySelector('span') ? trigger.querySelector('span').textContent : 'Pregunta encontrada';
+          feedback.innerHTML = '<span class="faq-feedback-found">Encontramos tu respuesta arriba: «' + matchedTitle + '»</span>';
+          match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText('Hola Diego, tengo esta duda sobre Presentaciones en Encardomy: ' + query).catch(function () {});
+          }
+          feedback.innerHTML =
+            '<div class="faq-feedback-wa">' +
+            '  <span>Esa duda no está en la lista. Ya copiamos tu pregunta para que solo la pegues en WhatsApp y te respondamos directo.</span>' +
+            '  <a href="https://wa.me/525571985641" data-wa-explore="cotizar-presentacion.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Preguntar por WhatsApp</a>' +
+            '</div>';
+        }
+      });
+    });
+
+    /* Configurador de presentación estilo Apple (cotizar-presentacion.html) */
+    document.querySelectorAll('[data-cfg-root]').forEach(function (root) {
+      var STORAGE_KEY = 'encardomy_cfg_presentacion_v1';
+      var BASE_PRICE = 143.84;
+
+      var styleBtns = Array.prototype.slice.call(root.querySelectorAll('[data-cfg-style]'));
+      var extBtns = Array.prototype.slice.call(root.querySelectorAll('[data-cfg-ext]'));
+      var coverBtns = Array.prototype.slice.call(root.querySelectorAll('[data-cfg-cover]'));
+      var coverCountBtns = Array.prototype.slice.call(root.querySelectorAll('[data-cfg-cover-count]'));
+      var coverStyleBtns = Array.prototype.slice.call(root.querySelectorAll('[data-cfg-cover-style]'));
+      var coverDetails = root.querySelector('[data-cfg-cover-details]');
+      var teamBtns = Array.prototype.slice.call(root.querySelectorAll('[data-cfg-team]'));
+      var teamDetails = root.querySelector('[data-cfg-team-details]');
+      var teamInput = root.querySelector('[data-cfg-team-input]');
+      var teamDecBtn = root.querySelector('[data-cfg-team-dec]');
+      var teamIncBtn = root.querySelector('[data-cfg-team-inc]');
+      var teamFormula = root.querySelector('[data-cfg-team-formula]');
+      var deliveryBtns = Array.prototype.slice.call(root.querySelectorAll('[data-cfg-delivery]'));
+      var deliveryDetails = root.querySelector('[data-cfg-delivery-details]');
+      var deliveryDaysLabel = root.querySelector('[data-cfg-delivery-days-label]');
+      var deliveryDaysDiff = root.querySelector('[data-cfg-delivery-days-diff]');
+      var deliveryUrgentLabel = root.querySelector('[data-cfg-delivery-urgent-label]');
+      var deliveryUrgentDiff = root.querySelector('[data-cfg-delivery-urgent-diff]');
+      var deliveryFormula = root.querySelector('[data-cfg-delivery-formula]');
+      var daysInput = root.querySelector('[data-cfg-days-input]');
+      var daysDecBtn = root.querySelector('[data-cfg-days-dec]');
+      var daysIncBtn = root.querySelector('[data-cfg-days-inc]');
+      var daysSlider = root.querySelector('[data-cfg-days-slider]');
+      var medias = root.querySelectorAll('[data-cfg-media]');
+      var premiumVideo = root.querySelector('[data-cfg-premium-video]');
+      var audioBar = root.querySelector('[data-cfg-audio-bar]');
+      var audioToggleBtn = root.querySelector('[data-cfg-audio-toggle]');
+      var audioLabel = root.querySelector('[data-cfg-audio-label]');
+      var captionTitle = root.querySelector('[data-cfg-caption-title]');
+      var captionText = root.querySelector('[data-cfg-caption-text]');
+      var summaryStyle = root.querySelector('[data-cfg-summary-style]');
+      var summaryExt = root.querySelector('[data-cfg-summary-ext]');
+      var summaryCover = root.querySelector('[data-cfg-summary-cover]');
+      var summaryTeam = root.querySelector('[data-cfg-summary-team]');
+      var summaryDelivery = root.querySelector('[data-cfg-summary-delivery]');
+      var exactWrap = root.querySelector('[data-cfg-exact-wrap]');
+      var exactInput = root.querySelector('[data-cfg-exact-input]');
+      var exactLabel = root.querySelector('[data-cfg-exact-label]');
+      var exactHint = root.querySelector('[data-cfg-exact-hint]');
+      var topbarPrice = document.querySelector('[data-cfg-price]');
+      var totalEl = root.querySelector('[data-cfg-total]');
+      var payBtn = root.querySelector('[data-cfg-pay]');
+      var payMsg = root.querySelector('[data-cfg-pay-msg]');
+
+      var TEAM_UNIT_PRICE = 9.87;
+      var URGENT_PRICE = 96.74;
+      var FULL_MONTH_DAYS = 30;
+      var state = {
+        style: 'metodologia',
+        extension: '11-20',
+        exactSlides: 'auto',
+        cover: 'si',
+        coverCount: 'si',
+        coverStyle: 'clasica',
+        team: 'individual',
+        teamMembers: 2,
+        deliveryMode: 'dias',
+        deliveryDays: 30
+      };
+      var activeRange = { min: 11, max: 20 };
+      var selectedStyleLabel = 'Metodología Encardomy';
+      var selectedStyleDesc = 'Una idea clara por diapositiva, jerarquía limpia y texto mínimo para que la audiencia te escuche a ti.';
+      var selectedExtLabel = '11 a 20 diapositivas';
+      var defaultExactHint = 'Si tu rúbrica pide un número exacto, escríbelo aquí; si no, déjalo vacío y definimos la cantidad ideal.';
+
+      function formatMXN(amount) {
+        return '$' + amount.toFixed(2) + ' MXN';
+      }
+
+      function loadSavedState() {
+        var saved = null;
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) saved = JSON.parse(raw);
+        } catch (err) {}
+        if (!saved && window.location.hash && window.location.hash.indexOf('cfg=') !== -1) {
+          try {
+            var match = window.location.hash.match(/cfg=([^&]+)/);
+            if (match && match[1]) saved = JSON.parse(decodeURIComponent(match[1]));
+          } catch (err) {}
+        }
+        return saved && typeof saved === 'object' ? saved : null;
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {}
+        try {
+          var encoded = encodeURIComponent(JSON.stringify(state));
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', '#cfg=' + encoded);
+          }
+        } catch (err) {}
+      }
+
+      function syncAudioButtonUI() {
+        if (!audioToggleBtn || !audioLabel || !premiumVideo) return;
+        var isSoundOn = !premiumVideo.muted && !premiumVideo.paused;
+        audioToggleBtn.classList.toggle('is-playing', isSoundOn);
+        audioToggleBtn.setAttribute('aria-pressed', isSoundOn ? 'true' : 'false');
+        audioLabel.textContent = isSoundOn
+          ? 'Sonido activado · Silenciar'
+          : 'Escuchar portada con audífonos';
+      }
+
+      function showStageMedia(mediaKey, title, desc, tryWithSound) {
+        medias.forEach(function (media) {
+          var isMatch = media.getAttribute('data-cfg-media') === mediaKey;
+          media.classList.toggle('is-active', isMatch);
+          var vid = media.querySelector('video');
+          if (vid) {
+            if (isMatch) {
+              if (vid === premiumVideo) {
+                vid.muted = !tryWithSound;
+                var p = vid.play();
+                if (p && typeof p.then === 'function') {
+                  p.then(function () {
+                    syncAudioButtonUI();
+                  }).catch(function () {
+                    vid.muted = true;
+                    vid.play().catch(function () {});
+                    syncAudioButtonUI();
+                  });
+                } else {
+                  syncAudioButtonUI();
+                }
+              } else {
+                vid.play().catch(function () {});
+              }
+            } else {
+              vid.pause();
+            }
+          }
+        });
+
+        if (audioBar) {
+          audioBar.hidden = mediaKey !== 'portada-premium';
+        }
+        if (captionTitle && title) captionTitle.textContent = title;
+        if (captionText && desc) captionText.textContent = desc;
+        syncAudioButtonUI();
+      }
+
+      function getActiveExtBtn() {
+        return extBtns.filter(function (b) {
+          return b.getAttribute('data-cfg-ext') === state.extension;
+        })[0] || extBtns[2] || extBtns[0];
+      }
+
+      function getCoverExtra() {
+        return (state.cover === 'si' && state.coverStyle === 'premium') ? 4.34 : 0;
+      }
+
+      function getTeamExtra() {
+        if (state.team !== 'equipo') return 0;
+        var count = Math.max(2, parseInt(state.teamMembers, 10) || 2);
+        return count * TEAM_UNIT_PRICE;
+      }
+
+      function getDaysExtra(daysVal) {
+        var d = parseInt(daysVal, 10);
+        if (!isFinite(d) || d < 1) d = 1;
+        if (d >= FULL_MONTH_DAYS) return 0;
+        return Math.round(((URGENT_PRICE * (FULL_MONTH_DAYS - d)) / FULL_MONTH_DAYS) * 100) / 100;
+      }
+
+      function getDeliveryExtra() {
+        if (state.deliveryMode === 'urgente') return URGENT_PRICE;
+        return getDaysExtra(state.deliveryDays);
+      }
+
+      function setExactHint(msg, isWarn) {
+        if (!exactHint) return;
+        exactHint.textContent = msg;
+        exactHint.classList.toggle('is-warn', !!isWarn);
+      }
+
+      function configureExactInput(btn, preserveValue) {
+        if (!exactWrap || !exactInput || !btn) return;
+        var allowExact = btn.getAttribute('data-cfg-ext-exact') !== 'false';
+        var min = parseInt(btn.getAttribute('data-cfg-ext-min'), 10);
+        var max = parseInt(btn.getAttribute('data-cfg-ext-max'), 10);
+
+        if (!allowExact || !isFinite(min) || !isFinite(max)) {
+          exactWrap.hidden = true;
+          exactInput.value = '';
+          state.exactSlides = 'auto';
+          activeRange = { min: 0, max: 0 };
+          return;
+        }
+
+        exactWrap.hidden = false;
+        activeRange = { min: min, max: max };
+        exactInput.setAttribute('maxlength', String(String(max).length));
+        exactInput.setAttribute('placeholder', 'Déjalo vacío o escribe un número del ' + min + ' al ' + max);
+        if (exactLabel) {
+          exactLabel.textContent = 'Número exacto de diapositivas (opcional · entre ' + min + ' y ' + max + ')';
+        }
+        setExactHint(defaultExactHint, false);
+
+        var targetVal = preserveValue ? String(state.exactSlides) : 'auto';
+        var numTarget = parseInt(targetVal, 10);
+        if (targetVal !== 'auto' && isFinite(numTarget) && numTarget >= min && numTarget <= max) {
+          exactInput.value = String(numTarget);
+          state.exactSlides = String(numTarget);
+        } else {
+          exactInput.value = '';
+          state.exactSlides = 'auto';
+        }
+      }
+
+      function updatePricingAndSummary() {
+        var activeExtBtn = getActiveExtBtn();
+        var currentExtExtra = activeExtBtn ? (parseFloat(activeExtBtn.getAttribute('data-cfg-ext-price')) || 0) : 0;
+        var currentCoverExtra = getCoverExtra();
+        var currentTeamExtra = getTeamExtra();
+        var currentDeliveryExtra = getDeliveryExtra();
+        var total = BASE_PRICE + currentExtExtra + currentCoverExtra + currentTeamExtra + currentDeliveryExtra;
+
+        if (topbarPrice) topbarPrice.textContent = 'Total ' + formatMXN(total);
+        if (totalEl) totalEl.textContent = formatMXN(total);
+
+        /* Lógica estilo Apple en Extensión */
+        extBtns.forEach(function (b) {
+          var optExtra = parseFloat(b.getAttribute('data-cfg-ext-price')) || 0;
+          var optTotal = BASE_PRICE + optExtra + currentCoverExtra + currentTeamExtra + currentDeliveryExtra;
+          var diff = optExtra - currentExtExtra;
+          var totalSpan = b.querySelector('[data-cfg-opt-total]');
+          var diffSpan = b.querySelector('[data-cfg-opt-diff]');
+
+          if (totalSpan) totalSpan.textContent = '$' + optTotal.toFixed(2);
+          if (diffSpan) {
+            if (b === activeExtBtn) {
+              diffSpan.textContent = 'Seleccionado';
+            } else if (Math.abs(diff) < 0.005) {
+              diffSpan.textContent = 'Mismo precio';
+            } else if (diff > 0) {
+              diffSpan.textContent = '+ $' + diff.toFixed(2) + ' MXN';
+            } else {
+              diffSpan.textContent = '- $' + Math.abs(diff).toFixed(2) + ' MXN';
+            }
+          }
+        });
+
+        /* Lógica estilo Apple en Estilo de Portada */
+        coverStyleBtns.forEach(function (b) {
+          var optPrice = parseFloat(b.getAttribute('data-cfg-cover-price')) || 0;
+          var isSelected = b.getAttribute('data-cfg-cover-style') === state.coverStyle;
+          var diff = optPrice - currentCoverExtra;
+          var labelSpan = b.querySelector('[data-cfg-cover-opt-label]');
+          var diffSpan = b.querySelector('[data-cfg-cover-opt-diff]');
+
+          if (labelSpan) {
+            labelSpan.textContent = optPrice > 0 ? '+ $' + optPrice.toFixed(2) + ' MXN' : 'Incluido';
+          }
+          if (diffSpan) {
+            if (isSelected) {
+              diffSpan.textContent = 'Seleccionado';
+            } else if (diff > 0) {
+              diffSpan.textContent = '+ $' + diff.toFixed(2) + ' MXN';
+            } else if (diff < 0) {
+              diffSpan.textContent = '- $' + Math.abs(diff).toFixed(2) + ' MXN';
+            } else {
+              diffSpan.textContent = 'Mismo precio';
+            }
+          }
+        });
+
+        if (teamFormula) {
+          var members = Math.max(2, parseInt(state.teamMembers, 10) || 2);
+          teamFormula.textContent = members + ' integrantes × $' + TEAM_UNIT_PRICE.toFixed(2) + ' = + $' + (members * TEAM_UNIT_PRICE).toFixed(2) + ' MXN';
+        }
+
+        /* Lógica estilo Apple en Tiempo de entrega */
+        var daysCount = Math.max(1, parseInt(state.deliveryDays, 10) || 30);
+        var daysExtra = getDaysExtra(daysCount);
+        if (deliveryDaysLabel) {
+          deliveryDaysLabel.textContent = daysExtra > 0 ? '+ $' + daysExtra.toFixed(2) + ' MXN' : 'Incluido';
+        }
+        if (deliveryDaysDiff) {
+          if (state.deliveryMode === 'dias') {
+            deliveryDaysDiff.textContent = 'Seleccionado';
+          } else {
+            var dDiff = daysExtra - URGENT_PRICE;
+            deliveryDaysDiff.textContent = dDiff < 0 ? '- $' + Math.abs(dDiff).toFixed(2) + ' MXN' : 'Mismo precio';
+          }
+        }
+        if (deliveryUrgentLabel) {
+          deliveryUrgentLabel.textContent = '+ $' + URGENT_PRICE.toFixed(2) + ' MXN';
+        }
+        if (deliveryUrgentDiff) {
+          if (state.deliveryMode === 'urgente') {
+            deliveryUrgentDiff.textContent = 'Seleccionado';
+          } else {
+            var uDiff = URGENT_PRICE - daysExtra;
+            deliveryUrgentDiff.textContent = uDiff > 0 ? '+ $' + uDiff.toFixed(2) + ' MXN' : 'Mismo precio';
+          }
+        }
+        if (deliveryFormula) {
+          if (daysCount >= FULL_MONTH_DAYS) {
+            deliveryFormula.textContent = daysCount + ' días (1 mes o más) · Sin costo extra';
+          } else {
+            deliveryFormula.textContent = daysCount + (daysCount === 1 ? ' día' : ' días') + ' · + $' + daysExtra.toFixed(2) + ' MXN';
+          }
+        }
+
+        if (summaryStyle) summaryStyle.textContent = selectedStyleLabel;
+        if (summaryExt) {
+          if (state.exactSlides && state.exactSlides !== 'auto' && state.extension !== '20x20') {
+            summaryExt.textContent = selectedExtLabel + ' (' + state.exactSlides + ' exactas)';
+          } else {
+            summaryExt.textContent = selectedExtLabel;
+          }
+        }
+        if (summaryCover) {
+          if (state.cover === 'no') {
+            summaryCover.textContent = 'Sin portada';
+          } else {
+            var cStyleText = state.coverStyle === 'premium' ? 'Premium (+$4.34)' : 'Clásica';
+            var cCountText = state.coverCount === 'si' ? 'Cuenta como diapositiva' : 'Adicional a tus diapositivas';
+            summaryCover.textContent = cStyleText + ' · ' + cCountText;
+          }
+        }
+        if (summaryTeam) {
+          if (state.team === 'equipo') {
+            var mCount = Math.max(2, parseInt(state.teamMembers, 10) || 2);
+            summaryTeam.textContent = 'En equipo · ' + mCount + ' integrantes (+$' + (mCount * TEAM_UNIT_PRICE).toFixed(2) + ')';
+          } else {
+            summaryTeam.textContent = 'Individual';
+          }
+        }
+        if (summaryDelivery) {
+          if (state.deliveryMode === 'urgente') {
+            summaryDelivery.textContent = 'Urgente (< 24 h) (+$' + URGENT_PRICE.toFixed(2) + ')';
+          } else if (daysCount >= FULL_MONTH_DAYS) {
+            summaryDelivery.textContent = daysCount + ' días (sin costo extra)';
+          } else {
+            summaryDelivery.textContent = daysCount + (daysCount === 1 ? ' día' : ' días') + ' (+$' + daysExtra.toFixed(2) + ')';
+          }
+        }
+      }
+
+      function selectExtension(btn, shouldSave, preserveExact) {
+        if (!btn || btn.hidden) return;
+        state.extension = btn.getAttribute('data-cfg-ext') || '11-20';
+        selectedExtLabel = btn.getAttribute('data-cfg-ext-label') || '';
+
+        extBtns.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle('is-selected', active);
+          b.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+
+        configureExactInput(btn, preserveExact);
+        updatePricingAndSummary();
+        if (shouldSave) saveState();
+      }
+
+      function syncExtensionVisibility(shouldSave) {
+        var needsFallback = false;
+        extBtns.forEach(function (b) {
+          var hideOn = b.getAttribute('data-cfg-hide-on-style');
+          var shouldHide = hideOn === state.style;
+          b.hidden = shouldHide;
+          if (shouldHide && b.getAttribute('data-cfg-ext') === state.extension) {
+            needsFallback = true;
+          }
+        });
+
+        if (needsFallback) {
+          var fallbackBtn = extBtns.filter(function (b) {
+            return b.getAttribute('data-cfg-ext') === '11-20';
+          })[0];
+          if (fallbackBtn) selectExtension(fallbackBtn, shouldSave, false);
+        }
+      }
+
+      function selectStyle(btn, shouldSave) {
+        if (!btn) return;
+        state.style = btn.getAttribute('data-cfg-style') || 'metodologia';
+        selectedStyleLabel = btn.getAttribute('data-cfg-label') || '';
+        selectedStyleDesc = btn.getAttribute('data-cfg-desc') || '';
+
+        styleBtns.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle('is-selected', active);
+          b.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+
+        showStageMedia(state.style, selectedStyleLabel, selectedStyleDesc, false);
+        syncExtensionVisibility(false);
+        updatePricingAndSummary();
+        if (shouldSave) saveState();
+      }
+
+      function selectCover(val, shouldSave, updatePreview) {
+        state.cover = val === 'no' ? 'no' : 'si';
+        coverBtns.forEach(function (b) {
+          var active = b.getAttribute('data-cfg-cover') === state.cover;
+          b.classList.toggle('is-selected', active);
+          b.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+
+        if (coverDetails) {
+          coverDetails.hidden = state.cover === 'no';
+        }
+
+        if (updatePreview) {
+          if (state.cover === 'si') {
+            selectCoverStyle(state.coverStyle, false, true);
+          } else {
+            showStageMedia(state.style, selectedStyleLabel, selectedStyleDesc, false);
+          }
+        }
+
+        updatePricingAndSummary();
+        if (shouldSave) saveState();
+      }
+
+      function selectCoverCount(val, shouldSave) {
+        state.coverCount = val === 'no' ? 'no' : 'si';
+        coverCountBtns.forEach(function (b) {
+          var active = b.getAttribute('data-cfg-cover-count') === state.coverCount;
+          b.classList.toggle('is-selected', active);
+          b.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+        updatePricingAndSummary();
+        if (shouldSave) saveState();
+      }
+
+      function selectCoverStyle(val, shouldSave, updatePreview) {
+        state.coverStyle = val === 'premium' ? 'premium' : 'clasica';
+        coverStyleBtns.forEach(function (b) {
+          var active = b.getAttribute('data-cfg-cover-style') === state.coverStyle;
+          b.classList.toggle('is-selected', active);
+          b.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+
+        if (updatePreview && state.cover === 'si') {
+          if (state.coverStyle === 'premium') {
+            showStageMedia(
+              'portada-premium',
+              'Portada Premium (+ $4.34 MXN)',
+              'Portada animada con audio y mayor impacto visual. Usa audífonos o el botón de abajo para escucharla.',
+              true
+            );
+          } else {
+            showStageMedia(
+              'portada-clasica',
+              'Portada Clásica (Incluida)',
+              'Portada limpia y directa con el título de tu tema. Los demás datos te los pedimos después para no agobiarte.',
+              false
+            );
+          }
+        }
+
+        updatePricingAndSummary();
+        if (shouldSave) saveState();
+      }
+
+      styleBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectStyle(btn, true);
+        });
+      });
+
+      extBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectExtension(btn, true, false);
+        });
+      });
+
+      coverBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectCover(btn.getAttribute('data-cfg-cover'), true, true);
+        });
+      });
+
+      coverCountBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectCoverCount(btn.getAttribute('data-cfg-cover-count'), true);
+        });
+      });
+
+      coverStyleBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectCoverStyle(btn.getAttribute('data-cfg-cover-style'), true, true);
+        });
+      });
+
+      if (audioToggleBtn && premiumVideo) {
+        audioToggleBtn.addEventListener('click', function () {
+          if (premiumVideo.muted || premiumVideo.paused) {
+            premiumVideo.muted = false;
+            premiumVideo.play().catch(function () {});
+          } else {
+            premiumVideo.muted = true;
+          }
+          syncAudioButtonUI();
+        });
+      }
+
+      if (exactInput) {
+        exactInput.addEventListener('input', function () {
+          var digits = exactInput.value.replace(/\D/g, '');
+          var maxLen = String(activeRange.max).length;
+          if (digits.length > maxLen) digits = digits.slice(0, maxLen);
+
+          if (!digits) {
+            exactInput.value = '';
+            state.exactSlides = 'auto';
+            setExactHint(defaultExactHint, false);
+            updatePricingAndSummary();
+            saveState();
+            return;
+          }
+
+          var num = parseInt(digits, 10);
+          if (num > activeRange.max) {
+            digits = String(activeRange.max);
+            num = activeRange.max;
+            setExactHint('En este rango el máximo es ' + activeRange.max + ' diapositivas.', true);
+          } else if (num < activeRange.min) {
+            setExactHint('Escribe un número entre ' + activeRange.min + ' y ' + activeRange.max + '.', true);
+          } else {
+            setExactHint('Perfecto: trabajaremos exactamente con ' + num + ' diapositivas.', false);
+          }
+
+          exactInput.value = digits;
+          if (num >= activeRange.min && num <= activeRange.max) {
+            state.exactSlides = String(num);
+            updatePricingAndSummary();
+            saveState();
+          }
+        });
+
+        exactInput.addEventListener('blur', function () {
+          var digits = exactInput.value.replace(/\D/g, '');
+          if (!digits) {
+            state.exactSlides = 'auto';
+            setExactHint(defaultExactHint, false);
+            updatePricingAndSummary();
+            saveState();
+            return;
+          }
+          var num = parseInt(digits, 10);
+          if (num < activeRange.min) num = activeRange.min;
+          if (num > activeRange.max) num = activeRange.max;
+          exactInput.value = String(num);
+          state.exactSlides = String(num);
+          setExactHint('Perfecto: trabajaremos exactamente con ' + num + ' diapositivas.', false);
+          updatePricingAndSummary();
+          saveState();
+        });
+      }
+
+      function selectTeam(val, shouldSave) {
+        state.team = val === 'equipo' ? 'equipo' : 'individual';
+        teamBtns.forEach(function (b) {
+          var active = b.getAttribute('data-cfg-team') === state.team;
+          b.classList.toggle('is-selected', active);
+          b.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+        if (teamDetails) teamDetails.hidden = state.team !== 'equipo';
+        if (teamInput) teamInput.value = String(Math.max(2, parseInt(state.teamMembers, 10) || 2));
+        updatePricingAndSummary();
+        if (shouldSave) saveState();
+      }
+
+      function setTeamMembers(val, shouldSave) {
+        var num = parseInt(val, 10);
+        if (!isFinite(num) || num < 2) num = 2;
+        if (num > 30) num = 30;
+        state.teamMembers = num;
+        if (teamInput) teamInput.value = String(num);
+        updatePricingAndSummary();
+        if (shouldSave) saveState();
+      }
+
+      teamBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectTeam(btn.getAttribute('data-cfg-team'), true);
+        });
+      });
+
+      if (teamDecBtn) {
+        teamDecBtn.addEventListener('click', function () {
+          setTeamMembers((parseInt(state.teamMembers, 10) || 2) - 1, true);
+        });
+      }
+
+      if (teamIncBtn) {
+        teamIncBtn.addEventListener('click', function () {
+          setTeamMembers((parseInt(state.teamMembers, 10) || 2) + 1, true);
+        });
+      }
+
+      if (teamInput) {
+        teamInput.addEventListener('input', function () {
+          var digits = teamInput.value.replace(/\D/g, '').slice(0, 2);
+          teamInput.value = digits;
+          var num = parseInt(digits, 10);
+          if (isFinite(num) && num >= 2 && num <= 30) {
+            state.teamMembers = num;
+            updatePricingAndSummary();
+            saveState();
+          }
+        });
+        teamInput.addEventListener('blur', function () {
+          setTeamMembers(teamInput.value, true);
+        });
+      }
+
+      function selectDeliveryMode(val, shouldSave) {
+        state.deliveryMode = val === 'urgente' ? 'urgente' : 'dias';
+        deliveryBtns.forEach(function (b) {
+          var active = b.getAttribute('data-cfg-delivery') === state.deliveryMode;
+          b.classList.toggle('is-selected', active);
+          b.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+        if (deliveryDetails) deliveryDetails.hidden = state.deliveryMode !== 'dias';
+        if (daysInput) daysInput.value = String(Math.max(1, parseInt(state.deliveryDays, 10) || 30));
+        if (daysSlider) daysSlider.value = String(Math.min(FULL_MONTH_DAYS, Math.max(1, parseInt(state.deliveryDays, 10) || 30)));
+        updatePricingAndSummary();
+        if (shouldSave) saveState();
+      }
+
+      function setDeliveryDays(val, shouldSave) {
+        var num = parseInt(val, 10);
+        if (!isFinite(num) || num < 1) num = 1;
+        if (num > 90) num = 90;
+        state.deliveryDays = num;
+        if (daysInput) daysInput.value = String(num);
+        if (daysSlider) daysSlider.value = String(Math.min(FULL_MONTH_DAYS, num));
+        updatePricingAndSummary();
+        if (shouldSave) saveState();
+      }
+
+      deliveryBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectDeliveryMode(btn.getAttribute('data-cfg-delivery'), true);
+        });
+      });
+
+      if (daysDecBtn) {
+        daysDecBtn.addEventListener('click', function () {
+          setDeliveryDays((parseInt(state.deliveryDays, 10) || 30) - 1, true);
+        });
+      }
+
+      if (daysIncBtn) {
+        daysIncBtn.addEventListener('click', function () {
+          setDeliveryDays((parseInt(state.deliveryDays, 10) || 30) + 1, true);
+        });
+      }
+
+      if (daysSlider) {
+        daysSlider.addEventListener('input', function () {
+          setDeliveryDays(daysSlider.value, true);
+        });
+      }
+
+      if (daysInput) {
+        daysInput.addEventListener('input', function () {
+          var digits = daysInput.value.replace(/\D/g, '').slice(0, 2);
+          daysInput.value = digits;
+          var num = parseInt(digits, 10);
+          if (isFinite(num) && num >= 1 && num <= 90) {
+            state.deliveryDays = num;
+            if (daysSlider) daysSlider.value = String(Math.min(FULL_MONTH_DAYS, num));
+            updatePricingAndSummary();
+            saveState();
+          }
+        });
+        daysInput.addEventListener('blur', function () {
+          setDeliveryDays(daysInput.value, true);
+        });
+      }
+
+      /* Restaurar estado guardado al cargar */
+      var savedState = loadSavedState();
+      if (savedState) {
+        if (savedState.style) state.style = savedState.style;
+        if (savedState.extension) state.extension = savedState.extension;
+        if (savedState.exactSlides) state.exactSlides = savedState.exactSlides;
+        if (savedState.cover) state.cover = savedState.cover;
+        if (savedState.coverCount) state.coverCount = savedState.coverCount;
+        if (savedState.coverStyle) state.coverStyle = savedState.coverStyle;
+        if (savedState.team) state.team = savedState.team;
+        if (savedState.teamMembers) state.teamMembers = savedState.teamMembers;
+        if (savedState.deliveryMode) state.deliveryMode = savedState.deliveryMode;
+        if (savedState.deliveryDays) state.deliveryDays = savedState.deliveryDays;
+      }
+
+      var initialStyleBtn = styleBtns.filter(function (b) {
+        return b.getAttribute('data-cfg-style') === state.style;
+      })[0] || styleBtns[0];
+      if (initialStyleBtn) selectStyle(initialStyleBtn, false);
+
+      var initialExtBtn = getActiveExtBtn();
+      if (initialExtBtn && !initialExtBtn.hidden) {
+        selectExtension(initialExtBtn, false, true);
+      } else {
+        syncExtensionVisibility(false);
+      }
+
+      selectCoverCount(state.coverCount, false);
+      selectCoverStyle(state.coverStyle, false, false);
+      selectCover(state.cover, false, false);
+      selectTeam(state.team, false);
+      selectDeliveryMode(state.deliveryMode, false);
+
+      if (payBtn && payMsg) {
+        payBtn.addEventListener('click', function () {
+          var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
+          if (!apiUrl) {
+            payMsg.textContent = 'Tu cotización está lista. Solo falta pegar la URL de tu Google Apps Script en ENCARDOMY_CHECKOUT_API_URL (js/nav.js) para abrir Clip automáticamente.';
+            return;
+          }
+
+          var originalLabel = payBtn.textContent;
+          payBtn.disabled = true;
+          payBtn.textContent = 'Generando pago seguro en Clip...';
+          payMsg.textContent = 'Conectando con Clip para crear tu enlace de pago exacto...';
+
+          /* Abrimos la pestaña al instante del clic para evitar bloqueadores de pop-ups */
+          var clipTab = window.open('', '_blank');
+          if (clipTab) {
+            try {
+              clipTab.document.title = 'Abriendo pago seguro en Clip — Encardomy';
+              clipTab.document.body.innerHTML = '<div style="font-family:Inter,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#EEF2F7;color:#12386A;text-align:center;padding:24px;"><div><h2 style="margin:0 0 8px;">Conectando con Clip...</h2><p style="margin:0;color:#40464F;">Estamos preparando tu enlace de pago seguro en Encardomy.</p></div></div>';
+            } catch (e) {}
+          }
+
+          fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(state)
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              payBtn.disabled = false;
+              payBtn.textContent = originalLabel;
+
+              if (res && res.ok && res.payment_request_url) {
+                if (clipTab && !clipTab.closed) {
+                  clipTab.location.href = res.payment_request_url;
+                  payMsg.textContent = 'Abrimos Clip en una pestaña nueva (Folio ' + res.folio + '). Al completar tu pago te llevaremos a subir tu enlace de Google Drive.';
+                } else {
+                  payMsg.innerHTML = 'Tu enlace de pago está listo (Folio ' + res.folio + '): <a href="' + res.payment_request_url + '" target="_blank" rel="noopener noreferrer" style="color:#2D7FF9;font-weight:700;text-decoration:underline;">Abrir pago en Clip en nueva pestaña →</a>';
+                }
+              } else {
+                if (clipTab && !clipTab.closed) clipTab.close();
+                throw new Error((res && res.error) || 'No se pudo generar el enlace de Clip.');
+              }
+            })
+            .catch(function (err) {
+              if (clipTab && !clipTab.closed) clipTab.close();
+              payBtn.disabled = false;
+              payBtn.textContent = originalLabel;
+              payMsg.textContent = 'Hubo un problema al conectar con Clip: ' + err.message + '. Intenta de nuevo o escríbenos por WhatsApp.';
+            });
+        });
+      }
+    });
+
+    /* URL única del Google Apps Script Web App (pegar aquí al publicar el script) */
+    window.ENCARDOMY_CHECKOUT_API_URL = 'https://script.google.com/macros/s/AKfycbyTdVQaGMyhG0E31ImfT6PouqKtgCvAGVOiDNexZXu1KurHVtENP2OrhTdLtiu7gJVPAQ/exec';
+
+    /* Página de confirmación post-pago (gracias.html) */
+    document.querySelectorAll('[data-thx-root]').forEach(function (root) {
+      var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
+      var WA_BASE = 'https://wa.me/525571985641';
+
+      var badgeEl = root.querySelector('[data-thx-badge]');
+      var titleEl = root.querySelector('[data-thx-title]');
+      var leadEl = root.querySelector('[data-thx-lead]');
+      var summaryWrap = root.querySelector('[data-thx-summary]');
+      var folioEl = root.querySelector('[data-thx-folio]');
+      var listEl = root.querySelector('[data-thx-list]');
+      var formEl = root.querySelector('[data-thx-form]');
+      var driveInput = root.querySelector('[data-thx-drive-input]');
+      var submitBtn = root.querySelector('[data-thx-submit]');
+      var feedbackEl = root.querySelector('[data-thx-feedback]');
+      var waDirectEl = root.querySelector('[data-thx-wa-direct]');
+      var backBtn = root.querySelector('[data-thx-back]');
+
+      var params = new URLSearchParams(window.location.search);
+      var folio = (params.get('folio') || '').trim();
+      var currentOrder = null;
+
+      function buildWaUrl(driveUrl) {
+        var lines = ['Hola Diego, acabo de completar mi pedido en Encardomy.'];
+        if (folio) lines.push('Folio: ' + folio);
+        if (currentOrder) {
+          if (currentOrder.recibo) lines.push('Recibo Clip: ' + currentOrder.recibo);
+          lines.push('Estilo: ' + currentOrder.estilo);
+          lines.push('Extensión: ' + currentOrder.extension + (currentOrder.exactas && currentOrder.exactas !== 'Libre' ? ' (' + currentOrder.exactas + ' exactas)' : ''));
+          lines.push('Portada: ' + currentOrder.portada);
+          lines.push('Equipo: ' + currentOrder.equipo + (currentOrder.equipo === 'En equipo' ? ' (' + currentOrder.integrantes + ' integrantes)' : ''));
+          lines.push('Tiempo de entrega: ' + currentOrder.tiempo);
+          lines.push('Total: $' + Number(currentOrder.total).toFixed(2) + ' MXN');
+        }
+        if (driveUrl) lines.push('Enlace de Google Drive: ' + driveUrl);
+        return WA_BASE + '?text=' + encodeURIComponent(lines.join('\n'));
+      }
+
+      function lockAccess(badgeText, titleText, leadText) {
+        if (formEl) formEl.hidden = true;
+        if (waDirectEl) waDirectEl.hidden = true;
+        if (backBtn) backBtn.hidden = false;
+        if (badgeEl) {
+          badgeEl.textContent = badgeText;
+          badgeEl.classList.remove('is-paid');
+        }
+        if (titleEl) titleEl.textContent = titleText;
+        if (leadEl) leadEl.textContent = leadText;
+      }
+
+      function renderOrder(order) {
+        currentOrder = order;
+        if (folioEl) folioEl.textContent = order.folio || folio;
+        if (summaryWrap) summaryWrap.hidden = false;
+        if (listEl) {
+          listEl.innerHTML =
+            '<li><span>Estado</span><strong>' + (order.estado || 'Pendiente') + '</strong></li>' +
+            (order.recibo ? '<li><span>Recibo Clip</span><strong>' + order.recibo + '</strong></li>' : '') +
+            '<li><span>Total</span><strong>$' + Number(order.total || 0).toFixed(2) + ' MXN</strong></li>' +
+            '<li><span>Estilo</span><strong>' + (order.estilo || '') + '</strong></li>' +
+            '<li><span>Extensión</span><strong>' + (order.extension || '') + '</strong></li>' +
+            '<li><span>Portada</span><strong>' + (order.portada || '') + '</strong></li>' +
+            '<li><span>Equipo</span><strong>' + (order.equipo || '') + (order.equipo === 'En equipo' ? ' (' + order.integrantes + ')' : '') + '</strong></li>' +
+            '<li><span>Tiempo</span><strong>' + (order.tiempo || '') + '</strong></li>';
+        }
+
+        if (!order.paid) {
+          lockAccess(
+            order.estado || 'Pago pendiente',
+            'Tu pago aún no está confirmado',
+            'El acceso para subir tu enlace de Google Drive y continuar por WhatsApp se desbloquea automáticamente en cuanto Clip confirme tu pago.'
+          );
+          return;
+        }
+
+        if (badgeEl) {
+          badgeEl.textContent = 'Pago confirmado en Clip';
+          badgeEl.classList.add('is-paid');
+        }
+
+        /* Bloqueo de un solo uso: si ya registró su Drive, no se puede reutilizar */
+        if (order.driveUrl && String(order.driveUrl).trim()) {
+          if (formEl) formEl.hidden = true;
+          if (waDirectEl) waDirectEl.hidden = true;
+          if (backBtn) backBtn.hidden = false;
+          if (titleEl) titleEl.textContent = 'Enlace de Drive ya registrado';
+          if (leadEl) {
+            leadEl.textContent = 'Este folio ya entregó su enlace de Google Drive anteriormente. Por seguridad, cada página de confirmación es de un solo uso. Si necesitas hacer un nuevo pedido, cotízalo abajo.';
+          }
+          return;
+        }
+
+        if (titleEl) titleEl.textContent = '¡Pago recibido!';
+        if (leadEl) {
+          leadEl.textContent = 'Ya confirmamos tu pago en Clip. Comparte tu enlace de Google Drive una sola vez para enviarlo junto con tu folio y recibo directo a WhatsApp.';
+        }
+        if (formEl) formEl.hidden = false;
+        if (waDirectEl) {
+          waDirectEl.setAttribute('href', buildWaUrl(''));
+          waDirectEl.hidden = false;
+        }
+        if (backBtn) backBtn.hidden = true;
+      }
+
+      if (folio && apiUrl) {
+        fetch(apiUrl + '?action=confirm&folio=' + encodeURIComponent(folio))
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res && res.ok) {
+              renderOrder(res);
+            } else {
+              lockAccess(
+                'Acceso restringido',
+                'No encontramos un pago válido',
+                'Esta página solo se activa automáticamente al terminar un pago real en Clip. Si quieres encargar una presentación, inicia tu cotización.'
+              );
+            }
+          })
+          .catch(function () {
+            lockAccess(
+              'No se pudo verificar',
+              'Error al validar tu folio',
+              'Recarga esta página en unos segundos para confirmar tu pago con Clip.'
+            );
+          });
+      } else {
+        lockAccess(
+          'Acceso restringido',
+          'Esta página requiere un pago confirmado',
+          'El formulario de entrega solo se abre con un folio pagado en Clip y se bloquea automáticamente después de usarse una vez.'
+        );
+      }
+
+      if (formEl && driveInput) {
+        formEl.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!currentOrder || !currentOrder.paid) return;
+          var url = driveInput.value.trim();
+          if (!url) return;
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Guardando enlace...';
+          }
+
+          fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'save_drive', folio: folio, driveUrl: url })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              if (res && res.ok) {
+                if (feedbackEl) feedbackEl.textContent = 'Enlace guardado. Abriendo WhatsApp...';
+                if (formEl) formEl.hidden = true;
+                if (waDirectEl) waDirectEl.hidden = true;
+                window.location.href = buildWaUrl(url);
+              } else {
+                if (submitBtn) {
+                  submitBtn.disabled = false;
+                  submitBtn.textContent = 'Guardar enlace y continuar por WhatsApp';
+                }
+                if (feedbackEl) {
+                  feedbackEl.textContent = (res && res.error) || 'No se pudo guardar el enlace.';
+                }
+              }
+            })
+            .catch(function () {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Guardar enlace y continuar por WhatsApp';
+              }
+              if (feedbackEl) feedbackEl.textContent = 'Error de conexión. Intenta de nuevo.';
+            });
+        });
+      }
+    });
+  });
+})();

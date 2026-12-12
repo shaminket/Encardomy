@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asesorías 1 a 1 — Encardomy</title>
+  <meta name="description" content="Videollamadas uno a uno con Encardomy para revisar tu presentación, ensayar tu exposición o destrabar tus trabajos escolares.">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/encardomy-logo.svg">
+  <link rel="stylesheet" href="css/template.css">
+</head>
+<body>
+
+  <header class="site-nav" aria-label="Navegación principal">
+    <div class="site-nav-inner">
+      <a href="index.html" class="nav-brand" data-nav-home aria-label="Encardomy inicio">
+        <img src="assets/icons/encardomy-logo.svg" alt="Encardomy">
+      </a>
+
+      <nav class="nav-links" aria-label="Menú principal">
+        <a href="tienda.html" class="nav-link" data-toggle-tienda aria-expanded="false" aria-controls="drawer-tienda">Tienda</a>
+        <a href="presentaciones.html" class="nav-link">Presentaciones</a>
+        <a href="escritos.html" class="nav-link">Escritos</a>
+        <a href="imprimir.html" class="nav-link">Imprimir</a>
+        <a href="herramientas.html" class="nav-link">Herramientas</a>
+        <a href="blog.html" class="nav-link">Blog</a>
+        <a href="cursos.html" class="nav-link">Cursos</a>
+        <a href="encardomy.html" class="nav-link">Encardomy</a>
+      </nav>
+
+      <div class="nav-right-actions">
+        <button type="button" class="nav-icon-btn" data-toggle-search aria-label="Buscar en Encardomy" aria-expanded="false" aria-controls="drawer-search">
+          <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="nav-icon-btn nav-mobile-toggle" data-toggle-mobile aria-label="Abrir menú" aria-expanded="false" aria-controls="drawer-mobile">
+          <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <!-- Desplegable Tienda -->
+  <section id="drawer-tienda" class="nav-drawer" aria-label="Gama de productos de Encardomy">
+    <div class="nav-drawer-inner">
+      <div class="tienda-grid">
+        <a href="tienda.html" class="tienda-item tienda-item-all">
+          <strong>Ver toda la Tienda</strong>
+          <span>Explora nuestra gama completa de productos y servicios.</span>
+        </a>
+        <a href="presentaciones.html" class="tienda-item">
+          <strong>Presentaciones</strong>
+          <span>Diapositivas listas para exponer con estructura clara.</span>
+        </a>
+        <a href="escritos.html" class="tienda-item">
+          <strong>Escritos</strong>
+          <span>Ensayos, resúmenes, guías y trabajos bien ordenados.</span>
+        </a>
+        <a href="imprimir.html" class="tienda-item">
+          <strong>Imprimir</strong>
+          <span>Paquetes en blanco y negro desde tu enlace de Google Drive.</span>
+        </a>
+        <a href="voy-por-ti.html" class="tienda-item">
+          <strong>Voy por ti</strong>
+          <span>Asisto a tu teatro, museo o cine escolar y te entrego evidencia y resumen.</span>
+        </a>
+        <a href="asesoria.html" class="tienda-item">
+          <strong>Asesorías 1 a 1</strong>
+          <span>Videollamada para revisar tu presentación, ensayar tu exposición o destrabar tu trabajo.</span>
+        </a>
+        <a href="cursos.html" class="tienda-item">
+          <strong>Cursos</strong>
+          <span>Aprende a hacer mejores tareas, presentaciones y proyectos.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Buscador inteligente con filtros y tolerancia a errores -->
+  <section id="drawer-search" class="nav-drawer" aria-label="Buscar en Encardomy">
+    <div class="nav-drawer-inner">
+      <div class="search-input-wrap">
+        <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input
+          type="search"
+          id="enc-search-input"
+          class="search-input"
+          placeholder="Buscar tareas, presentaciones, asesorías, imprimir, cursos..."
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="search-filters" role="group" aria-label="Filtrar por categoría">
+        <button type="button" class="filter-pill is-active" data-search-filter="Todo">Todo</button>
+        <button type="button" class="filter-pill" data-search-filter="Tienda">Tienda</button>
+        <button type="button" class="filter-pill" data-search-filter="Presentaciones">Presentaciones</button>
+        <button type="button" class="filter-pill" data-search-filter="Escritos">Escritos</button>
+        <button type="button" class="filter-pill" data-search-filter="Imprimir">Imprimir</button>
+        <button type="button" class="filter-pill" data-search-filter="Herramientas">Herramientas</button>
+        <button type="button" class="filter-pill" data-search-filter="Blog">Blog</button>
+        <button type="button" class="filter-pill" data-search-filter="Cursos">Cursos</button>
+        <button type="button" class="filter-pill" data-search-filter="Encardomy">Encardomy</button>
+      </div>
+
+      <p id="enc-search-status" class="search-status"></p>
+      <div id="enc-search-results" class="search-results"></div>
+    </div>
+  </section>
+
+  <!-- Menú desplegable en tablet y celular -->
+  <section id="drawer-mobile" class="nav-drawer" aria-label="Menú móvil">
+    <div class="nav-drawer-inner">
+      <div class="mobile-nav-list">
+        <a href="tienda.html" class="mobile-nav-link">Tienda</a>
+        <a href="presentaciones.html" class="mobile-nav-link">Presentaciones</a>
+        <a href="escritos.html" class="mobile-nav-link">Escritos</a>
+        <a href="imprimir.html" class="mobile-nav-link">Imprimir</a>
+        <a href="asesoria.html" class="mobile-nav-link">Asesorías 1 a 1</a>
+        <a href="herramientas.html" class="mobile-nav-link">Herramientas</a>
+        <a href="blog.html" class="mobile-nav-link">Blog</a>
+        <a href="cursos.html" class="mobile-nav-link">Cursos</a>
+        <a href="encardomy.html" class="mobile-nav-link">Encardomy</a>
+      </div>
+    </div>
+  </section>
+
+  <main></main>
+
+  <footer class="site-footer" aria-label="Pie de página">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <span class="footer-logo-text">Encardomy</span>
+        <p>Presentaciones, trabajos escritos, impresiones y recursos educativos listos para entregar.</p>
+        <span class="footer-parent">Un proyecto de ShaMynKet</span>
+      </div>
+      <div class="footer-col">
+        <strong>Servicios</strong>
+        <ul>
+          <li><a href="tienda.html">Tienda</a></li>
+          <li><a href="presentaciones.html">Presentaciones</a></li>
+          <li><a href="escritos.html">Escritos</a></li>
+          <li><a href="imprimir.html">Imprimir</a></li>
+          <li><a href="voy-por-ti.html">Voy por ti</a></li>
+          <li><a href="asesoria.html">Asesorías 1 a 1</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <strong>Aprende y herramientas</strong>
+        <ul>
+          <li><a href="cursos.html">Cursos</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="herramientas.html">Herramientas PDF</a></li>
+          <li><a href="https://www.youtube.com/channel/UC13BVwQruCNdulTFxbm_MaQ" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <strong>Encardomy</strong>
+        <ul>
+          <li><a href="encardomy.html">Sobre nosotros</a></li>
+          <li><a href="https://wa.me/525571985641" data-wa-explore="asesoria.html" target="_blank" rel="noopener">WhatsApp directo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 Encardomy · Operado por ShaMynKet</span>
+      <span>Términos y condiciones sujetos a confirmación al cotizar.</span>
+    </div>
+  </footer>
+
+  <script src="js/nav.js"></script>
+</body>
+</html>
