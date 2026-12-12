@@ -28,11 +28,11 @@
       keywords: ['presentaciones', 'diapositivas', 'powerpoint', 'exposicion', 'exponer', 'slides', '20x20', 'hacer tarea', 'tarea']
     },
     {
-      title: 'Trabajos escritos y ensayos',
-      category: 'Escritos',
-      href: 'escritos.html',
-      desc: 'Ensayos, resúmenes, guías de estudio y redacción estructurada.',
-      keywords: ['escritos', 'trabajos', 'ensayo', 'resumen', 'guias', 'investigacion', 'redaccion', 'hacer tarea', 'tarea', 'word', 'pdf']
+      title: 'Preparación para exámenes',
+      category: 'Exámenes',
+      href: 'examenes.html',
+      desc: 'Guías de estudio claras, repasos enfocados y material diseñado a la medida de tu examen.',
+      keywords: ['examenes', 'examen', 'preparacion', 'guia', 'guias', 'estudio', 'repaso', 'parcial', 'final', 'extraordinario', 'estudiar', 'temario']
     },
     {
       title: 'Imprimir documentos y hojas',
