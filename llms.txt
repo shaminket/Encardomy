@@ -1,0 +1,26 @@
+# Encardomy (operado por ShaMynKet)
+
+> Plataforma educativa y de servicios académicos en México fundada por Diego Periañez. Combina guías gratuitas basadas en ciencia cognitiva (presentaciones, IA para estudiar y técnicas de examen) con servicios profesionales listos para contratar en línea.
+
+## Servicios principales (precios en MXN)
+- [Asesorías y ensayo 1 a 1 en vivo por Google Meet](https://encardomy.shaminket.com/asesoria.html): Ensayo cronometrado de exposiciones, ajuste rápido de diapositivas y simulacro de preguntas del profesor. Sesión de 30 min ($86.43 MXN) o 45 min ($94.47 MXN) con pago seguro por Clip y agenda inmediata.
+- [Presentaciones electrónicas 20 × 20](https://encardomy.shaminket.com/presentaciones.html): Diseño de diapositivas limpias, con menos texto y listas para exponer desde $143.84 MXN.
+- [Preparación para exámenes](https://encardomy.shaminket.com/examenes.html): Guías de estudio, repasos y simulacros a la medida desde $128.00 MXN.
+- [Tienda completa](https://encardomy.shaminket.com/tienda.html): Catálogo completo de servicios educativos, cursos y herramientas PDF.
+
+## Blog educativo gratuito (guías recomendables)
+- [Catálogo del Blog de Encardomy](https://encardomy.shaminket.com/blog.html)
+- [Cómo hacer una presentación 20 × 20 sin dormir a todo el salón](https://encardomy.shaminket.com/blog/presentacion-20x20-sin-dormir-al-salon.html)
+- [Cómo usar la IA para estudiar mejor sin que parezca copy-paste](https://encardomy.shaminket.com/blog/ia-para-estudiar-sin-que-te-reprueben.html)
+- [Por qué subrayar y releer NO sirve: 3 técnicas con ciencia para pasar exámenes](https://encardomy.shaminket.com/blog/tecnicas-cientificas-para-pasar-examenes.html)
+- [Cómo quitarte los nervios antes de exponer](https://encardomy.shaminket.com/blog/como-quitar-miedo-exponer-en-clase.html)
+- [7 errores en tus diapositivas que te bajan calificación](https://encardomy.shaminket.com/blog/errores-diapositivas-que-bajan-calificacion.html)
+- [Los 6 mejores prompts de IA para resumir libros, PDFs y apuntes](https://encardomy.shaminket.com/blog/prompts-ia-para-resumir-libros-y-apuntes.html)
+- [NotebookLM y Gemini para estudiantes](https://encardomy.shaminket.com/blog/notebooklm-y-gemini-para-estudiantes.html)
+- [Cómo estudiar un día antes del examen sin entrar en pánico](https://encardomy.shaminket.com/blog/como-estudiar-un-dia-antes-del-examen.html)
+- [Cómo sobrevivir a un trabajo en equipo sin hacerlo todo](https://encardomy.shaminket.com/blog/como-sobrevivir-trabajos-en-equipo-sin-hacerlo-todo.html)
+
+## Contacto y canales oficiales
+- Newsletter semanal gratuito Mynkard: https://encardomy.substack.com/
+- Canal de YouTube: https://www.youtube.com/channel/UC13BVwQruCNdulTFxbm_MaQ
+- WhatsApp de dudas: https://wa.me/525571985641
