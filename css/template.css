@@ -366,16 +366,17 @@ p {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 46px;
-  padding: 4px 8px;
-  border-radius: 12px;
+  height: 100%;
+  padding: 0 6px;
+  border-radius: 14px;
   transition: transform var(--t-fast), background-color var(--t-fast);
   flex-shrink: 0;
 }
 
 .nav-brand img {
-  height: 36px;
+  height: clamp(54px, 7.8dvh, 80px);
   width: auto;
+  max-height: none;
   display: block;
 }
 
@@ -2756,7 +2757,7 @@ p {
 }
 
 .store-emblem img {
-  height: 64px;
+  height: 88px;
   width: auto;
   display: block;
 }
