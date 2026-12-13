@@ -2509,5 +2509,76 @@
 
       document.body.appendChild(wrap);
     })();
+
+    /* Ajuste de rutas relativas del buscador superior cuando se navega dentro de /blog/ */
+    var rootPrefix = (document.body && document.body.getAttribute('data-root-prefix')) || '';
+    if (rootPrefix) {
+      CATALOG.forEach(function (it) {
+        if (it.href && it.href.indexOf('http') !== 0 && it.href.indexOf(rootPrefix) !== 0) {
+          it.href = rootPrefix + it.href;
+        }
+      });
+    }
+
+    /* Buscador instantáneo y filtros por categoría del Blog (blog.html) */
+    var blogRoot = document.querySelector('[data-blog-catalog]');
+    if (blogRoot) {
+      var blogInput = blogRoot.querySelector('#blog-search-input');
+      var blogPills = Array.prototype.slice.call(blogRoot.querySelectorAll('[data-blog-filter]'));
+      var blogCards = Array.prototype.slice.call(blogRoot.querySelectorAll('[data-blog-card]'));
+      var blogCount = blogRoot.querySelector('[data-blog-count]');
+      var blogEmpty = blogRoot.querySelector('[data-blog-empty]');
+      var blogReset = blogRoot.querySelector('[data-blog-reset]');
+      var currentBlogCat = 'Todos';
+
+      function filterBlogCatalog() {
+        var rawQuery = blogInput ? blogInput.value.trim() : '';
+        var normQuery = normalizeText(rawQuery);
+        var tokens = normQuery ? normQuery.split(' ').filter(Boolean) : [];
+        var visible = 0;
+
+        blogCards.forEach(function (card) {
+          var cat = card.getAttribute('data-blog-cat') || '';
+          var blob = normalizeText(card.getAttribute('data-blog-search') || '');
+          var catOk = currentBlogCat === 'Todos' || cat === currentBlogCat;
+          var searchOk = !tokens.length || tokens.every(function (t) { return blob.indexOf(t) !== -1; });
+          var show = catOk && searchOk;
+          card.hidden = !show;
+          if (show) visible += 1;
+        });
+
+        if (blogCount) {
+          var suffix = currentBlogCat === 'Todos' ? '' : ' en ' + currentBlogCat;
+          blogCount.textContent = 'Mostrando ' + visible + ' de ' + blogCards.length + ' artículos' + suffix;
+        }
+        if (blogEmpty) {
+          blogEmpty.hidden = visible > 0;
+        }
+      }
+
+      blogPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          blogPills.forEach(function (p) { p.classList.remove('is-active'); });
+          pill.classList.add('is-active');
+          currentBlogCat = pill.getAttribute('data-blog-filter') || 'Todos';
+          filterBlogCatalog();
+        });
+      });
+
+      if (blogInput) {
+        blogInput.addEventListener('input', filterBlogCatalog);
+      }
+
+      if (blogReset) {
+        blogReset.addEventListener('click', function () {
+          if (blogInput) blogInput.value = '';
+          currentBlogCat = 'Todos';
+          blogPills.forEach(function (p) {
+            p.classList.toggle('is-active', p.getAttribute('data-blog-filter') === 'Todos');
+          });
+          filterBlogCatalog();
+        });
+      }
+    }
   });
 })();
