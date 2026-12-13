@@ -1,7 +1,33 @@
+# Encardomy — Reglas de rastreo para Google Search y buscadores de IA
 User-agent: *
 Allow: /
 Disallow: /gracias.html
+Disallow: /pago-no-encontrado.html
 Disallow: /dev-pago-prueba.html
 Disallow: /backend/
+Disallow: /archivo-interno/
+
+# Permitir expresamente a Google IA (Gemini / AI Overviews) y buscadores de IA
+# para citar nuestras guías educativas y recomendar nuestros servicios con enlace directo.
+User-agent: Google-Extended
+Allow: /
+Disallow: /gracias.html
+Disallow: /pago-no-encontrado.html
+Disallow: /backend/
+Disallow: /archivo-interno/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /gracias.html
+Disallow: /pago-no-encontrado.html
+Disallow: /backend/
+Disallow: /archivo-interno/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /gracias.html
+Disallow: /pago-no-encontrado.html
+Disallow: /backend/
+Disallow: /archivo-interno/
 
 Sitemap: https://encardomy.shaminket.com/sitemap.xml
