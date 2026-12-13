@@ -21,7 +21,7 @@
   <meta name="twitter:description" content="Videollamadas uno a uno con Encardomy para revisar tu presentación, ensayar tu exposición o destrabar tus trabajos escolares.">
   <meta name="twitter:image" content="https://encardomy.shaminket.com/assets/images/marca/encardomy.png">
   <link rel="icon" type="image/svg+xml" href="assets/icons/encardomy-logo.svg">
-  <link rel="stylesheet" href="css/template.css?v=4">
+  <link rel="stylesheet" href="css/template.css?v=5">
 </head>
 <body>
 
@@ -376,35 +376,53 @@
         </div>
 
         <div class="ase-plans-grid ase-plans-grid-2">
-          <article class="ase-plan-card">
+          <article class="ase-plan-card" data-ase-card="30" data-ase-unit="86.43">
             <span class="ase-plan-card-icon" aria-hidden="true">
               <svg class="enc-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
             </span>
             <h3>Sesión de 30 minutos</h3>
             <p>Ideal para una exposición corta: ensayas tu presentación en vivo, medimos tiempos y te llevas ajustes puntuales para mejorar tu cierre y claridad.</p>
+            <div class="ase-qty-row">
+              <span class="ase-qty-label">¿Cuántas sesiones?</span>
+              <div class="exm-stepper" role="group" aria-label="Cantidad de sesiones de 30 minutos">
+                <button type="button" class="exm-step-btn" data-ase-dec aria-label="Quitar sesión" disabled>−</button>
+                <span class="exm-step-val" data-ase-qty>1</span>
+                <button type="button" class="exm-step-btn" data-ase-inc aria-label="Agregar sesión">+</button>
+              </div>
+            </div>
             <div class="ase-plan-card-price">
-              <small>Pago único</small>
-              <strong>$86.43 MXN</strong>
+              <small data-ase-unit-note>1 sesión × $86.43 MXN</small>
+              <strong data-ase-total>$86.43 MXN</strong>
               <span>30 minutos en vivo por Google Meet</span>
             </div>
-            <button type="button" class="btn btn-primary" data-ase-plan="Ensayo 1 a 1 de 30 minutos ($86.43 MXN)">Apartar 30 minutos</button>
+            <button type="button" class="btn btn-primary" data-ase-pay>Pagar 30 min con Clip</button>
+            <p class="ase-pay-msg" data-ase-msg aria-live="polite"></p>
           </article>
 
-          <article class="ase-plan-card ase-plan-card-featured">
+          <article class="ase-plan-card ase-plan-card-featured" data-ase-card="45" data-ase-unit="94.47">
             <span class="ase-plan-pill">Más elegida</span>
             <h3>Sesión de 45 minutos</h3>
             <p>Perfecta para ensayar completo sin prisas, pulir diapositivas con exceso de texto, ordenar transiciones y practicar simulacro de preguntas del profesor.</p>
+            <div class="ase-qty-row">
+              <span class="ase-qty-label">¿Cuántas sesiones?</span>
+              <div class="exm-stepper" role="group" aria-label="Cantidad de sesiones de 45 minutos">
+                <button type="button" class="exm-step-btn" data-ase-dec aria-label="Quitar sesión" disabled>−</button>
+                <span class="exm-step-val" data-ase-qty>1</span>
+                <button type="button" class="exm-step-btn" data-ase-inc aria-label="Agregar sesión">+</button>
+              </div>
+            </div>
             <div class="ase-plan-card-price">
-              <small>Pago único</small>
-              <strong>$94.47 MXN</strong>
+              <small data-ase-unit-note>1 sesión × $94.47 MXN</small>
+              <strong data-ase-total>$94.47 MXN</strong>
               <span>45 minutos en vivo por Google Meet</span>
             </div>
-            <button type="button" class="btn btn-primary" data-ase-plan="Ensayo 1 a 1 de 45 minutos ($94.47 MXN)">Apartar 45 minutos</button>
+            <button type="button" class="btn btn-primary" data-ase-pay>Pagar 45 min con Clip</button>
+            <p class="ase-pay-msg" data-ase-msg aria-live="polite"></p>
           </article>
         </div>
 
         <p class="ase-plan-note">
-          ¿Tu presentación la hicimos nosotros en Encardomy? Tu pedido ya incluye ensayo de regalo; si quieres extender tu tiempo, escríbenos directo por WhatsApp.
+          Al completar tu pago con Clip se desbloquea de inmediato el calendario privado para elegir tus horarios disponibles. ¿Tu presentación la hicimos nosotros en Encardomy? Tu pedido ya incluye ensayo de regalo; si quieres extender tu tiempo, escríbenos directo por WhatsApp.
         </p>
       </div>
     </section>
@@ -435,7 +453,7 @@
               <span class="faq-plus" aria-hidden="true"></span>
             </button>
             <div class="faq-body">
-              <p>Aceptamos tarjeta de débito, crédito y pago en efectivo a través de enlace seguro de Clip, además de transferencia bancaria. Al escribirnos por WhatsApp coordinamos tu horario y te enviamos el enlace para apartar.</p>
+              <p>Aceptamos tarjeta de débito, crédito y pago en efectivo directamente aquí con Clip. En cuanto se confirma tu pago, se abre automáticamente nuestra página de confirmación con tu folio único y el calendario privado para elegir tus horarios.</p>
             </div>
           </article>
 
@@ -523,6 +541,6 @@
     </div>
   </footer>
 
-  <script src="js/nav.js?v=7"></script>
+  <script src="js/nav.js?v=8"></script>
 </body>
 </html>

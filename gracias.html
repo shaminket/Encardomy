@@ -8,7 +8,7 @@
   <title>Pedido confirmado — Encardomy</title>
   <meta name="description" content="Confirma los datos de tu pedido en Encardomy, comparte tu material en Google Drive y continúa directo por WhatsApp.">
   <link rel="icon" type="image/svg+xml" href="assets/icons/encardomy-logo.svg">
-  <link rel="stylesheet" href="css/template.css?v=3">
+  <link rel="stylesheet" href="css/template.css?v=5">
   <script>
     (function () {
       var folio = (new URLSearchParams(window.location.search).get('folio') || '').trim();
@@ -64,7 +64,10 @@
             <div class="thx-step-panel" data-thx-step="1">
               <div class="thx-locked-row">
                 <span>Folio asignado</span>
-                <strong data-thx-folio-lock>—</strong>
+                <div class="thx-folio-group">
+                  <strong data-thx-folio-lock>—</strong>
+                  <button type="button" class="thx-copy-folio" data-thx-copy-folio>Copiar folio</button>
+                </div>
               </div>
 
               <label class="cfg-input-field" for="thx-name" data-thx-name-wrap>
@@ -101,10 +104,30 @@
               </button>
             </div>
 
-            <!-- PASO 2: Enlace de Google Drive con todo el material + Envío a WhatsApp -->
+            <!-- PASO 2: Agenda privada (solo Asesorías) + Google Drive + WhatsApp -->
             <div class="thx-step-panel" data-thx-step="2" hidden>
+              <div class="thx-cal-wrap" data-thx-cal-wrap hidden>
+                <div class="thx-cal-alert">
+                  <div class="thx-cal-alert-top">
+                    <strong>Tu pago incluye <span data-thx-cal-limit>1 sesión</span></strong>
+                    <button type="button" class="thx-copy-folio" data-thx-copy-folio>Copiar folio <span data-thx-cal-folio>—</span></button>
+                  </div>
+                  <p>Elige tu horario aquí abajo y pega tu folio exacto en el formulario de la cita. Cualquier reserva sin folio pagado o que supere las sesiones pagadas se cancela automáticamente.</p>
+                </div>
+                <div class="thx-cal-frame-box" data-thx-cal-frame-box>
+                  <iframe class="thx-cal-frame" data-thx-cal-frame title="Calendario privado de Encardomy" loading="lazy"></iframe>
+                </div>
+                <p class="cfg-exact-hint" data-thx-cal-fallback hidden>
+                  El calendario se está actualizando. Continúa directo por WhatsApp con tu folio para apartar tu horario de inmediato.
+                </p>
+                <label class="thx-cal-check">
+                  <input type="checkbox" data-thx-cal-check>
+                  <span>Ya aparté mi(s) horario(s) en el calendario usando mi folio de pedido.</span>
+                </label>
+              </div>
+
               <label class="cfg-input-field" for="thx-drive-url">
-                <span class="cfg-select-label">Pega tu enlace de Google Drive con todo el material que tengas</span>
+                <span class="cfg-select-label" data-thx-drive-label>Pega tu enlace de Google Drive con todo el material que tengas</span>
                 <input
                   type="url"
                   id="thx-drive-url"
@@ -114,7 +137,7 @@
                   required
                 >
               </label>
-              <p class="cfg-exact-hint">
+              <p class="cfg-exact-hint" data-thx-drive-hint>
                 Sube a tu carpeta todo lo que tengas (fotos de libreta, PDFs, diapositivas, lecturas, rúbrica o temario) y compártela como <strong>«Cualquier persona con el enlace puede ver»</strong>. Este enlace de confirmación es de un solo uso por pedido.
               </p>
 
@@ -155,6 +178,6 @@
     </div>
   </footer>
 
-  <script src="js/nav.js?v=7"></script>
+  <script src="js/nav.js?v=8"></script>
 </body>
 </html>
