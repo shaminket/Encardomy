@@ -199,6 +199,35 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    /* Validación obligatoria de aceptación activa de Términos, Reembolsos y Privacidad */
+    function requireLegalConsent(scope, msgEl) {
+      var box = scope && scope.querySelector('[data-legal-accept]');
+      if (!box) return true;
+      var wrap = box.closest('.cfg-legal-check');
+      if (box.checked) {
+        if (wrap) wrap.classList.remove('is-error');
+        return true;
+      }
+      if (wrap) {
+        wrap.classList.add('is-error');
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      if (msgEl) {
+        msgEl.textContent = 'Marca la casilla para aceptar los Términos y Condiciones, la Política de Reembolsos y el Aviso de Privacidad antes de pagar con Clip.';
+      }
+      box.focus();
+      return false;
+    }
+
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.matches && e.target.matches('[data-legal-accept]')) {
+        var wrap = e.target.closest('.cfg-legal-check');
+        if (wrap && e.target.checked) {
+          wrap.classList.remove('is-error');
+        }
+      }
+    });
+
     var isotipoLink = document.querySelector('[data-nav-home]');
     var tiendaTrigger = document.querySelector('[data-toggle-tienda]');
     var otrosTrigger = document.querySelector('[data-toggle-otros]');
@@ -1708,6 +1737,7 @@
 
       if (payBtn && payMsg) {
         payBtn.addEventListener('click', function () {
+          if (!requireLegalConsent(root, payMsg)) return;
           var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
           if (!apiUrl) {
             payMsg.textContent = 'Tu cotización está lista. Solo falta pegar la URL de tu Google Apps Script en ENCARDOMY_CHECKOUT_API_URL (js/nav.js) para abrir Clip automáticamente.';
@@ -1799,7 +1829,7 @@
           fetch(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(state)
+            body: JSON.stringify(Object.assign({}, state, { acceptedTerms: true, acceptedTermsAt: new Date().toISOString() }))
           })
             .then(function (r) { return r.json(); })
             .then(function (res) {
@@ -2004,6 +2034,7 @@
 
       if (payBtn && payMsg) {
         payBtn.addEventListener('click', function () {
+          if (!requireLegalConsent(root, payMsg)) return;
           var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
           if (!apiUrl) {
             payMsg.textContent = 'Tu cotización está lista. Falta configurar ENCARDOMY_CHECKOUT_API_URL para abrir Clip.';
@@ -2059,7 +2090,9 @@
             quizDificil: state.quizDificil,
             tarjetas: state.tarjetas,
             simulacro: state.simulacro,
-            hojaExpres: state.hojaExpres
+            hojaExpres: state.hojaExpres,
+            acceptedTerms: true,
+            acceptedTermsAt: new Date().toISOString()
           };
 
           fetch(apiUrl, {
@@ -2532,6 +2565,7 @@
 
         if (payBtn) {
           payBtn.addEventListener('click', function () {
+            if (!requireLegalConsent(card, msgEl)) return;
             var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
             if (!apiUrl) {
               if (msgEl) msgEl.textContent = 'Falta configurar ENCARDOMY_CHECKOUT_API_URL para abrir Clip.';
@@ -2549,7 +2583,9 @@
               body: JSON.stringify({
                 product: 'asesoria',
                 duration: duration,
-                sessions: sessions
+                sessions: sessions,
+                acceptedTerms: true,
+                acceptedTermsAt: new Date().toISOString()
               })
             })
               .then(function (r) { return r.json(); })
@@ -2993,6 +3029,7 @@
       if (payBtn && payMsg) {
         payBtn.addEventListener('click', function () {
           if (state.zoneStatus !== 'approved') return;
+          if (!requireLegalConsent(approvedBox || root, payMsg)) return;
           var ticket = getTicketCost();
           if (ticket === null) {
             payMsg.textContent = 'Escribe el costo de la entrada general sin descuento (escribe 0 si es entrada gratuita).';
@@ -3041,7 +3078,9 @@
             walkTime: 'Menos de 10 minutos caminando',
             eventDate: dateInput ? dateInput.value : '',
             eventTime: timeInput ? timeInput.value : '',
-            ticketCost: ticket
+            ticketCost: ticket,
+            acceptedTerms: true,
+            acceptedTermsAt: new Date().toISOString()
           };
 
           fetch(apiUrl, {

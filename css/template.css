@@ -10788,3 +10788,47 @@ p {
     padding: 24px 20px;
   }
 }
+
+/* ACEPTACIÓN ACTIVA LEGAL (CLICKWRAP) */
+.cfg-legal-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 0 0 12px;
+  background: #EEF2F7;
+  border: 1.5px solid #D9E2EC;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.cfg-legal-check:hover {
+  border-color: #2D7FF9;
+}
+.cfg-legal-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 2px 0 0;
+  accent-color: #2D7FF9;
+  cursor: pointer;
+}
+.cfg-legal-check span {
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: #40464F;
+}
+.cfg-legal-check a {
+  color: #12386A;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.cfg-legal-check a:hover {
+  color: #2D7FF9;
+}
+.cfg-legal-check.is-error {
+  border-color: #12386A;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(45, 127, 249, 0.18);
+}
