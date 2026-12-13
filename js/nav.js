@@ -465,14 +465,14 @@
 
       function animateCounters() {
         trustStrip.classList.add('is-visible');
-        var duration = 1500;
+        var duration = 2600;
         var startTime = null;
 
         function step(timestamp) {
           if (!startTime) startTime = timestamp;
           var elapsed = timestamp - startTime;
           var progress = Math.min(elapsed / duration, 1);
-          var eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+          var eased = 1 - Math.pow(1 - progress, 3);
 
           counters.forEach(function (el) {
             var target = parseInt(el.getAttribute('data-count-target'), 10) || 0;
@@ -1759,6 +1759,268 @@
                 if (clipTab && !clipTab.closed) clipTab.close();
                 throw new Error((res && res.error) || 'No se pudo generar el enlace de Clip.');
               }
+            })
+            .catch(function (err) {
+              clearBtnTimers();
+              if (clipTab && !clipTab.closed) clipTab.close();
+              payBtn.disabled = false;
+              payBtn.textContent = originalLabel;
+              payMsg.textContent = 'Hubo un problema al conectar con Clip: ' + err.message + '. Intenta de nuevo o escríbenos por WhatsApp.';
+            });
+        });
+      }
+    });
+
+    /* Configurador interactivo de Preparación para exámenes (cotizar-examen.html + cel-cotizar-examen.html) */
+    document.querySelectorAll('[data-cfg-exam-root]').forEach(function (root) {
+      var EXAM_BASE = 128.00;
+      var MEDIA_EXTRA = 52.31;
+      var STD_EXTRA = 27.67;
+      var MAX_QTY = 20;
+      var STORAGE_KEY = 'encardomy_cfg_examen_v1';
+
+      var MEDIA_KEYS = ['videoH', 'videoV', 'audio'];
+      var STD_KEYS = ['quizFacil', 'quizDificil', 'tarjetas', 'simulacro', 'hojaExpres'];
+      var ALL_KEYS = MEDIA_KEYS.concat(STD_KEYS);
+
+      var state = {
+        videoH: 1,
+        videoV: 1,
+        audio: 1,
+        quizFacil: 1,
+        quizDificil: 1,
+        tarjetas: 1,
+        simulacro: 1,
+        hojaExpres: 1
+      };
+
+      try {
+        var savedRaw = window.localStorage.getItem(STORAGE_KEY);
+        if (savedRaw) {
+          var parsed = JSON.parse(savedRaw);
+          ALL_KEYS.forEach(function (k) {
+            var n = parseInt(parsed && parsed[k], 10);
+            if (isFinite(n) && n >= 1 && n <= MAX_QTY) state[k] = n;
+          });
+        }
+      } catch (err) {}
+
+      var topPriceEl = document.querySelector('[data-exm-price]');
+      var totalEl = root.querySelector('[data-exm-total]');
+      var sumMediaEl = root.querySelector('[data-exm-sum-media]');
+      var sumQuizEl = root.querySelector('[data-exm-sum-quiz]');
+      var sumStudyEl = root.querySelector('[data-exm-sum-study]');
+      var payBtn = root.querySelector('[data-exm-pay]');
+      var payMsg = root.querySelector('[data-exm-pay-msg]');
+      var mediaPanels = root.querySelectorAll('[data-exm-media]');
+      var previewVideo = root.querySelector('[data-exm-video]');
+      var previewAudio = root.querySelector('[data-exm-audio]');
+      var modRows = root.querySelectorAll('[data-exm-row]');
+
+      function fmtMXN(amount) {
+        return '$' + amount.toFixed(2) + ' MXN';
+      }
+
+      function calcTotal() {
+        var extraMedia = 0;
+        var extraStd = 0;
+        MEDIA_KEYS.forEach(function (k) { extraMedia += Math.max(0, state[k] - 1); });
+        STD_KEYS.forEach(function (k) { extraStd += Math.max(0, state[k] - 1); });
+        return Math.round((EXAM_BASE + extraMedia * MEDIA_EXTRA + extraStd * STD_EXTRA) * 100) / 100;
+      }
+
+      function saveExamState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      function showPreview(previewKey) {
+        mediaPanels.forEach(function (panel) {
+          var isMatch = panel.getAttribute('data-exm-media') === previewKey;
+          panel.classList.toggle('is-active', isMatch);
+        });
+        if (previewVideo) {
+          if (previewKey === 'video') {
+            var p = previewVideo.play();
+            if (p && p.catch) p.catch(function () {});
+          } else {
+            previewVideo.pause();
+          }
+        }
+        if (previewAudio && previewKey !== 'audio') {
+          previewAudio.pause();
+        }
+      }
+
+      function renderExam() {
+        var total = calcTotal();
+        var formatted = fmtMXN(total);
+        if (topPriceEl) topPriceEl.textContent = formatted;
+        if (totalEl) totalEl.textContent = formatted;
+
+        ALL_KEYS.forEach(function (k) {
+          var qty = state[k];
+          var unit = MEDIA_KEYS.indexOf(k) !== -1 ? MEDIA_EXTRA : STD_EXTRA;
+          var qtyEl = root.querySelector('[data-exm-qty="' + k + '"]');
+          var decBtn = root.querySelector('[data-exm-dec="' + k + '"]');
+          var incBtn = root.querySelector('[data-exm-inc="' + k + '"]');
+          var extraEl = root.querySelector('[data-exm-extra="' + k + '"]');
+          if (qtyEl) qtyEl.textContent = String(qty);
+          if (decBtn) decBtn.disabled = qty <= 1;
+          if (incBtn) incBtn.disabled = qty >= MAX_QTY;
+          if (extraEl) {
+            if (qty > 1) {
+              var extraCost = Math.round((qty - 1) * unit * 100) / 100;
+              extraEl.textContent = '+' + (qty - 1) + ' extra (' + fmtMXN(extraCost) + ')';
+            } else {
+              extraEl.textContent = '';
+            }
+          }
+        });
+
+        if (sumMediaEl) {
+          sumMediaEl.textContent = state.videoH + ' horizontal · ' + state.videoV + ' vertical · ' + state.audio + ' podcast';
+        }
+        if (sumQuizEl) {
+          sumQuizEl.textContent = state.quizFacil + ' fácil · ' + state.quizDificil + ' difícil';
+        }
+        if (sumStudyEl) {
+          sumStudyEl.textContent = state.tarjetas + ' tarjetas · ' + state.simulacro + ' simulacro · ' + state.hojaExpres + ' hoja exprés';
+        }
+        saveExamState();
+      }
+
+      modRows.forEach(function (row) {
+        var key = row.getAttribute('data-exm-row');
+        var previewKey = row.getAttribute('data-exm-preview') || 'drive';
+
+        function selectRow() {
+          modRows.forEach(function (r) { r.classList.toggle('is-selected', r === row); });
+          showPreview(previewKey);
+        }
+
+        row.addEventListener('click', function (e) {
+          if (e.target.closest('button')) return;
+          selectRow();
+        });
+
+        var decBtn = row.querySelector('[data-exm-dec="' + key + '"]');
+        var incBtn = row.querySelector('[data-exm-inc="' + key + '"]');
+
+        if (decBtn) {
+          decBtn.addEventListener('click', function () {
+            if (state[key] > 1) {
+              state[key] -= 1;
+              selectRow();
+              renderExam();
+            }
+          });
+        }
+        if (incBtn) {
+          incBtn.addEventListener('click', function () {
+            if (state[key] < MAX_QTY) {
+              state[key] += 1;
+              selectRow();
+              renderExam();
+            }
+          });
+        }
+      });
+
+      renderExam();
+
+      /* Pre-calentamiento silencioso del Apps Script para acelerar Clip */
+      setTimeout(function () {
+        var warmUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
+        if (!warmUrl) return;
+        try {
+          fetch(warmUrl + '?action=ping', { method: 'GET', mode: 'no-cors', cache: 'no-store' }).catch(function () {});
+        } catch (e) {}
+      }, 600);
+
+      if (payBtn && payMsg) {
+        payBtn.addEventListener('click', function () {
+          var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
+          if (!apiUrl) {
+            payMsg.textContent = 'Tu cotización está lista. Falta configurar ENCARDOMY_CHECKOUT_API_URL para abrir Clip.';
+            return;
+          }
+
+          var originalLabel = payBtn.textContent;
+          var priceShown = fmtMXN(calcTotal());
+          payBtn.disabled = true;
+          payBtn.textContent = 'Preparando pago seguro...';
+          payMsg.textContent = 'Validando tu paquete de examen y total exacto...';
+
+          var btnTimers = [
+            setTimeout(function () {
+              payBtn.textContent = 'Reservando tu folio...';
+              payMsg.textContent = 'Asegurando tu lugar en la agenda de Encardomy...';
+            }, 900),
+            setTimeout(function () {
+              payBtn.textContent = 'Conectando con Clip...';
+              payMsg.textContent = 'Creando tu enlace de pago cifrado en Clip...';
+            }, 1900),
+            setTimeout(function () {
+              payBtn.textContent = 'Abriendo checkout...';
+              payMsg.textContent = 'Listo casi al instante, abriendo pasarela segura...';
+            }, 3100)
+          ];
+          function clearBtnTimers() {
+            btnTimers.forEach(function (t) { clearTimeout(t); });
+          }
+
+          var clipTab = window.open('', '_blank');
+          if (clipTab) {
+            try {
+              var safePrice = String(priceShown || '').replace(/[<>]/g, '');
+              clipTab.document.open();
+              clipTab.document.write(
+                '<!DOCTYPE html><html lang="es-MX"><head><meta charset="UTF-8">' +
+                '<meta name="viewport" content="width=device-width,initial-scale=1.0">' +
+                '<title>Pago seguro con Clip — Encardomy</title>' +
+                '<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;background:#FFFFFF;color:#12386A;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px}.box{width:100%;max-width:400px;text-align:center}.spin{width:44px;height:44px;margin:0 auto 18px;border:3.5px solid #EEF2F7;border-top-color:#2D7FF9;border-radius:50%;animation:sp .85s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}h1{font-size:1.25rem;margin-bottom:8px}p{font-size:.94rem;color:#40464F;line-height:1.5}.amt{display:inline-block;margin-top:14px;padding:7px 14px;border-radius:999px;background:#EEF2F7;color:#12386A;font-weight:700;font-size:.92rem}</style>' +
+                '</head><body><div class="box"><div class="spin"></div><h1>Conectando con Clip</h1><p>Generando tu enlace seguro para Preparación para exámenes...</p><span class="amt">' + safePrice + '</span></div></body></html>'
+              );
+              clipTab.document.close();
+            } catch (err) {}
+          }
+
+          var payload = {
+            product: 'examenes',
+            videoH: state.videoH,
+            videoV: state.videoV,
+            audio: state.audio,
+            quizFacil: state.quizFacil,
+            quizDificil: state.quizDificil,
+            tarjetas: state.tarjetas,
+            simulacro: state.simulacro,
+            hojaExpres: state.hojaExpres
+          };
+
+          fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+              clearBtnTimers();
+              if (!data || !data.ok || !data.payment_request_url) {
+                throw new Error((data && data.error) || 'No se recibió el enlace de pago de Clip.');
+              }
+              payBtn.textContent = 'Redirigiendo a Clip...';
+              payMsg.textContent = 'Folio ' + (data.folio || '') + ' generado. Completa tu pago en Clip para subir tus apuntes.';
+              if (clipTab && !clipTab.closed) {
+                clipTab.location.href = data.payment_request_url;
+              } else {
+                window.location.href = data.payment_request_url;
+              }
+              setTimeout(function () {
+                payBtn.disabled = false;
+                payBtn.textContent = originalLabel;
+              }, 2500);
             })
             .catch(function (err) {
               clearBtnTimers();
