@@ -89,6 +89,27 @@
       href: 'diego-perianez.html',
       desc: 'Fundador de Encardomy y del ecosistema ShaMynKet.',
       keywords: ['diego', 'perianez', 'diego perianez', 'fundador', 'creador', 'autor', 'shamynket']
+    },
+    {
+      title: 'Términos y Condiciones',
+      category: 'Encardomy',
+      href: 'terminos.html',
+      desc: 'Reglas de contratación, pagos con Clip, alcance académico y propiedad intelectual.',
+      keywords: ['terminos', 'condiciones', 'legal', 'contrato', 'reglas', 'facturas']
+    },
+    {
+      title: 'Aviso de Privacidad',
+      category: 'Encardomy',
+      href: 'privacidad.html',
+      desc: 'Cómo protegemos tus datos personales y cómo ejercer tus derechos ARCO.',
+      keywords: ['privacidad', 'datos', 'arco', 'lfpdppp', 'cookies', 'aviso']
+    },
+    {
+      title: 'Cancelaciones y Reembolsos',
+      category: 'Encardomy',
+      href: 'reembolsos.html',
+      desc: 'Reglas de reagendamiento en Asesorías 1 a 1, Voy por ti y pagos duplicados.',
+      keywords: ['reembolso', 'reembolsos', 'devolucion', 'cancelacion', 'cancelar', 'reagendar']
     }
   ];
 
