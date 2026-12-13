@@ -6,9 +6,9 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="theme-color" content="#2D7FF9">
   <title>Pedido confirmado — Encardomy</title>
-  <meta name="description" content="Confirma tu pedido de presentación en Encardomy, comparte tu enlace de Google Drive y continúa directo por WhatsApp.">
+  <meta name="description" content="Confirma los datos de tu pedido en Encardomy, comparte tu material en Google Drive y continúa directo por WhatsApp.">
   <link rel="icon" type="image/svg+xml" href="assets/icons/encardomy-logo.svg">
-  <link rel="stylesheet" href="css/template.css">
+  <link rel="stylesheet" href="css/template.css?v=3">
 </head>
 <body>
 
@@ -35,43 +35,107 @@
       <div class="container thx-inner">
         <div class="thx-card">
           <span class="thx-badge" data-thx-badge>Verificando tu pago...</span>
-          <h1 class="thx-title" data-thx-title>¡Gracias por tu pedido!</h1>
-          <p class="thx-lead" data-thx-lead>Estamos confirmando tu pago con Clip. Mientras tanto, prepara el enlace de Google Drive con tu tema, apuntes o rúbrica.</p>
+          <h1 class="thx-title" data-thx-title>Confirmando tu pedido</h1>
+          <p class="thx-lead" data-thx-lead>Estamos validando tu pago directamente con Clip. En unos segundos podrás completar los datos de tu entrega.</p>
 
+          <!-- Resumen compacto y seguro del pedido detectado -->
           <div class="thx-summary" data-thx-summary hidden>
             <div class="thx-summary-head">
-              <span>Folio de tu pedido</span>
-              <strong data-thx-folio>—</strong>
+              <span>Folio verificado</span>
+              <strong class="thx-folio-locked" data-thx-folio aria-label="Folio del pedido no editable">—</strong>
             </div>
             <ul class="cfg-summary-list" data-thx-list></ul>
           </div>
 
-          <form class="thx-drive-form" data-thx-form hidden>
-            <label class="cfg-input-field" for="thx-drive-url">
-              <span class="cfg-select-label">Pega aquí tu enlace de Google Drive (tema, apuntes o rúbrica)</span>
-              <input
-                type="url"
-                id="thx-drive-url"
-                class="cfg-number-input"
-                data-thx-drive-input
-                placeholder="https://drive.google.com/drive/folders/..."
-                required
-              >
-            </label>
-            <p class="cfg-exact-hint">Asegúrate de compartirlo como «Cualquier persona con el enlace puede ver». Este enlace es de un solo uso por pedido.</p>
+          <!-- Flujo en 2 pasos (solo visible si Clip confirmó el pago y el folio no se ha usado) -->
+          <form class="thx-drive-form" data-thx-form hidden novalidate>
+            <div class="thx-steps-bar" aria-label="Progreso de confirmación">
+              <span class="thx-step-pill is-active" data-thx-pill="1">1. Tus datos y tema</span>
+              <span class="thx-step-pill" data-thx-pill="2">2. Material y WhatsApp</span>
+            </div>
 
-            <button type="submit" class="btn btn-primary cfg-pay-btn" data-thx-submit>
-              Guardar enlace y continuar por WhatsApp
-            </button>
-            <p class="cfg-exact-hint" data-thx-feedback></p>
+            <!-- PASO 1: Nombre (si Clip no lo dio) + Tema + Folio bloqueado -->
+            <div class="thx-step-panel" data-thx-step="1">
+              <div class="thx-locked-row">
+                <span>Folio asignado</span>
+                <strong data-thx-folio-lock>—</strong>
+              </div>
+
+              <label class="cfg-input-field" for="thx-name" data-thx-name-wrap>
+                <span class="cfg-select-label">Tu nombre completo</span>
+                <input
+                  type="text"
+                  id="thx-name"
+                  class="cfg-number-input"
+                  data-thx-name-input
+                  placeholder="Ej. Ana López Hernández"
+                  autocomplete="name"
+                  maxlength="90"
+                  required
+                >
+              </label>
+
+              <label class="cfg-input-field" for="thx-topic">
+                <span class="cfg-select-label">Tema o materia de tu pedido</span>
+                <input
+                  type="text"
+                  id="thx-topic"
+                  class="cfg-number-input"
+                  data-thx-topic-input
+                  placeholder="Ej. Revolución Mexicana — Historia / Leyes de Newton — Física"
+                  maxlength="160"
+                  required
+                >
+              </label>
+
+              <p class="cfg-exact-hint" data-thx-step1-err></p>
+
+              <button type="button" class="btn btn-primary cfg-pay-btn" data-thx-next>
+                Continuar al paso 2 →
+              </button>
+            </div>
+
+            <!-- PASO 2: Enlace de Google Drive con todo el material + Envío a WhatsApp -->
+            <div class="thx-step-panel" data-thx-step="2" hidden>
+              <label class="cfg-input-field" for="thx-drive-url">
+                <span class="cfg-select-label">Pega tu enlace de Google Drive con todo el material que tengas</span>
+                <input
+                  type="url"
+                  id="thx-drive-url"
+                  class="cfg-number-input"
+                  data-thx-drive-input
+                  placeholder="https://drive.google.com/drive/folders/..."
+                  required
+                >
+              </label>
+              <p class="cfg-exact-hint">
+                Sube a tu carpeta todo lo que tengas (fotos de libreta, PDFs, diapositivas, lecturas, rúbrica o temario) y compártela como <strong>«Cualquier persona con el enlace puede ver»</strong>. Este enlace de confirmación es de un solo uso por pedido.
+              </p>
+
+              <div class="thx-human-note">
+                <svg class="enc-icon enc-icon-check" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M8.5 12.5l2.3 2.3 4.7-5.1"></path>
+                </svg>
+                <span>Al enviar tus datos por WhatsApp, <strong>lo más pronto posible una persona real</strong> se pondrá en contacto contigo para continuar con tu pedido.</span>
+              </div>
+
+              <div class="thx-actions-row">
+                <button type="button" class="thx-back-step" data-thx-prev>← Editar datos</button>
+                <button type="submit" class="btn btn-primary cfg-pay-btn" data-thx-submit>
+                  Guardar y enviar a WhatsApp
+                </button>
+              </div>
+              <p class="cfg-exact-hint" data-thx-feedback></p>
+
+              <a href="https://wa.me/525571985641" class="thx-skip-link" data-thx-wa-direct target="_blank" rel="noopener noreferrer">
+                ¿Todavía estás subiendo tus archivos? Enviar mis datos a WhatsApp ahora →
+              </a>
+            </div>
           </form>
 
-          <a href="https://wa.me/525571985641" class="thx-skip-link" data-thx-wa-direct target="_blank" rel="noopener noreferrer" hidden>
-            ¿Todavía no tienes el enlace? Escríbenos directo por WhatsApp →
-          </a>
-
-          <a href="cotizar-presentacion.html" class="btn btn-primary cfg-pay-btn" data-thx-back hidden>
-            Ir a cotizar una presentación
+          <a href="tienda.html" class="btn btn-primary cfg-pay-btn" data-thx-back hidden>
+            Ver todos los servicios de Encardomy
           </a>
         </div>
       </div>
@@ -81,10 +145,10 @@
   <footer class="site-footer" aria-label="Pie de página">
     <div class="container footer-bottom">
       <span>© 2026 Encardomy · Operado por ShaMynKet</span>
-      <span>Seguimiento directo por WhatsApp: +52 55 7198 5641</span>
+      <span>Atención directa de pedidos por WhatsApp: +52 55 7198 5641</span>
     </div>
   </footer>
 
-  <script src="js/nav.js"></script>
+  <script src="js/nav.js?v=6"></script>
 </body>
 </html>

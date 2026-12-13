@@ -2036,7 +2036,7 @@
     /* URL única del Google Apps Script Web App (pegar aquí al publicar el script) */
     window.ENCARDOMY_CHECKOUT_API_URL = 'https://script.google.com/macros/s/AKfycbyTdVQaGMyhG0E31ImfT6PouqKtgCvAGVOiDNexZXu1KurHVtENP2OrhTdLtiu7gJVPAQ/exec';
 
-    /* Página de confirmación post-pago (gracias.html) */
+    /* Página de confirmación post-pago universal en 2 pasos (gracias.html) */
     document.querySelectorAll('[data-thx-root]').forEach(function (root) {
       var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
       var WA_BASE = 'https://wa.me/' + (window.ENCARDOMY_WA_PEDIDOS || '525571985641');
@@ -2046,8 +2046,19 @@
       var leadEl = root.querySelector('[data-thx-lead]');
       var summaryWrap = root.querySelector('[data-thx-summary]');
       var folioEl = root.querySelector('[data-thx-folio]');
+      var folioLockEl = root.querySelector('[data-thx-folio-lock]');
       var listEl = root.querySelector('[data-thx-list]');
       var formEl = root.querySelector('[data-thx-form]');
+      var step1El = root.querySelector('[data-thx-step="1"]');
+      var step2El = root.querySelector('[data-thx-step="2"]');
+      var pill1El = root.querySelector('[data-thx-pill="1"]');
+      var pill2El = root.querySelector('[data-thx-pill="2"]');
+      var nameWrap = root.querySelector('[data-thx-name-wrap]');
+      var nameInput = root.querySelector('[data-thx-name-input]');
+      var topicInput = root.querySelector('[data-thx-topic-input]');
+      var step1Err = root.querySelector('[data-thx-step1-err]');
+      var nextBtn = root.querySelector('[data-thx-next]');
+      var prevBtn = root.querySelector('[data-thx-prev]');
       var driveInput = root.querySelector('[data-thx-drive-input]');
       var submitBtn = root.querySelector('[data-thx-submit]');
       var feedbackEl = root.querySelector('[data-thx-feedback]');
@@ -2057,26 +2068,70 @@
       var params = new URLSearchParams(window.location.search);
       var folio = (params.get('folio') || '').trim();
       var currentOrder = null;
+      var clipHasName = false;
+
+      function detectProductLabel(order) {
+        if (!order) return 'Servicio Encardomy';
+        if (order.producto && String(order.producto).trim()) return String(order.producto).trim();
+        var est = String(order.estilo || '').toLowerCase();
+        if (est.indexOf('exámenes') !== -1 || est.indexOf('examenes') !== -1 || est.indexOf('examen') !== -1) {
+          return 'Preparación para exámenes';
+        }
+        if (est.indexOf('asesor') !== -1) return 'Asesoría 1 a 1';
+        if (est.indexOf('voy por ti') !== -1) return 'Voy por ti';
+        if (est.indexOf('curso') !== -1) return 'Curso Encardomy';
+        return 'Presentación electrónica';
+      }
+
+      function getCustomerName() {
+        if (clipHasName && currentOrder && currentOrder.clienteNombre) {
+          return String(currentOrder.clienteNombre).trim();
+        }
+        return nameInput ? nameInput.value.trim() : '';
+      }
+
+      function getTopic() {
+        return topicInput ? topicInput.value.trim() : '';
+      }
 
       function buildWaUrl(driveUrl) {
-        var lines = ['Hola Diego, acabo de completar mi pedido en Encardomy.'];
-        if (folio) lines.push('Folio: ' + folio);
-        if (currentOrder) {
-          if (currentOrder.recibo) lines.push('Recibo Clip: ' + currentOrder.recibo);
-          lines.push('Estilo: ' + currentOrder.estilo);
-          lines.push('Extensión: ' + currentOrder.extension + (currentOrder.exactas && currentOrder.exactas !== 'Libre' ? ' (' + currentOrder.exactas + ' exactas)' : ''));
-          lines.push('Portada: ' + currentOrder.portada);
-          lines.push('Equipo: ' + currentOrder.equipo + (currentOrder.equipo === 'En equipo' ? ' (' + currentOrder.integrantes + ' integrantes)' : ''));
-          lines.push('Tiempo de entrega: ' + currentOrder.tiempo);
-          lines.push('Total: $' + Number(currentOrder.total).toFixed(2) + ' MXN');
+        var prod = detectProductLabel(currentOrder);
+        var nombre = getCustomerName();
+        var tema = getTopic();
+        var activeFolio = (currentOrder && currentOrder.folio) ? currentOrder.folio : folio;
+
+        var lines = ['Hola, acabo de completar mi pago en Encardomy.'];
+        if (nombre) lines.push('Nombre: ' + nombre);
+        lines.push('Producto: ' + prod);
+        if (activeFolio) lines.push('Folio: ' + activeFolio);
+        if (currentOrder && currentOrder.recibo) lines.push('Recibo Clip: ' + currentOrder.recibo);
+        if (tema) lines.push('Tema / Materia: ' + tema);
+        if (driveUrl) {
+          lines.push('Enlace de Google Drive: ' + driveUrl);
+        } else {
+          lines.push('Material: Estoy subiendo mis archivos a Google Drive, en un momento te paso el enlace.');
         }
-        if (driveUrl) lines.push('Enlace de Google Drive: ' + driveUrl);
         return WA_BASE + '?text=' + encodeURIComponent(lines.join('\n'));
+      }
+
+      function goToStep(stepNum) {
+        var isTwo = stepNum === 2;
+        if (step1El) step1El.hidden = isTwo;
+        if (step2El) step2El.hidden = !isTwo;
+        if (pill1El) {
+          pill1El.classList.toggle('is-active', !isTwo);
+          pill1El.classList.toggle('is-done', isTwo);
+        }
+        if (pill2El) {
+          pill2El.classList.toggle('is-active', isTwo);
+        }
+        if (isTwo && waDirectEl) {
+          waDirectEl.setAttribute('href', buildWaUrl(''));
+        }
       }
 
       function lockAccess(badgeText, titleText, leadText) {
         if (formEl) formEl.hidden = true;
-        if (waDirectEl) waDirectEl.hidden = true;
         if (backBtn) backBtn.hidden = false;
         if (badgeEl) {
           badgeEl.textContent = badgeText;
@@ -2088,25 +2143,26 @@
 
       function renderOrder(order) {
         currentOrder = order;
-        if (folioEl) folioEl.textContent = order.folio || folio;
+        var verifiedFolio = order.folio || folio;
+        var prodLabel = detectProductLabel(order);
+
+        if (folioEl) folioEl.textContent = verifiedFolio;
+        if (folioLockEl) folioLockEl.textContent = verifiedFolio;
         if (summaryWrap) summaryWrap.hidden = false;
+
         if (listEl) {
           listEl.innerHTML =
+            '<li><span>Producto</span><strong>' + prodLabel + '</strong></li>' +
             '<li><span>Estado</span><strong>' + (order.estado || 'Pendiente') + '</strong></li>' +
             (order.recibo ? '<li><span>Recibo Clip</span><strong>' + order.recibo + '</strong></li>' : '') +
-            '<li><span>Total</span><strong>$' + Number(order.total || 0).toFixed(2) + ' MXN</strong></li>' +
-            '<li><span>Estilo</span><strong>' + (order.estilo || '') + '</strong></li>' +
-            '<li><span>Extensión</span><strong>' + (order.extension || '') + '</strong></li>' +
-            '<li><span>Portada</span><strong>' + (order.portada || '') + '</strong></li>' +
-            '<li><span>Equipo</span><strong>' + (order.equipo || '') + (order.equipo === 'En equipo' ? ' (' + order.integrantes + ')' : '') + '</strong></li>' +
-            '<li><span>Tiempo</span><strong>' + (order.tiempo || '') + '</strong></li>';
+            '<li><span>Total pagado</span><strong>$' + Number(order.total || 0).toFixed(2) + ' MXN</strong></li>';
         }
 
         if (!order.paid) {
           lockAccess(
             order.estado || 'Pago pendiente',
             'Tu pago aún no está confirmado',
-            'El acceso para subir tu enlace de Google Drive y continuar por WhatsApp se desbloquea automáticamente en cuanto Clip confirme tu pago.'
+            'Esta página se desbloquea automáticamente en cuanto Clip confirme tu pago.'
           );
           return;
         }
@@ -2116,28 +2172,62 @@
           badgeEl.classList.add('is-paid');
         }
 
-        /* Bloqueo de un solo uso: si ya registró su Drive, no se puede reutilizar */
+        /* Seguridad: bloqueo de un solo uso por folio */
         if (order.driveUrl && String(order.driveUrl).trim()) {
           if (formEl) formEl.hidden = true;
-          if (waDirectEl) waDirectEl.hidden = true;
           if (backBtn) backBtn.hidden = false;
-          if (titleEl) titleEl.textContent = 'Enlace de Drive ya registrado';
+          if (titleEl) titleEl.textContent = 'Pedido ya registrado';
           if (leadEl) {
-            leadEl.textContent = 'Este folio ya entregó su enlace de Google Drive anteriormente. Por seguridad, cada página de confirmación es de un solo uso. Si necesitas hacer un nuevo pedido, cotízalo abajo.';
+            leadEl.textContent = 'Este folio ya envió sus datos y enlace de Google Drive anteriormente. Por seguridad, cada confirmación es de un solo uso. Si ya enviaste tu mensaje por WhatsApp, una persona real te responderá muy pronto.';
           }
           return;
         }
 
-        if (titleEl) titleEl.textContent = '¡Pago recibido!';
+        /* Si Clip ya pasó el nombre del cliente, no se lo volvemos a preguntar */
+        if (order.clienteNombre && String(order.clienteNombre).trim()) {
+          clipHasName = true;
+          if (nameInput) {
+            nameInput.value = String(order.clienteNombre).trim();
+            nameInput.required = false;
+          }
+          if (nameWrap) nameWrap.hidden = true;
+        } else {
+          clipHasName = false;
+          if (nameWrap) nameWrap.hidden = false;
+          if (nameInput) nameInput.required = true;
+        }
+
+        if (titleEl) titleEl.textContent = '¡Pago confirmado!';
         if (leadEl) {
-          leadEl.textContent = 'Ya confirmamos tu pago en Clip. Comparte tu enlace de Google Drive una sola vez para enviarlo junto con tu folio y recibo directo a WhatsApp.';
+          leadEl.textContent = 'Ya recibimos tu pago por ' + prodLabel + '. Completa estos 2 pasos rápidos para enviarnos tu material y conectarte con una persona real por WhatsApp.';
         }
         if (formEl) formEl.hidden = false;
-        if (waDirectEl) {
-          waDirectEl.setAttribute('href', buildWaUrl(''));
-          waDirectEl.hidden = false;
-        }
         if (backBtn) backBtn.hidden = true;
+        goToStep(1);
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          if (step1Err) step1Err.textContent = '';
+          if (!clipHasName && !getCustomerName()) {
+            if (step1Err) step1Err.textContent = 'Por favor escribe tu nombre para poder identificarte en WhatsApp.';
+            if (nameInput) nameInput.focus();
+            return;
+          }
+          if (!getTopic()) {
+            if (step1Err) step1Err.textContent = 'Por favor escribe el tema o materia de tu pedido.';
+            if (topicInput) topicInput.focus();
+            return;
+          }
+          goToStep(2);
+          if (driveInput) driveInput.focus();
+        });
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function () {
+          goToStep(1);
+        });
       }
 
       if (folio && apiUrl) {
@@ -2150,7 +2240,7 @@
               lockAccess(
                 'Acceso restringido',
                 'No encontramos un pago válido',
-                'Esta página solo se activa automáticamente al terminar un pago real en Clip. Si quieres encargar una presentación, inicia tu cotización.'
+                'Esta página solo se activa automáticamente al terminar un pago real en Clip.'
               );
             }
           })
@@ -2174,41 +2264,54 @@
           e.preventDefault();
           if (!currentOrder || !currentOrder.paid) return;
           var url = driveInput.value.trim();
-          if (!url) return;
+          var nombre = getCustomerName();
+          var tema = getTopic();
+
+          if (!url || !/^https?:\/\//i.test(url)) {
+            if (feedbackEl) feedbackEl.textContent = 'Pega un enlace válido que empiece con https:// (por ejemplo de Google Drive).';
+            driveInput.focus();
+            return;
+          }
 
           if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Guardando enlace...';
+            submitBtn.textContent = 'Guardando y abriendo WhatsApp...';
           }
+          if (feedbackEl) feedbackEl.textContent = 'Registrando tu material con el folio ' + (currentOrder.folio || folio) + '...';
 
           fetch(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'save_drive', folio: folio, driveUrl: url })
+            body: JSON.stringify({
+              action: 'save_drive',
+              folio: currentOrder.folio || folio,
+              driveUrl: url,
+              clienteNombre: nombre,
+              tema: tema
+            })
           })
             .then(function (r) { return r.json(); })
             .then(function (res) {
               if (res && res.ok) {
-                if (feedbackEl) feedbackEl.textContent = 'Enlace guardado. Abriendo WhatsApp...';
+                if (feedbackEl) feedbackEl.textContent = '¡Listo! Abriendo WhatsApp para que una persona real continúe con tu pedido...';
                 if (formEl) formEl.hidden = true;
-                if (waDirectEl) waDirectEl.hidden = true;
                 window.location.href = buildWaUrl(url);
               } else {
                 if (submitBtn) {
                   submitBtn.disabled = false;
-                  submitBtn.textContent = 'Guardar enlace y continuar por WhatsApp';
+                  submitBtn.textContent = 'Guardar y enviar a WhatsApp';
                 }
                 if (feedbackEl) {
-                  feedbackEl.textContent = (res && res.error) || 'No se pudo guardar el enlace.';
+                  feedbackEl.textContent = (res && res.error) || 'No se pudo guardar tu información.';
                 }
               }
             })
             .catch(function () {
               if (submitBtn) {
                 submitBtn.disabled = false;
-                submitBtn.textContent = 'Guardar enlace y continuar por WhatsApp';
+                submitBtn.textContent = 'Guardar y enviar a WhatsApp';
               }
-              if (feedbackEl) feedbackEl.textContent = 'Error de conexión. Intenta de nuevo.';
+              if (feedbackEl) feedbackEl.textContent = 'Error de conexión. Intenta de nuevo o usa el enlace directo de WhatsApp.';
             });
         });
       }
