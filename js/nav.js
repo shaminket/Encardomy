@@ -82,6 +82,13 @@
       href: 'encardomy.html',
       desc: 'Nuestra historia, filosofía y quién está detrás del proyecto.',
       keywords: ['encardomy', 'historia', 'creador', 'creadores', 'quienes somos', 'shamynket', 'contacto']
+    },
+    {
+      title: 'Diego Periañez',
+      category: 'Encardomy',
+      href: 'diego-perianez.html',
+      desc: 'Fundador de Encardomy y del ecosistema ShaMynKet.',
+      keywords: ['diego', 'perianez', 'diego perianez', 'fundador', 'creador', 'autor', 'shamynket']
     }
   ];
 
@@ -173,10 +180,12 @@
   document.addEventListener('DOMContentLoaded', function () {
     var isotipoLink = document.querySelector('[data-nav-home]');
     var tiendaTrigger = document.querySelector('[data-toggle-tienda]');
+    var otrosTrigger = document.querySelector('[data-toggle-otros]');
     var searchTrigger = document.querySelector('[data-toggle-search]');
     var mobileTrigger = document.querySelector('[data-toggle-mobile]');
 
     var tiendaDrawer = document.getElementById('drawer-tienda');
+    var otrosDrawer = document.getElementById('drawer-otros');
     var searchDrawer = document.getElementById('drawer-search');
     var mobileDrawer = document.getElementById('drawer-mobile');
     var backdrop = document.getElementById('nav-backdrop');
@@ -189,12 +198,13 @@
     var activeCategory = 'Todo';
 
     function closeAll() {
-      [tiendaDrawer, searchDrawer, mobileDrawer].forEach(function (d) {
+      [tiendaDrawer, otrosDrawer, searchDrawer, mobileDrawer].forEach(function (d) {
         if (d) d.classList.remove('is-open');
       });
-      [tiendaTrigger, searchTrigger, mobileTrigger].forEach(function (b) {
+      [tiendaTrigger, otrosTrigger, searchTrigger, mobileTrigger].forEach(function (b) {
         if (b) {
-          b.classList.remove('is-open');
+          var keepCurrent = b.getAttribute('data-nav-current') === 'true' || b.getAttribute('aria-current') === 'page';
+          b.classList.toggle('is-open', keepCurrent);
           b.setAttribute('aria-expanded', 'false');
         }
       });
@@ -256,6 +266,38 @@
       tiendaTrigger.addEventListener('mouseleave', scheduleCloseTienda);
       tiendaDrawer.addEventListener('mouseenter', openTiendaHover);
       tiendaDrawer.addEventListener('mouseleave', scheduleCloseTienda);
+    }
+
+    if (otrosTrigger && otrosDrawer) {
+      var otrosHoverTimer = null;
+
+      function openOtrosHover() {
+        if (otrosHoverTimer) {
+          clearTimeout(otrosHoverTimer);
+          otrosHoverTimer = null;
+        }
+        if (!otrosDrawer.classList.contains('is-open')) {
+          openDrawer(otrosDrawer, otrosTrigger);
+        }
+      }
+
+      function scheduleCloseOtros() {
+        if (otrosHoverTimer) clearTimeout(otrosHoverTimer);
+        otrosHoverTimer = setTimeout(function () {
+          if (otrosDrawer.classList.contains('is-open')) {
+            closeAll();
+          }
+        }, 180);
+      }
+
+      otrosTrigger.addEventListener('mouseenter', openOtrosHover);
+      otrosTrigger.addEventListener('mouseleave', scheduleCloseOtros);
+      otrosDrawer.addEventListener('mouseenter', openOtrosHover);
+      otrosDrawer.addEventListener('mouseleave', scheduleCloseOtros);
+      otrosTrigger.addEventListener('click', function (e) {
+        e.preventDefault();
+        openDrawer(otrosDrawer, otrosTrigger);
+      });
     }
 
     if (searchTrigger && searchDrawer) {

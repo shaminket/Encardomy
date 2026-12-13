@@ -35,7 +35,7 @@
   <link rel="icon" type="image/png" sizes="48x48" href="assets/icons/favicon-48x48.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="css/template.css">
+  <link rel="stylesheet" href="css/template.css?v=10">
   <script type="application/ld+json">
   {
   "@context": "https://schema.org",
@@ -84,13 +84,12 @@
 
       <nav class="nav-links" aria-label="Menú principal">
         <a href="tienda.html" class="nav-link" data-toggle-tienda aria-expanded="false" aria-controls="drawer-tienda">Tienda</a>
-        <a href="presentaciones.html" class="nav-link is-open" aria-current="page">Presentaciones</a>
+        <a href="presentaciones.html" class="nav-link is-open" aria-current="page" data-nav-current="true">Presentaciones</a>
         <a href="examenes.html" class="nav-link">Exámenes</a>
         <a href="asesoria.html" class="nav-link">Asesorías 1 a 1</a>
         <a href="voy-por-ti.html" class="nav-link">Voy por ti</a>
         <a href="cursos.html" class="nav-link">Cursos</a>
-        <a href="blog.html" class="nav-link">Blog</a>
-        <a href="encardomy.html" class="nav-link">Encardomy</a>
+        <button type="button" class="nav-link" data-toggle-otros aria-expanded="false" aria-controls="drawer-otros">Otros <svg class="enc-icon nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
       </nav>
 
       <div class="nav-right-actions">
@@ -144,6 +143,30 @@
     </div>
   </section>
 
+  <!-- Desplegable Otros -->
+  <section id="drawer-otros" class="nav-drawer" aria-label="Otros recursos y páginas de Encardomy">
+    <div class="nav-drawer-inner">
+      <div class="otros-grid">
+        <a href="blog.html" class="tienda-item">
+          <strong>Blog</strong>
+          <span>99 guías y artículos prácticos para exponer, estudiar y entregar mejor.</span>
+        </a>
+        <a href="herramientas.html" class="tienda-item">
+          <strong>Herramientas</strong>
+          <span>Une, divide, convierte fotos a PDF y calcula tu tiempo de exposición gratis.</span>
+        </a>
+        <a href="encardomy.html" class="tienda-item">
+          <strong>Encardomy</strong>
+          <span>Nuestra historia, filosofía, resultados reales y cómo trabajamos.</span>
+        </a>
+        <a href="diego-perianez.html" class="tienda-item">
+          <strong>Diego Periañez</strong>
+          <span>Quién está detrás de Encardomy y del ecosistema ShaMynKet.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <!-- Buscador inteligente con filtros y tolerancia a errores -->
   <section id="drawer-search" class="nav-drawer" aria-label="Buscar en Encardomy">
     <div class="nav-drawer-inner">
@@ -188,7 +211,9 @@
         <a href="voy-por-ti.html" class="mobile-nav-link">Voy por ti</a>
         <a href="cursos.html" class="mobile-nav-link">Cursos</a>
         <a href="blog.html" class="mobile-nav-link">Blog</a>
+        <a href="herramientas.html" class="mobile-nav-link">Herramientas</a>
         <a href="encardomy.html" class="mobile-nav-link">Encardomy</a>
+        <a href="diego-perianez.html" class="mobile-nav-link">Diego Periañez</a>
       </div>
     </div>
   </section>
@@ -932,6 +957,6 @@
     </div>
   </footer>
 
-  <script src="js/nav.js?v=3"></script>
+  <script src="js/nav.js?v=12"></script>
 </body>
 </html>
