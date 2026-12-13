@@ -8592,6 +8592,35 @@ p {
   gap: 22px;
 }
 
+.ase-plans-grid-2 {
+  max-width: 860px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ase-plan-card-featured {
+  border: 3px solid var(--enc-mint);
+}
+
+.ase-plan-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--enc-mint);
+  color: var(--enc-white);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.ase-plan-note {
+  max-width: 720px;
+  text-align: center;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.84);
+}
+
 .ase-plan-card {
   background-color: var(--enc-white);
   color: var(--enc-navy);
@@ -8686,7 +8715,8 @@ p {
   }
 
   .ase-testi-grid,
-  .ase-plans-grid {
+  .ase-plans-grid,
+  .ase-plans-grid-2 {
     grid-template-columns: 1fr;
   }
 }
