@@ -26,7 +26,7 @@
   <link rel="icon" type="image/png" sizes="48x48" href="assets/icons/favicon-48x48.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="css/template.css?v=7">
+  <link rel="stylesheet" href="css/template.css?v=8">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -259,7 +259,7 @@
             <span>· Importante: este costo <strong>no incluye</strong> la entrada al lugar.</span>
           </div>
           <div class="actions">
-            <a href="#cotizar" class="btn btn-primary prod-hero-btn">Cotizar mi visita ahora</a>
+            <a href="cotizar-voy-por-ti.html" class="btn btn-primary prod-hero-btn">Cotizar mi visita ahora</a>
             <a href="#cobertura" class="btn btn-secondary">Ver alcaldías cubiertas</a>
           </div>
         </div>
@@ -403,7 +403,7 @@
                 Si tu ubicación no cumple con estos requisitos, nuestro cotizador te canaliza automáticamente por WhatsApp como <strong>Zona de estudio</strong>: una persona real analiza la ruta y, si es viable, te confirmamos y te enviamos un enlace de pago personalizado.
               </p>
             </div>
-            <a href="#cotizar" class="btn btn-primary">Verificar mi ubicación ahora</a>
+            <a href="cotizar-voy-por-ti.html" class="btn btn-primary">Verificar mi ubicación ahora</a>
           </div>
         </div>
       </div>
@@ -485,164 +485,9 @@
             <p>Asistimos al evento y te enviamos tus fotografías, comprobante de entrada y resumen estructurado.</p>
           </article>
         </div>
-      </div>
-    </section>
 
-    <!-- SECCIÓN 6: COTIZADOR INTERACTIVO #cotizar (GRIS CLARO #EEF2F7) -->
-    <section id="cotizar" class="section section-soft vpt-quoter-section" data-vpt-root>
-      <div class="container vpt-quoter-inner">
-        <div class="vpt-quoter-head">
-          <span class="vpt-kicker">Cotizador en tiempo real</span>
-          <h2 class="offer-title">Cotiza tu visita y verifica cobertura</h2>
-          <p class="offer-subtitle">
-            Completa los datos del recinto. Si cumple con nuestra cobertura, te pediremos el costo de la entrada general para calcular tu pago en Clip. Si está fuera de cobertura, lo enviaremos a <strong>Zona de estudio</strong> por WhatsApp.
-          </p>
-        </div>
-
-        <div class="vpt-quoter-grid">
-          <div class="vpt-form-card">
-            <div class="vpt-field">
-              <span class="vpt-label">1. ¿A qué tipo de lugar vamos?</span>
-              <div class="vpt-type-pills" role="group" aria-label="Tipo de evento">
-                <button type="button" class="vpt-type-btn is-selected" data-vpt-type="Teatro" aria-pressed="true">Obra de teatro</button>
-                <button type="button" class="vpt-type-btn" data-vpt-type="Museo" aria-pressed="false">Museo / Expo</button>
-                <button type="button" class="vpt-type-btn" data-vpt-type="Cine" aria-pressed="false">Cine / Función</button>
-              </div>
-            </div>
-
-            <div class="vpt-form-row">
-              <label class="vpt-field" for="vpt-venue">
-                <span class="vpt-label">2. Nombre del lugar</span>
-                <input type="text" id="vpt-venue" class="vpt-control" data-vpt-venue placeholder="Ej. Museo Franz Mayer o Teatro Milán" maxlength="120" required>
-              </label>
-
-              <label class="vpt-field" for="vpt-alcaldia">
-                <span class="vpt-label">3. Alcaldía en CDMX</span>
-                <select id="vpt-alcaldia" class="vpt-control" data-vpt-alcaldia required>
-                  <option value="">Selecciona una alcaldía...</option>
-                  <optgroup label="Cobertura directa">
-                    <option value="Cuauhtémoc">Cuauhtémoc</option>
-                    <option value="Benito Juárez">Benito Juárez</option>
-                    <option value="Miguel Hidalgo">Miguel Hidalgo</option>
-                    <option value="Venustiano Carranza">Venustiano Carranza</option>
-                  </optgroup>
-                  <optgroup label="Otras alcaldías (Zona de estudio)">
-                    <option value="Azcapotzalco">Azcapotzalco</option>
-                    <option value="Gustavo A. Madero">Gustavo A. Madero</option>
-                    <option value="Iztacalco">Iztacalco</option>
-                    <option value="Cuajimalpa">Cuajimalpa</option>
-                    <option value="Álvaro Obregón">Álvaro Obregón</option>
-                    <option value="Coyoacán">Coyoacán</option>
-                    <option value="Iztapalapa">Iztapalapa</option>
-                    <option value="La Magdalena Contreras">La Magdalena Contreras</option>
-                    <option value="Milpa Alta">Milpa Alta</option>
-                    <option value="Tláhuac">Tláhuac</option>
-                    <option value="Tlalpan">Tlalpan</option>
-                    <option value="Xochimilco">Xochimilco</option>
-                  </optgroup>
-                </select>
-              </label>
-            </div>
-
-            <label class="vpt-field" for="vpt-address">
-              <span class="vpt-label">4. Dirección completa del lugar</span>
-              <input type="text" id="vpt-address" class="vpt-control" data-vpt-address placeholder="Calle, número exterior, colonia y código postal" maxlength="200" required>
-            </label>
-
-            <div class="vpt-form-row">
-              <label class="vpt-field" for="vpt-station">
-                <span class="vpt-label">5. Estación cercana (Metro, Metrobús o Cablebús)</span>
-                <input type="text" id="vpt-station" class="vpt-control" data-vpt-station placeholder="Ej. Metro Bellas Artes / Metrobús Reforma" maxlength="100" required>
-              </label>
-
-              <div class="vpt-field">
-                <span class="vpt-label">6. Distancia caminando desde la estación</span>
-                <div class="vpt-walk-pills" role="group" aria-label="Distancia caminando">
-                  <button type="button" class="vpt-type-btn is-selected" data-vpt-walk="ok" aria-pressed="true">Menos de 10 min</button>
-                  <button type="button" class="vpt-type-btn" data-vpt-walk="far" aria-pressed="false">Más de 10 min</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="vpt-form-row">
-              <label class="vpt-field" for="vpt-date">
-                <span class="vpt-label">7. Fecha del evento o visita</span>
-                <input type="date" id="vpt-date" class="vpt-control" data-vpt-date required>
-              </label>
-
-              <label class="vpt-field" for="vpt-time">
-                <span class="vpt-label">8. Hora de entrada / función</span>
-                <input type="time" id="vpt-time" class="vpt-control" data-vpt-time required>
-              </label>
-            </div>
-
-            <button type="button" class="btn btn-primary cfg-pay-btn" data-vpt-check>
-              Verificar zona y continuar
-            </button>
-            <p class="vpt-form-msg" data-vpt-check-msg></p>
-
-            <!-- RAMA A: ZONA APROBADA -> PREGUNTA COSTO DE ENTRADA + PAGO EN CLIP -->
-            <div class="vpt-result-box vpt-result-approved" data-vpt-approved hidden>
-              <span class="vpt-result-badge vpt-badge-mint">Cobertura directa aprobada</span>
-              <h3>¡Listo! Esta ubicación cumple con nuestra zona de cobertura</h3>
-              <p>
-                Ahora indícanos el <strong>costo de la entrada general al lugar (sin descuento)</strong> en pesos mexicanos. Si el acceso al museo es gratuito, escribe <strong>0</strong>.
-              </p>
-
-              <label class="vpt-field" for="vpt-ticket">
-                <span class="vpt-label">Costo de entrada general sin descuento (MXN)</span>
-                <input type="number" id="vpt-ticket" class="vpt-control" data-vpt-ticket min="0" max="10000" step="0.01" placeholder="Ej. 95.00 (o 0 si es entrada libre)">
-              </label>
-
-              <p class="cfg-exact-hint">
-                Cálculo automático: <strong>Costo de entrada general + $357.84 MXN</strong> (tarifa de servicio Voy por ti; no incluye entrada).
-              </p>
-
-              <button type="button" class="btn btn-primary cfg-pay-btn" data-vpt-pay>
-                Pagar con Clip ($357.84 MXN)
-              </button>
-              <p class="vpt-form-msg" data-vpt-pay-msg></p>
-              <p class="cfg-legal-accept">
-                Al pagar aceptas los <a href="#terminos" style="color:#2D7FF9;text-decoration:underline;">términos y condiciones de Voy por ti</a> y confirmas que el costo ingresado corresponde a la entrada general sin descuento.
-              </p>
-            </div>
-
-            <!-- RAMA B: FUERA DE COBERTURA -> ZONA DE ESTUDIO POR WHATSAPP -->
-            <div class="vpt-result-box vpt-result-study" data-vpt-study hidden>
-              <span class="vpt-result-badge vpt-badge-blue">Zona de estudio · Revisión humana</span>
-              <h3>Esta ubicación requiere análisis personalizado</h3>
-              <p data-vpt-study-reason>
-                Esta zona está fuera de nuestra cobertura automática.
-              </p>
-              <p>
-                Envíanos los datos por WhatsApp como <strong>Zona de estudio</strong>: una persona real de Encardomy revisará la ruta y, si es viable, te aceptamos la visita y te mandamos tu enlace de pago personalizado.
-              </p>
-              <a href="https://wa.me/525571985641" class="btn btn-primary cfg-pay-btn" data-vpt-study-wa data-wa-direct="true" target="_blank" rel="noopener noreferrer">
-                Enviar a Zona de estudio por WhatsApp →
-              </a>
-            </div>
-          </div>
-
-          <!-- RESUMEN EN VIVO -->
-          <aside class="vpt-summary-card" aria-label="Resumen de cotización Voy por ti">
-            <div class="cfg-checkout-head">
-              <span class="cfg-checkout-kicker" data-vpt-sum-status>Verifica tu zona para cotizar</span>
-              <strong class="cfg-checkout-total" data-vpt-sum-total>Desde $357.84 MXN + entrada</strong>
-            </div>
-
-            <ul class="cfg-summary-list">
-              <li><span>Tipo de visita</span><strong data-vpt-sum-type>Teatro</strong></li>
-              <li><span>Lugar</span><strong data-vpt-sum-venue>Por definir</strong></li>
-              <li><span>Alcaldía</span><strong data-vpt-sum-alcaldia>Por seleccionar</strong></li>
-              <li><span>Fecha y hora</span><strong data-vpt-sum-date>Por definir</strong></li>
-              <li><span>Tarifa de servicio</span><strong>$357.84 MXN</strong></li>
-              <li><span>Entrada general</span><strong data-vpt-sum-ticket>Se pregunta al aprobar zona</strong></li>
-            </ul>
-
-            <div class="vpt-summary-note">
-              <strong>Aclaración importante:</strong> La tarifa de servicio de <strong>$357.84 MXN</strong> cubre únicamente la asistencia, traslado, evidencia fotográfica y resumen estructurado. <strong>No incluye el costo de entrada al lugar</strong>, el cual se suma aparte tomando como base la entrada general sin descuento.
-            </div>
-          </aside>
+        <div class="buy-steps-cta">
+          <a href="cotizar-voy-por-ti.html" class="btn btn-primary">Ir al cotizador de Voy por ti</a>
         </div>
       </div>
     </section>
@@ -845,6 +690,6 @@
     </div>
   </footer>
 
-  <script src="js/nav.js?v=10"></script>
+  <script src="js/nav.js?v=11"></script>
 </body>
 </html>

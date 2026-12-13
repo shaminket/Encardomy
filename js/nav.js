@@ -2660,6 +2660,7 @@
       var sumDateEl = root.querySelector('[data-vpt-sum-date]');
       var sumTicketEl = root.querySelector('[data-vpt-sum-ticket]');
       var sumTotalEl = root.querySelector('[data-vpt-sum-total]');
+      var topPriceEl = document.querySelector('[data-vpt-top-price]');
 
       var state = {
         eventType: 'Teatro',
@@ -2719,15 +2720,18 @@
           var total = Math.round((SERVICE_FEE + validTicket) * 100) / 100;
           if (sumTicketEl) sumTicketEl.textContent = ticket !== null ? fmtMXN(validTicket) : 'Ingresa el costo';
           if (sumTotalEl) sumTotalEl.textContent = fmtMXN(total);
+          if (topPriceEl) topPriceEl.textContent = fmtMXN(total);
           if (payBtn) payBtn.textContent = 'Pagar con Clip (' + fmtMXN(total) + ')';
         } else if (state.zoneStatus === 'study') {
           if (sumStatusEl) sumStatusEl.textContent = 'Zona de estudio (revisión por WhatsApp)';
           if (sumTicketEl) sumTicketEl.textContent = 'A cotizar con asesor';
           if (sumTotalEl) sumTotalEl.textContent = 'Pendiente de revisión';
+          if (topPriceEl) topPriceEl.textContent = 'Zona de estudio';
         } else {
           if (sumStatusEl) sumStatusEl.textContent = 'Verifica tu zona para cotizar';
           if (sumTicketEl) sumTicketEl.textContent = 'Se pregunta al aprobar zona';
           if (sumTotalEl) sumTotalEl.textContent = 'Desde ' + fmtMXN(SERVICE_FEE) + ' + entrada';
+          if (topPriceEl) topPriceEl.textContent = fmtMXN(SERVICE_FEE) + ' + entrada';
         }
       }
 
