@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#2D7FF9">
+  <title>Pago no detectado — Encardomy</title>
+  <meta name="description" content="No detectamos un pago confirmado para este enlace. Visita la tienda de Encardomy para conocer nuestros servicios y realizar tu pedido.">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/encardomy-logo.svg">
+  <link rel="stylesheet" href="css/template.css?v=3">
+</head>
+<body>
+
+  <header class="site-nav" aria-label="Navegación principal">
+    <div class="site-nav-inner">
+      <a href="index.html" class="nav-brand" data-nav-home aria-label="Encardomy inicio">
+        <img src="assets/icons/encardomy-logo.svg" alt="Encardomy">
+      </a>
+      <nav class="nav-links" aria-label="Menú principal">
+        <a href="tienda.html" class="nav-link">Tienda</a>
+        <a href="presentaciones.html" class="nav-link">Presentaciones</a>
+        <a href="examenes.html" class="nav-link">Exámenes</a>
+        <a href="asesoria.html" class="nav-link">Asesorías 1 a 1</a>
+        <a href="voy-por-ti.html" class="nav-link">Voy por ti</a>
+        <a href="cursos.html" class="nav-link">Cursos</a>
+        <a href="blog.html" class="nav-link">Blog</a>
+        <a href="encardomy.html" class="nav-link">Encardomy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section-white thx-section" data-pay-err-root>
+      <div class="container thx-inner">
+        <div class="thx-card">
+          <span class="thx-badge" data-err-badge>Pago no detectado</span>
+          <h1 class="thx-title" data-err-title>No encontramos un pago confirmado</h1>
+          <p class="thx-lead" data-err-lead>
+            La página de confirmación solo se activa al completar un pedido en Clip. Si todavía no haces tu compra, explora nuestros servicios en la tienda y elige el que necesitas.
+          </p>
+
+          <a href="tienda.html" class="btn btn-primary cfg-pay-btn">
+            Ir a la tienda de Encardomy
+          </a>
+
+          <a href="https://wa.me/525571985641" class="thx-skip-link" data-wa-direct="true" target="_blank" rel="noopener noreferrer">
+            ¿Ya realizaste tu pago en Clip y no aparece? Escríbenos por WhatsApp →
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" aria-label="Pie de página">
+    <div class="container footer-bottom">
+      <span>© 2026 Encardomy · Operado por ShaMynKet</span>
+      <span>Atención directa de pedidos por WhatsApp: +52 55 7198 5641</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var motivo = (params.get('motivo') || '').trim();
+      var badge = document.querySelector('[data-err-badge]');
+      var title = document.querySelector('[data-err-title]');
+      var lead = document.querySelector('[data-err-lead]');
+
+      if (motivo === 'pendiente') {
+        if (badge) badge.textContent = 'Pago pendiente';
+        if (title) title.textContent = 'Tu pago aún no aparece confirmado';
+        if (lead) lead.textContent = 'Clip todavía no reporta este pago como completado. Si aún no terminas tu compra, puedes visitar nuestra tienda para elegir tu servicio o escribirnos por WhatsApp si ya pagaste.';
+      } else if (motivo === 'error') {
+        if (badge) badge.textContent = 'Error de verificación';
+        if (title) title.textContent = 'No pudimos validar tu pago en este momento';
+        if (lead) lead.textContent = 'Hubo un problema temporal al consultar tu folio con Clip. Si aún no realizas tu compra, entra a nuestra tienda; si ya pagaste, escríbenos por WhatsApp con tu comprobante.';
+      }
+    })();
+  </script>
+  <script src="js/nav.js?v=7"></script>
+</body>
+</html>

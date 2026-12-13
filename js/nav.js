@@ -2130,21 +2130,20 @@
         }
       }
 
-      function lockAccess(badgeText, titleText, leadText) {
-        if (formEl) formEl.hidden = true;
-        if (backBtn) backBtn.hidden = false;
-        if (badgeEl) {
-          badgeEl.textContent = badgeText;
-          badgeEl.classList.remove('is-paid');
-        }
-        if (titleEl) titleEl.textContent = titleText;
-        if (leadEl) leadEl.textContent = leadText;
+      function redirectPaymentNotFound(motivo) {
+        var qs = motivo ? '?motivo=' + encodeURIComponent(motivo) : '';
+        window.location.replace('pago-no-encontrado.html' + qs);
       }
 
       function renderOrder(order) {
         currentOrder = order;
         var verifiedFolio = order.folio || folio;
         var prodLabel = detectProductLabel(order);
+
+        if (!order.paid) {
+          redirectPaymentNotFound('pendiente');
+          return;
+        }
 
         if (folioEl) folioEl.textContent = verifiedFolio;
         if (folioLockEl) folioLockEl.textContent = verifiedFolio;
@@ -2153,18 +2152,9 @@
         if (listEl) {
           listEl.innerHTML =
             '<li><span>Producto</span><strong>' + prodLabel + '</strong></li>' +
-            '<li><span>Estado</span><strong>' + (order.estado || 'Pendiente') + '</strong></li>' +
+            '<li><span>Estado</span><strong>' + (order.estado || 'PAGADO') + '</strong></li>' +
             (order.recibo ? '<li><span>Recibo Clip</span><strong>' + order.recibo + '</strong></li>' : '') +
             '<li><span>Total pagado</span><strong>$' + Number(order.total || 0).toFixed(2) + ' MXN</strong></li>';
-        }
-
-        if (!order.paid) {
-          lockAccess(
-            order.estado || 'Pago pendiente',
-            'Tu pago aún no está confirmado',
-            'Esta página se desbloquea automáticamente en cuanto Clip confirme tu pago.'
-          );
-          return;
         }
 
         if (badgeEl) {
@@ -2237,26 +2227,14 @@
             if (res && res.ok) {
               renderOrder(res);
             } else {
-              lockAccess(
-                'Acceso restringido',
-                'No encontramos un pago válido',
-                'Esta página solo se activa automáticamente al terminar un pago real en Clip.'
-              );
+              redirectPaymentNotFound('invalido');
             }
           })
           .catch(function () {
-            lockAccess(
-              'No se pudo verificar',
-              'Error al validar tu folio',
-              'Recarga esta página en unos segundos para confirmar tu pago con Clip.'
-            );
+            redirectPaymentNotFound('error');
           });
       } else {
-        lockAccess(
-          'Acceso restringido',
-          'Esta página requiere un pago confirmado',
-          'El formulario de entrega solo se abre con un folio pagado en Clip y se bloquea automáticamente después de usarse una vez.'
-        );
+        redirectPaymentNotFound('sin-folio');
       }
 
       if (formEl && driveInput) {
@@ -2319,7 +2297,7 @@
 
     /* Botón flotante compacto y cerrable de dudas por WhatsApp */
     (function initWaFloat() {
-      if (document.querySelector('[data-thx-root]') || document.getElementById('dev-pay-form')) return;
+      if (document.querySelector('[data-thx-root]') || document.querySelector('[data-pay-err-root]') || document.getElementById('dev-pay-form')) return;
       try {
         if (window.sessionStorage.getItem('encardomy_wa_float_hidden') === '1') return;
       } catch (e) {}
