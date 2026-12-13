@@ -2080,6 +2080,7 @@
       var currentOrder = null;
       var clipHasName = false;
       var isAsesoriaOrder = false;
+      var isVoyPorTiOrder = false;
 
       function detectProductLabel(order) {
         if (!order) return 'Servicio Encardomy';
@@ -2132,6 +2133,11 @@
           var durMin = currentOrder.duracion || (String(currentOrder.estilo || '').indexOf('45') !== -1 ? 45 : 30);
           lines.push('Sesiones pagadas: ' + sesCount + (sesCount === 1 ? ' sesión' : ' sesiones') + ' de ' + durMin + ' min');
         }
+        if (isVoyPorTiOrder && currentOrder) {
+          if (currentOrder.lugar) lines.push('Lugar: ' + currentOrder.lugar + (currentOrder.alcaldia ? ' (' + currentOrder.alcaldia + ')' : ''));
+          if (currentOrder.direccion) lines.push('Dirección: ' + currentOrder.direccion);
+          if (currentOrder.fechaEvento) lines.push('Fecha y hora: ' + currentOrder.fechaEvento);
+        }
         if (activeFolio) lines.push('Folio: ' + activeFolio);
         if (currentOrder && currentOrder.recibo) lines.push('Recibo Clip: ' + currentOrder.recibo);
         if (tema) lines.push('Tema / Materia: ' + tema);
@@ -2174,6 +2180,7 @@
         var verifiedFolio = order.folio || folio;
         var prodLabel = detectProductLabel(order);
         isAsesoriaOrder = prodLabel === 'Asesoría 1 a 1';
+        isVoyPorTiOrder = prodLabel === 'Voy por ti';
 
         if (!order.paid) {
           redirectPaymentNotFound('pendiente');
@@ -2193,6 +2200,14 @@
             extraRows =
               '<li><span>Duración</span><strong>' + durMin + ' minutos por sesión</strong></li>' +
               '<li><span>Sesiones pagadas</span><strong>' + sesCount + (sesCount === 1 ? ' sesión' : ' sesiones') + '</strong></li>';
+          } else if (isVoyPorTiOrder) {
+            extraRows =
+              (order.lugar ? '<li><span>Lugar</span><strong>' + order.lugar + '</strong></li>' : '') +
+              (order.alcaldia ? '<li><span>Alcaldía</span><strong>' + order.alcaldia + '</strong></li>' : '') +
+              (order.direccion ? '<li><span>Dirección</span><strong>' + order.direccion + '</strong></li>' : '') +
+              (order.fechaEvento ? '<li><span>Fecha y hora</span><strong>' + order.fechaEvento + '</strong></li>' : '') +
+              (order.costoEntrada !== undefined ? '<li><span>Entrada general</span><strong>$' + Number(order.costoEntrada || 0).toFixed(2) + ' MXN</strong></li>' : '') +
+              '<li><span>Tarifa servicio Voy por ti</span><strong>$357.84 MXN</strong></li>';
           }
           listEl.innerHTML =
             '<li><span>Producto</span><strong>' + prodLabel + '</strong></li>' +
@@ -2252,6 +2267,14 @@
           if (driveHint) driveHint.textContent = 'Si ya tienes tu archivo en Drive puedes pegarlo aquí para que Diego lo revise antes; si no, compártelo en pantalla durante la videollamada.';
           if (submitBtn) submitBtn.textContent = 'Confirmar cita y abrir WhatsApp';
           if (waDirectEl) waDirectEl.hidden = true;
+        } else if (isVoyPorTiOrder) {
+          if (calWrap) calWrap.hidden = true;
+          if (pill2El) pill2El.textContent = '2. Indicaciones y WhatsApp';
+          if (driveInput) driveInput.required = false;
+          if (driveLabel) driveLabel.textContent = 'Enlace de Google Drive con rúbrica o guía de tu profe (opcional)';
+          if (driveHint) driveHint.textContent = 'Tu visita ya quedó agendada en nuestro calendario. Si tu profesor pidió preguntas específicas o rúbrica, pega aquí tu enlace de Drive; si no, déjalo vacío y continúa a WhatsApp.';
+          if (submitBtn) submitBtn.textContent = 'Confirmar visita y abrir WhatsApp';
+          if (waDirectEl) waDirectEl.hidden = false;
         } else {
           if (calWrap) calWrap.hidden = true;
           if (driveInput) driveInput.required = true;
@@ -2329,6 +2352,12 @@
               driveInput.focus();
               return;
             }
+          } else if (isVoyPorTiOrder) {
+            if (url && !/^https?:\/\//i.test(url)) {
+              if (feedbackEl) feedbackEl.textContent = 'Si pegas un enlace de Drive, debe empezar con https:// (o déjalo vacío).';
+              driveInput.focus();
+              return;
+            }
           } else if (!url || !/^https?:\/\//i.test(url)) {
             if (feedbackEl) feedbackEl.textContent = 'Pega un enlace válido que empiece con https:// (por ejemplo de Google Drive).';
             driveInput.focus();
@@ -2346,7 +2375,7 @@
               : 'Registrando tu material con el folio ' + (currentOrder.folio || folio) + '...';
           }
 
-          var finalDrivePayload = url || (isAsesoriaOrder ? 'Cita agendada en Google Calendar' : '');
+          var finalDrivePayload = url || (isAsesoriaOrder ? 'Cita agendada en Google Calendar' : (isVoyPorTiOrder ? 'Sin enlace Drive (visita agendada)' : ''));
 
           fetch(apiUrl, {
             method: 'POST',
@@ -2580,5 +2609,407 @@
         });
       }
     }
+
+    /* === VOY POR TI — COTIZADOR INTERACTIVO Y ZONA DE ESTUDIO === */
+    document.querySelectorAll('[data-vpt-root]').forEach(function (root) {
+      var SERVICE_FEE = 357.84;
+      var PRIMARY_ALCALDIAS = {
+        'Cuauhtémoc': true,
+        'Benito Juárez': true,
+        'Miguel Hidalgo': true,
+        'Venustiano Carranza': true
+      };
+      var EXCLUDED_SOUTH = {
+        'Iztapalapa': true,
+        'Xochimilco': true,
+        'Tlalpan': true,
+        'Coyoacán': true,
+        'Milpa Alta': true,
+        'Tláhuac': true,
+        'La Magdalena Contreras': true,
+        'Álvaro Obregón': true
+      };
+      /* Referencia interna de distancia en transporte público (CDMX centro) */
+      var TRANSIT_REF = { lat: 19.4193, lng: -99.1553 };
+      var MAX_DIRECT_KM = 12.5;
+
+      var typeBtns = Array.prototype.slice.call(root.querySelectorAll('[data-vpt-type]'));
+      var walkBtns = Array.prototype.slice.call(root.querySelectorAll('[data-vpt-walk]'));
+      var venueInput = root.querySelector('[data-vpt-venue]');
+      var alcaldiaSelect = root.querySelector('[data-vpt-alcaldia]');
+      var addressInput = root.querySelector('[data-vpt-address]');
+      var stationInput = root.querySelector('[data-vpt-station]');
+      var dateInput = root.querySelector('[data-vpt-date]');
+      var timeInput = root.querySelector('[data-vpt-time]');
+      var checkBtn = root.querySelector('[data-vpt-check]');
+      var checkMsg = root.querySelector('[data-vpt-check-msg]');
+
+      var approvedBox = root.querySelector('[data-vpt-approved]');
+      var studyBox = root.querySelector('[data-vpt-study]');
+      var studyReasonEl = root.querySelector('[data-vpt-study-reason]');
+      var studyWaBtn = root.querySelector('[data-vpt-study-wa]');
+
+      var ticketInput = root.querySelector('[data-vpt-ticket]');
+      var payBtn = root.querySelector('[data-vpt-pay]');
+      var payMsg = root.querySelector('[data-vpt-pay-msg]');
+
+      var sumStatusEl = root.querySelector('[data-vpt-sum-status]');
+      var sumTypeEl = root.querySelector('[data-vpt-sum-type]');
+      var sumVenueEl = root.querySelector('[data-vpt-sum-venue]');
+      var sumAlcaldiaEl = root.querySelector('[data-vpt-sum-alcaldia]');
+      var sumDateEl = root.querySelector('[data-vpt-sum-date]');
+      var sumTicketEl = root.querySelector('[data-vpt-sum-ticket]');
+      var sumTotalEl = root.querySelector('[data-vpt-sum-total]');
+
+      var state = {
+        eventType: 'Teatro',
+        walkOk: true,
+        zoneStatus: 'pending',
+        studyReason: ''
+      };
+
+      /* Fecha mínima = hoy */
+      if (dateInput) {
+        var today = new Date();
+        var yyyy = today.getFullYear();
+        var mm = String(today.getMonth() + 1).padStart(2, '0');
+        var dd = String(today.getDate()).padStart(2, '0');
+        dateInput.setAttribute('min', yyyy + '-' + mm + '-' + dd);
+      }
+
+      function fmtMXN(n) {
+        return '$' + Number(n || 0).toFixed(2) + ' MXN';
+      }
+
+      function haversineKm(lat1, lng1, lat2, lng2) {
+        var R = 6371;
+        var dLat = (lat2 - lat1) * Math.PI / 180;
+        var dLng = (lng2 - lng1) * Math.PI / 180;
+        var a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function getTicketCost() {
+        if (!ticketInput) return 0;
+        var raw = String(ticketInput.value || '').trim();
+        if (raw === '') return null;
+        var n = parseFloat(raw);
+        if (!isFinite(n) || n < 0) return null;
+        return Math.round(n * 100) / 100;
+      }
+
+      function syncSummary() {
+        var venue = venueInput ? venueInput.value.trim() : '';
+        var alc = alcaldiaSelect ? alcaldiaSelect.value : '';
+        var dt = dateInput ? dateInput.value : '';
+        var tm = timeInput ? timeInput.value : '';
+        var ticket = getTicketCost();
+
+        if (sumTypeEl) sumTypeEl.textContent = state.eventType;
+        if (sumVenueEl) sumVenueEl.textContent = venue || 'Por definir';
+        if (sumAlcaldiaEl) sumAlcaldiaEl.textContent = alc || 'Por seleccionar';
+        if (sumDateEl) sumDateEl.textContent = dt ? (dt + (tm ? ' · ' + tm : '')) : 'Por definir';
+
+        if (state.zoneStatus === 'approved') {
+          if (sumStatusEl) sumStatusEl.textContent = 'Cobertura directa aprobada';
+          var validTicket = ticket !== null ? ticket : 0;
+          var total = Math.round((SERVICE_FEE + validTicket) * 100) / 100;
+          if (sumTicketEl) sumTicketEl.textContent = ticket !== null ? fmtMXN(validTicket) : 'Ingresa el costo';
+          if (sumTotalEl) sumTotalEl.textContent = fmtMXN(total);
+          if (payBtn) payBtn.textContent = 'Pagar con Clip (' + fmtMXN(total) + ')';
+        } else if (state.zoneStatus === 'study') {
+          if (sumStatusEl) sumStatusEl.textContent = 'Zona de estudio (revisión por WhatsApp)';
+          if (sumTicketEl) sumTicketEl.textContent = 'A cotizar con asesor';
+          if (sumTotalEl) sumTotalEl.textContent = 'Pendiente de revisión';
+        } else {
+          if (sumStatusEl) sumStatusEl.textContent = 'Verifica tu zona para cotizar';
+          if (sumTicketEl) sumTicketEl.textContent = 'Se pregunta al aprobar zona';
+          if (sumTotalEl) sumTotalEl.textContent = 'Desde ' + fmtMXN(SERVICE_FEE) + ' + entrada';
+        }
+      }
+
+      function buildStudyWaUrl(reason) {
+        var venue = venueInput ? venueInput.value.trim() : '';
+        var alc = alcaldiaSelect ? alcaldiaSelect.value : '';
+        var addr = addressInput ? addressInput.value.trim() : '';
+        var st = stationInput ? stationInput.value.trim() : '';
+        var dt = dateInput ? dateInput.value : '';
+        var tm = timeInput ? timeInput.value : '';
+
+        var lines = [
+          'Hola, quiero cotizar *Voy por ti* en *ZONA DE ESTUDIO*:',
+          '• Tipo de evento: ' + state.eventType,
+          '• Lugar: ' + (venue || 'No especificado'),
+          '• Alcaldía: ' + (alc || 'No especificada'),
+          '• Dirección: ' + (addr || 'No especificada'),
+          '• Estación cercana: ' + (st || 'No especificada'),
+          '• Caminata desde estación: ' + (state.walkOk ? 'Menos de 10 minutos' : 'Más de 10 minutos'),
+          '• Fecha y hora: ' + (dt || 'Por definir') + (tm ? ' a las ' + tm : ''),
+          '• Motivo de revisión: ' + reason,
+          '',
+          '¿Me pueden confirmar si es viable para recibir el link de pago?'
+        ];
+        return WA_DUDAS_URL + '?text=' + encodeURIComponent(lines.join('\n'));
+      }
+
+      function showApproved() {
+        state.zoneStatus = 'approved';
+        state.studyReason = '';
+        if (approvedBox) approvedBox.hidden = false;
+        if (studyBox) studyBox.hidden = true;
+        if (checkMsg) checkMsg.textContent = '';
+        syncSummary();
+        if (ticketInput) ticketInput.focus();
+      }
+
+      function showStudyZone(reason) {
+        state.zoneStatus = 'study';
+        state.studyReason = reason;
+        if (approvedBox) approvedBox.hidden = true;
+        if (studyBox) studyBox.hidden = false;
+        if (studyReasonEl) studyReasonEl.textContent = reason;
+        if (studyWaBtn) studyWaBtn.setAttribute('href', buildStudyWaUrl(reason));
+        if (checkMsg) checkMsg.textContent = '';
+        syncSummary();
+      }
+
+      function resetZoneResult() {
+        if (state.zoneStatus === 'pending') return;
+        state.zoneStatus = 'pending';
+        if (approvedBox) approvedBox.hidden = true;
+        if (studyBox) studyBox.hidden = true;
+        syncSummary();
+      }
+
+      typeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.eventType = btn.getAttribute('data-vpt-type') || 'Teatro';
+          typeBtns.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('is-selected', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          syncSummary();
+        });
+      });
+
+      walkBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.walkOk = btn.getAttribute('data-vpt-walk') === 'ok';
+          walkBtns.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('is-selected', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          resetZoneResult();
+        });
+      });
+
+      [venueInput, alcaldiaSelect, addressInput, stationInput, dateInput, timeInput].forEach(function (el) {
+        if (!el) return;
+        el.addEventListener('input', function () {
+          resetZoneResult();
+          syncSummary();
+        });
+        el.addEventListener('change', function () {
+          resetZoneResult();
+          syncSummary();
+        });
+      });
+
+      if (ticketInput) {
+        ticketInput.addEventListener('input', syncSummary);
+      }
+
+      function geocodeAndVerify(address, alcaldia, onDone) {
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = setTimeout(function () {
+          if (controller) controller.abort();
+        }, 3500);
+
+        var q = encodeURIComponent(address + ', ' + alcaldia + ', Ciudad de México, México');
+        var url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=mx&q=' + q;
+
+        fetch(url, {
+          headers: { 'Accept': 'application/json' },
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (rows) {
+            clearTimeout(timer);
+            if (Array.isArray(rows) && rows.length && rows[0].lat && rows[0].lon) {
+              var km = haversineKm(TRANSIT_REF.lat, TRANSIT_REF.lng, parseFloat(rows[0].lat), parseFloat(rows[0].lon));
+              onDone(km);
+            } else {
+              onDone(null);
+            }
+          })
+          .catch(function () {
+            clearTimeout(timer);
+            onDone(null);
+          });
+      }
+
+      if (checkBtn) {
+        checkBtn.addEventListener('click', function () {
+          var venue = venueInput ? venueInput.value.trim() : '';
+          var alc = alcaldiaSelect ? alcaldiaSelect.value : '';
+          var addr = addressInput ? addressInput.value.trim() : '';
+          var st = stationInput ? stationInput.value.trim() : '';
+          var dt = dateInput ? dateInput.value : '';
+          var tm = timeInput ? timeInput.value : '';
+
+          if (!venue) {
+            if (checkMsg) checkMsg.textContent = 'Escribe el nombre del teatro, museo o cine.';
+            if (venueInput) venueInput.focus();
+            return;
+          }
+          if (!alc) {
+            if (checkMsg) checkMsg.textContent = 'Selecciona la alcaldía del lugar.';
+            if (alcaldiaSelect) alcaldiaSelect.focus();
+            return;
+          }
+          if (!addr || addr.length < 6) {
+            if (checkMsg) checkMsg.textContent = 'Escribe la dirección completa (calle, número y colonia).';
+            if (addressInput) addressInput.focus();
+            return;
+          }
+          if (!st) {
+            if (checkMsg) checkMsg.textContent = 'Indica la estación de Metro, Metrobús o Cablebús más cercana.';
+            if (stationInput) stationInput.focus();
+            return;
+          }
+          if (!dt || !tm) {
+            if (checkMsg) checkMsg.textContent = 'Selecciona la fecha y hora del evento.';
+            if (!dt && dateInput) dateInput.focus();
+            else if (timeInput) timeInput.focus();
+            return;
+          }
+
+          /* Regla 1: Alcaldías excluidas (Iztapalapa, Xochimilco y sur) o fuera de las 4 principales */
+          if (EXCLUDED_SOUTH[alc]) {
+            showStudyZone('La alcaldía ' + alc + ' no cuenta con cobertura automática (Iztapalapa, Xochimilco y zona sur pasan a revisión manual en Zona de estudio).');
+            return;
+          }
+          if (!PRIMARY_ALCALDIAS[alc]) {
+            showStudyZone('La alcaldía ' + alc + ' está fuera de nuestras 4 alcaldías de cobertura directa (Cuauhtémoc, Benito Juárez, Miguel Hidalgo y Venustiano Carranza) y requiere análisis manual.');
+            return;
+          }
+
+          /* Regla 2: Caminata <= 10 minutos desde Metro / Metrobús / Cablebús */
+          if (!state.walkOk) {
+            showStudyZone('El lugar queda a más de 10 minutos caminando del transporte público (Metro, Metrobús o Cablebús), por lo que requiere análisis en Zona de estudio.');
+            return;
+          }
+
+          /* Regla 3: Verificación de tiempo estimado de traslado (<= 1 hora en transporte público) */
+          checkBtn.disabled = true;
+          var prevLabel = checkBtn.textContent;
+          checkBtn.textContent = 'Verificando cobertura y traslado...';
+          if (checkMsg) checkMsg.textContent = 'Revisando alcaldía y distancia estimada en transporte público...';
+
+          geocodeAndVerify(addr, alc, function (km) {
+            checkBtn.disabled = false;
+            checkBtn.textContent = prevLabel;
+            if (km !== null && km > MAX_DIRECT_KM) {
+              showStudyZone('Por la ubicación exacta dentro de ' + alc + ', el traslado estimado en transporte público puede superar 1 hora. Un asesor revisará la ruta en Zona de estudio.');
+              return;
+            }
+            showApproved();
+          });
+        });
+      }
+
+      if (payBtn && payMsg) {
+        payBtn.addEventListener('click', function () {
+          if (state.zoneStatus !== 'approved') return;
+          var ticket = getTicketCost();
+          if (ticket === null) {
+            payMsg.textContent = 'Escribe el costo de la entrada general sin descuento (escribe 0 si es entrada gratuita).';
+            if (ticketInput) ticketInput.focus();
+            return;
+          }
+          if (ticket > 10000) {
+            payMsg.textContent = 'Verifica el costo de la entrada general (debe ser menor a $10,000 MXN).';
+            if (ticketInput) ticketInput.focus();
+            return;
+          }
+
+          var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
+          if (!apiUrl) {
+            payMsg.textContent = 'Falta configurar ENCARDOMY_CHECKOUT_API_URL para abrir Clip.';
+            return;
+          }
+
+          var total = Math.round((SERVICE_FEE + ticket) * 100) / 100;
+          var originalLabel = payBtn.textContent;
+          payBtn.disabled = true;
+          payBtn.textContent = 'Conectando con Clip...';
+          payMsg.textContent = 'Reservando tu folio y generando enlace seguro por ' + fmtMXN(total) + '...';
+
+          var clipTab = window.open('', '_blank');
+          if (clipTab) {
+            try {
+              clipTab.document.open();
+              clipTab.document.write(
+                '<!DOCTYPE html><html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">' +
+                '<title>Pago seguro con Clip — Voy por ti · Encardomy</title>' +
+                '<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;background:#FFFFFF;color:#12386A;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px}.box{width:100%;max-width:400px;text-align:center}.spin{width:44px;height:44px;margin:0 auto 18px;border:3.5px solid #EEF2F7;border-top-color:#2D7FF9;border-radius:50%;animation:sp .85s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}h1{font-size:1.25rem;margin-bottom:8px}p{font-size:.94rem;color:#40464F;line-height:1.5}.amt{display:inline-block;margin-top:14px;padding:7px 14px;border-radius:999px;background:#EEF2F7;color:#12386A;font-weight:700;font-size:.92rem}</style>' +
+                '</head><body><div class="box"><div class="spin"></div><h1>Conectando con Clip</h1><p>Generando tu enlace seguro para Voy por ti (entrada general + servicio)...</p><span class="amt">' + fmtMXN(total) + '</span></div></body></html>'
+              );
+              clipTab.document.close();
+            } catch (e) {}
+          }
+
+          var payload = {
+            product: 'voy_por_ti',
+            eventType: state.eventType,
+            venueName: venueInput ? venueInput.value.trim() : '',
+            alcaldia: alcaldiaSelect ? alcaldiaSelect.value : '',
+            address: addressInput ? addressInput.value.trim() : '',
+            station: stationInput ? stationInput.value.trim() : '',
+            walkTime: 'Menos de 10 minutos caminando',
+            eventDate: dateInput ? dateInput.value : '',
+            eventTime: timeInput ? timeInput.value : '',
+            ticketCost: ticket
+          };
+
+          fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              if (!data || !data.ok || !data.payment_request_url) {
+                throw new Error((data && data.error) || 'No se recibió el enlace de pago de Clip.');
+              }
+              payBtn.textContent = 'Redirigiendo a Clip...';
+              payMsg.textContent = 'Folio ' + (data.folio || '') + ' reservado. Al confirmar el pago se agendará automáticamente tu visita.';
+              if (clipTab && !clipTab.closed) {
+                clipTab.location.href = data.payment_request_url;
+              } else {
+                window.location.href = data.payment_request_url;
+              }
+              setTimeout(function () {
+                payBtn.disabled = false;
+                payBtn.textContent = originalLabel;
+              }, 2500);
+            })
+            .catch(function (err) {
+              if (clipTab && !clipTab.closed) clipTab.close();
+              payBtn.disabled = false;
+              payBtn.textContent = originalLabel;
+              payMsg.textContent = 'Hubo un problema al conectar con Clip: ' + err.message + '. Intenta de nuevo o escríbenos por WhatsApp.';
+            });
+        });
+      }
+
+      syncSummary();
+    });
+
   });
 })();
