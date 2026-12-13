@@ -2295,6 +2295,16 @@
       }
     });
 
+    /* Botones de planes en Asesorías 1 a 1 (asesoria.html) */
+    document.querySelectorAll('[data-ase-plan]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var plan = btn.getAttribute('data-ase-plan') || 'Asesoría 1 a 1';
+        var msg = 'Hola Diego, quiero agendar: ' + plan;
+        var url = WA_DUDAS_URL + '?text=' + encodeURIComponent(msg);
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    });
+
     /* Botón flotante compacto y cerrable de dudas por WhatsApp */
     (function initWaFloat() {
       if (document.querySelector('[data-thx-root]') || document.querySelector('[data-pay-err-root]') || document.getElementById('dev-pay-form')) return;
