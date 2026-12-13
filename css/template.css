@@ -366,15 +366,15 @@ p {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 44px;
-  padding: 6px 10px;
+  height: 46px;
+  padding: 4px 8px;
   border-radius: 12px;
   transition: transform var(--t-fast), background-color var(--t-fast);
   flex-shrink: 0;
 }
 
 .nav-brand img {
-  height: 26px;
+  height: 36px;
   width: auto;
   display: block;
 }
@@ -2756,7 +2756,7 @@ p {
 }
 
 .store-emblem img {
-  height: 48px;
+  height: 64px;
   width: auto;
   display: block;
 }
