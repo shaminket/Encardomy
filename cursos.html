@@ -26,7 +26,7 @@
   <link rel="icon" type="image/png" sizes="48x48" href="assets/icons/favicon-48x48.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="css/template.css?v=11">
+  <link rel="stylesheet" href="css/template.css?v=13">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -198,7 +198,66 @@
     </div>
   </section>
 
-  <main></main>
+  
+  <main>
+    <section class="crs-hero">
+      <div class="container crs-hero-inner">
+        <span class="crs-badge"><span class="crs-badge-dot"></span> Aula privada Encardomy</span>
+        <h1>Cursos prácticos para estudiar, exponer y entregar mejor</h1>
+        <p>Aprende directo con nuestra metodología paso a paso. Cada curso incluye acceso privado con tu cuenta personal, vigencia clara y materiales listos para aplicar en tus materias.</p>
+        <div class="crs-hero-actions">
+          <a href="acceso.html" class="btn btn-primary" data-cursos-auth-cta>Iniciar sesión / Mi aula</a>
+          <a href="#catalogo-cursos" class="btn btn-secondary">Ver cursos disponibles</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalogo-cursos" class="crs-section" data-cursos-catalog>
+      <div class="container">
+        <div class="crs-head">
+          <div>
+            <h2>Catálogo de cursos</h2>
+            <p>Acceso inmediato en tu aula privada con vigencia clara desde el día de tu inscripción.</p>
+          </div>
+          <a href="acceso.html?tab=registro" class="btn btn-secondary">Crear cuenta gratis</a>
+        </div>
+        <div class="crs-grid" data-cursos-grid>
+          <div class="crs-empty">
+            <h3>Cargando catálogo de cursos...</h3>
+            <p>Conectando con el aula de Encardomy.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="crs-section crs-section-white">
+      <div class="container">
+        <div class="crs-head">
+          <div>
+            <h2>Cómo funciona tu aula privada</h2>
+            <p>Sin enlaces sueltos que se pierden: todo vive ordenado en tu propia cuenta.</p>
+          </div>
+        </div>
+        <div class="crs-steps-grid">
+          <div class="crs-step-card">
+            <span class="crs-step-num">1</span>
+            <h3>Creas tu cuenta personal</h3>
+            <p>Te registras en menos de un minuto con tu correo y escuela. Tu cuenta es personal e intransferible.</p>
+          </div>
+          <div class="crs-step-card">
+            <span class="crs-step-num">2</span>
+            <h3>Eliges tu curso y pagas con Clip</h3>
+            <p>Pagas con tarjeta o efectivo en tiendas y tu acceso queda ligado directamente a tu cuenta.</p>
+          </div>
+          <div class="crs-step-card">
+            <span class="crs-step-num">3</span>
+            <h3>Ves las clases a tu ritmo</h3>
+            <p>Entras a tu aula desde computadora o celular, marcas tu progreso por lección y ves tus días restantes de vigencia.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <footer class="site-footer" aria-label="Pie de página">
     <div class="container footer-grid">
@@ -241,6 +300,8 @@
     </div>
   </footer>
 
-  <script src="js/nav.js?v=13"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/nav.js?v=14"></script>
+  <script src="js/cursos.js?v=1"></script>
 </body>
 </html>
