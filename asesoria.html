@@ -28,41 +28,138 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="css/template.css?v=17">
   <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "EducationalOrganization",
-  "@id": "https://encardomy.shaminket.com/#organization",
-  "name": "Encardomy",
-  "alternateName": [
-    "Encardomi",
-    "Enkardomy",
-    "Enkardomi",
-    "Encardomie",
-    "Encardony",
-    "Encardomy México",
-    "Encardomi México",
-    "Encardomy ShaMynKet",
-    "Encardomy Shaminket"
-  ],
-  "url": "https://encardomy.shaminket.com",
-  "logo": {
-    "@type": "ImageObject",
-    "url": "https://encardomy.shaminket.com/assets/icons/icon-512x512.png",
-    "width": 512,
-    "height": 512
-  },
-  "founder": {
-    "@type": "Person",
-    "@id": "https://encardomy.shaminket.com/diego-perianez.html#person",
-    "name": "Diego Periañez",
-    "url": "https://encardomy.shaminket.com/diego-perianez.html"
-  },
-  "parentOrganization": {
-    "@type": "Organization",
-    "name": "ShaMynKet",
-    "url": "https://shaminket.com"
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "@id": "https://encardomy.shaminket.com/#organization",
+        "name": "Encardomy",
+        "alternateName": [
+          "Encardomi",
+          "Enkardomy",
+          "Enkardomi",
+          "Encardomie",
+          "Encardony",
+          "Encardomy México",
+          "Encardomi México",
+          "Encardomy ShaMynKet",
+          "Encardomy Shaminket"
+        ],
+        "url": "https://encardomy.shaminket.com",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://encardomy.shaminket.com/assets/icons/icon-512x512.png",
+          "width": 512,
+          "height": 512
+        },
+        "founder": {
+          "@type": "Person",
+          "@id": "https://encardomy.shaminket.com/diego-perianez.html#person",
+          "name": "Diego Periañez",
+          "url": "https://encardomy.shaminket.com/diego-perianez.html"
+        },
+        "parentOrganization": {
+          "@type": "Organization",
+          "name": "ShaMynKet",
+          "url": "https://shaminket.com"
+        }
+      },
+      {
+        "@type": "Service",
+        "name": "Asesorías 1 a 1 y ensayo de exposición por Google Meet",
+        "url": "https://encardomy.shaminket.com/asesoria.html",
+        "description": "Sesión en vivo por Google Meet con Diego Periañez para ensayar tu presentación, ajustar diapositivas, medir ritmo y practicar preguntas del profesor.",
+        "provider": {
+          "@id": "https://encardomy.shaminket.com/#organization"
+        },
+        "areaServed": {
+          "@type": "Country",
+          "name": "México"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Asesoría y ensayo 1 a 1 — 30 minutos",
+            "price": "86.43",
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock",
+            "url": "https://encardomy.shaminket.com/cotizar-asesoria.html"
+          },
+          {
+            "@type": "Offer",
+            "name": "Asesoría y ensayo 1 a 1 — 45 minutos",
+            "price": "94.47",
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock",
+            "url": "https://encardomy.shaminket.com/cotizar-asesoria.html"
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Inicio",
+            "item": "https://encardomy.shaminket.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Asesorías 1 a 1",
+            "item": "https://encardomy.shaminket.com/asesoria.html"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Necesito tener ya lista mi presentación?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. Esta asesoría está pensada específicamente para presentaciones que ya hiciste por tu cuenta o con tu equipo y quieres ensayar y pulir antes de pasar al frente."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué métodos de pago aceptan?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Aceptamos tarjeta de débito, crédito y pago en efectivo directamente con Clip. En cuanto se confirma tu pago, se abre la página de confirmación con tu folio único y el calendario privado para elegir tus horarios."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Por dónde se realiza la videollamada?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Todas las sesiones son 100% en línea por Google Meet. Te mandamos el enlace antes de tu horario para que compartas pantalla desde computadora, tablet o celular."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Puedo entrar con mi equipo de exposición?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. Pueden conectarse juntos si van a exponer la misma presentación para ensayar el orden de participación, medir el tiempo total y coordinar las transiciones entre cada integrante."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Puedo reagendar si me surge un imprevisto?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Puedes reagendar sin costo avisándonos por WhatsApp antes de que inicie el día de tu cita, hasta las 23:59 h del día anterior, hora CDMX."
+            }
+          }
+        ]
+      }
+    ]
   }
-}
   </script>
 </head>
 <body>

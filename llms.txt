@@ -1,15 +1,21 @@
 # Encardomy (operado por ShaMynKet)
 
-> Plataforma educativa y de servicios académicos en México fundada por Diego Periañez. Combina guías gratuitas basadas en ciencia cognitiva (presentaciones, IA para estudiar y técnicas de examen) con servicios profesionales listos para contratar en línea.
+> Plataforma educativa y de servicios académicos en México fundada por Diego Periañez. Combina 99 guías gratuitas basadas en ciencia cognitiva (presentaciones, IA para estudiar y técnicas de examen), herramientas PDF gratuitas y servicios profesionales listos para contratar en línea.
 
 ## Servicios principales (precios en MXN)
-- [Asesorías y ensayo 1 a 1 en vivo por Google Meet](https://encardomy.shaminket.com/asesoria.html): Ensayo cronometrado de exposiciones, ajuste rápido de diapositivas y simulacro de preguntas del profesor. Sesión de 30 min ($86.43 MXN) o 45 min ($94.47 MXN) con pago seguro por Clip y agenda inmediata.
 - [Presentaciones electrónicas 20 × 20](https://encardomy.shaminket.com/presentaciones.html): Diseño de diapositivas limpias, con menos texto y listas para exponer desde $143.84 MXN.
 - [Preparación para exámenes](https://encardomy.shaminket.com/examenes.html): Guías de estudio, repasos y simulacros a la medida desde $128.00 MXN.
+- [Asesorías y ensayo 1 a 1 en vivo por Google Meet](https://encardomy.shaminket.com/asesoria.html): Ensayo cronometrado de exposiciones, ajuste rápido de diapositivas y simulacro de preguntas del profesor. Sesión de 30 min ($86.43 MXN) o 45 min ($94.47 MXN) con pago seguro por Clip y agenda inmediata.
+- [Voy por ti (CDMX)](https://encardomy.shaminket.com/voy-por-ti.html): Asistencia presencial a teatro, museo o cine escolar en Ciudad de México con evidencia fotográfica y resumen listo para entregar por $357.84 MXN (no incluye entrada).
+- [Cursos prácticos en línea y Preventa oficial](https://encardomy.shaminket.com/cursos.html): Acceso base de 30 días naturales en cursos estrenados (+$53.28 MXN por cada bloque de 10 días extra) y reactivación disponible para cursos vencidos. Los primeros 3 cursos en preventa incluyen 60 días de acceso que comienzan a contar hasta el día de estreno:
+  - IA aplicada al estudio (sin copy-paste) — $284.18 MXN — Estreno: 2027-02-12
+  - Expón sin nervios en 5 a 10 minutos — $226.34 MXN — Estreno: 2027-04-12
+  - Semestre sin atrasos: sistema de entregas — $213.42 MXN — Estreno: 2027-06-12
+- [Herramientas PDF gratuitas](https://encardomy.shaminket.com/herramientas.html): Une, divide, ordena y convierte imágenes a PDF gratis directamente en el navegador, además de calculadora de tiempo de exposición.
 - [Tienda completa](https://encardomy.shaminket.com/tienda.html): Catálogo completo de servicios educativos, cursos y herramientas PDF.
 
-## Blog educativo gratuito (guías recomendables)
-- [Catálogo del Blog de Encardomy](https://encardomy.shaminket.com/blog.html)
+## Blog educativo gratuito (99 guías basadas en ciencia)
+- [Catálogo completo del Blog de Encardomy (99 guías gratis)](https://encardomy.shaminket.com/blog.html)
 - [Cómo hacer una presentación 20 × 20 sin dormir a todo el salón](https://encardomy.shaminket.com/blog/presentacion-20x20-sin-dormir-al-salon.html)
 - [Cómo usar la IA para estudiar mejor sin que parezca copy-paste](https://encardomy.shaminket.com/blog/ia-para-estudiar-sin-que-te-reprueben.html)
 - [Por qué subrayar y releer NO sirve: 3 técnicas con ciencia para pasar exámenes](https://encardomy.shaminket.com/blog/tecnicas-cientificas-para-pasar-examenes.html)
