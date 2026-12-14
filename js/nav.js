@@ -246,7 +246,21 @@
       if (!scope) return;
       var btns = scope.querySelectorAll('[data-cfg-pay], [data-exm-pay], [data-ase-pay], [data-vpt-pay], [data-chk-pay-btn]');
       btns.forEach(function (btn) {
-        btn.classList.toggle('is-legal-locked', !box.checked);
+        var locked = !box.checked;
+        btn.classList.toggle('is-legal-locked', locked);
+        btn.setAttribute('aria-disabled', locked ? 'true' : 'false');
+        var hint = btn.nextElementSibling && btn.nextElementSibling.classList && btn.nextElementSibling.classList.contains('cfg-legal-hint')
+          ? btn.nextElementSibling
+          : null;
+        if (!hint && btn.parentNode) {
+          hint = document.createElement('p');
+          hint.className = 'cfg-legal-hint';
+          hint.textContent = 'Marca la casilla de arriba para activar el pago con Clip.';
+          btn.parentNode.insertBefore(hint, btn.nextSibling);
+        }
+        if (hint) {
+          hint.hidden = !locked;
+        }
       });
     }
 

@@ -7161,6 +7161,19 @@ p {
   background-color: #55667D;
 }
 
+.cfg-legal-hint {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #55667D;
+  text-align: center;
+}
+
+.cfg-legal-hint[hidden] {
+  display: none;
+}
+
 .exm-time-pills {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -12051,36 +12064,28 @@ p {
 }
 
 .crs-price-burst-sm {
-  top: 14px;
-  right: 14px;
-  width: 90px;
-  height: 90px;
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 86px;
+  height: 86px;
+  align-self: flex-end;
+  margin: -12px -6px -14px auto;
   transform: rotate(-6deg);
   filter: drop-shadow(0 10px 20px rgba(18, 56, 106, 0.2));
 }
 
 .crs-price-burst-sm .crs-price-burst-from,
 .crs-price-burst-sm .crs-price-burst-mxn {
-  font-size: 0.62rem;
+  font-size: 0.6rem;
 }
 
 .crs-price-burst-sm .crs-price-burst-amount {
-  font-size: 0.94rem;
+  font-size: 0.92rem;
 }
 
 .store-card-has-burst .store-card-copy {
-  padding-right: 118px;
-}
-
-@media (max-width: 640px) {
-  .crs-price-burst-sm {
-    width: 82px;
-    height: 82px;
-  }
-
-  .store-card-has-burst .store-card-copy {
-    padding-right: 102px;
-  }
+  padding-right: 0;
 }
 
 @media (max-width: 1023px) {
@@ -12091,28 +12096,6 @@ p {
     margin: 0 auto 4px;
     width: 126px;
     height: 126px;
-  }
-}
-
-@media (max-width: 640px) {
-  .crs-price-burst-sm {
-    top: 12px;
-    right: 12px;
-    width: 92px;
-    height: 92px;
-  }
-
-  .crs-price-burst-sm .crs-price-burst-from,
-  .crs-price-burst-sm .crs-price-burst-mxn {
-    font-size: 0.6rem;
-  }
-
-  .crs-price-burst-sm .crs-price-burst-amount {
-    font-size: 0.92rem;
-  }
-
-  .store-card-has-burst .store-card-copy {
-    padding-right: 84px;
   }
 }
 
@@ -12134,7 +12117,7 @@ p {
 
 .hero-card-has-burst .hero-card-banner {
   border-radius: var(--radius-md) var(--radius-md) 0 0;
-  padding-right: 88px;
+  padding-right: 100px;
   justify-content: flex-start;
   text-align: left;
 }
@@ -12144,21 +12127,30 @@ p {
 }
 
 .crs-price-burst-hero-card {
-  top: -16px;
-  right: -10px;
-  width: 84px;
-  height: 84px;
+  top: -14px;
+  right: -8px;
+  width: 80px;
+  height: 80px;
   transform: rotate(-6deg);
   filter: drop-shadow(0 10px 20px rgba(18, 56, 106, 0.22));
 }
 
 .crs-price-burst-hero-card .crs-price-burst-from,
 .crs-price-burst-hero-card .crs-price-burst-mxn {
-  font-size: 0.6rem;
+  font-size: 0.58rem;
 }
 
 .crs-price-burst-hero-card .crs-price-burst-amount {
-  font-size: 0.94rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 767px) {
+  .crs-price-burst-hero-card {
+    top: -14px;
+    right: 6px;
+    width: 78px;
+    height: 78px;
+  }
 }
 
 .tools-head,
@@ -12170,14 +12162,16 @@ p {
 }
 
 .crs-price-burst-head {
-  top: -8px;
-  right: -24px;
-  width: 124px;
-  height: 124px;
+  position: relative;
+  top: auto;
+  right: auto;
+  margin: 0 auto 4px;
+  width: 106px;
+  height: 106px;
 }
 
 .crs-price-burst-head.crs-price-burst-free .crs-price-burst-amount {
-  font-size: 1.32rem;
+  font-size: 1.24rem;
 }
 
 .crs-price-burst-news {
@@ -12622,11 +12616,19 @@ p {
   }
 
   .crs-price-burst,
-  .crs-price-burst-hero-card,
   .crs-price-burst-blog-card,
-  .crs-price-burst-news,
-  .crs-price-burst-head {
+  .crs-price-burst-news {
     right: 6px;
+  }
+
+  .crs-price-burst-hero-card {
+    right: -2px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .hero-card-has-burst .hero-card-banner {
+    padding-right: 92px;
   }
 
   h1 { font-size: 3rem; }

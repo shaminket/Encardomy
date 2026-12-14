@@ -2332,6 +2332,19 @@ body.cel-page .exm-step-btn-add {
   background-color: #55667D;
 }
 
+.cfg-legal-hint {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #55667D;
+  text-align: center;
+}
+
+.cfg-legal-hint[hidden] {
+  display: none;
+}
+
 .exm-time-pills {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
