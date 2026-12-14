@@ -356,6 +356,18 @@
         if (chkMsg) chkMsg.textContent = '';
 
         var presale = isCoursePresale(selectedCourse);
+        var totalCoursePrice = '$' + round2(round2(selectedCourse.price_mxn) + round2(extraBlocks * EXTRA_STEP_PRICE)).toFixed(2) + ' MXN';
+        if (window.EncardomyCheckoutOverlay) {
+          window.EncardomyCheckoutOverlay.show({
+            price: totalCoursePrice,
+            step1: presale ? 'Apartando tu lugar en preventa' : 'Preparando acceso a tu curso',
+            onReset: function () {
+              chkPayBtn.disabled = false;
+              updateCheckoutUI();
+            }
+          });
+        }
+
         var payload = {
           product: 'curso',
           courseId: selectedCourse.id,
@@ -378,9 +390,14 @@
             if (!data || !data.ok || !data.payment_request_url) {
               throw new Error((data && data.error) || 'No se pudo generar el enlace de pago con Clip.');
             }
-            window.location.href = data.payment_request_url;
+            if (window.EncardomyCheckoutOverlay) {
+              window.EncardomyCheckoutOverlay.redirect(data.payment_request_url, data.folio);
+            } else {
+              window.location.assign(data.payment_request_url);
+            }
           })
           .catch(function (err) {
+            if (window.EncardomyCheckoutOverlay) window.EncardomyCheckoutOverlay.hide();
             chkPayBtn.disabled = false;
             updateCheckoutUI();
             if (chkMsg) chkMsg.textContent = 'No pudimos conectar con Clip: ' + (err && err.message ? err.message : 'intenta de nuevo en unos segundos.');
@@ -1296,6 +1313,18 @@
               btn.textContent = 'Conectando con Clip...';
               if (msgEl) msgEl.textContent = '';
 
+              var renewPrice = '$' + round2(blocks * EXTRA_STEP_PRICE).toFixed(2) + ' MXN';
+              if (window.EncardomyCheckoutOverlay) {
+                window.EncardomyCheckoutOverlay.show({
+                  price: renewPrice,
+                  step1: 'Preparando reactivación de +' + (blocks * EXTRA_STEP_DAYS) + ' días',
+                  onReset: function () {
+                    btn.disabled = false;
+                    updateRenewCardUI(card, idx, blocks);
+                  }
+                });
+              }
+
               fetch(apiUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1314,9 +1343,14 @@
                   if (!data || !data.ok || !data.payment_request_url) {
                     throw new Error((data && data.error) || 'No se pudo crear el enlace de pago en Clip.');
                   }
-                  window.location.href = data.payment_request_url;
+                  if (window.EncardomyCheckoutOverlay) {
+                    window.EncardomyCheckoutOverlay.redirect(data.payment_request_url, data.folio);
+                  } else {
+                    window.location.assign(data.payment_request_url);
+                  }
                 })
                 .catch(function (err) {
+                  if (window.EncardomyCheckoutOverlay) window.EncardomyCheckoutOverlay.hide();
                   btn.disabled = false;
                   updateRenewCardUI(card, idx, blocks);
                   if (msgEl) msgEl.textContent = 'No pudimos conectar con Clip: ' + (err && err.message ? err.message : 'intenta de nuevo en unos segundos.');
