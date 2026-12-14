@@ -578,105 +578,108 @@
     /* ======================================================================
        VENTANA EMERGENTE ANTES DE IR A WHATSAPP (3s automático + explorar)
        ====================================================================== */
-    var waModal = document.createElement('div');
-    waModal.className = 'wa-modal-backdrop';
-    waModal.setAttribute('role', 'dialog');
-    waModal.setAttribute('aria-modal', 'true');
-    waModal.setAttribute('aria-labelledby', 'wa-modal-title');
-    waModal.innerHTML =
-      '<div class="wa-modal-card">' +
-      '  <button type="button" class="wa-modal-close" data-wa-close aria-label="Cerrar aviso">×</button>' +
-      '  <div class="wa-modal-badge" aria-hidden="true">' +
-      '    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' +
-      '  </div>' +
-      '  <h3 id="wa-modal-title" class="wa-modal-title">Estás por ir a WhatsApp</h3>' +
-      '  <p class="wa-modal-text" id="wa-modal-text">Te llevaremos automáticamente en <span class="wa-modal-count" id="wa-modal-count">3</span> segundos para continuar.</p>' +
-      '  <div class="wa-modal-actions">' +
-      '    <a href="#" id="wa-modal-go" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Ir a WhatsApp ahora</a>' +
-      '    <a href="#" id="wa-modal-explore" class="btn btn-secondary">Explorar el servicio primero</a>' +
-      '  </div>' +
-      '</div>';
-    document.body.appendChild(waModal);
+    var openWaModal = function () {};
+    if (!document.getElementById('adm-app')) {
+      var waModal = document.createElement('div');
+      waModal.className = 'wa-modal-backdrop';
+      waModal.setAttribute('role', 'dialog');
+      waModal.setAttribute('aria-modal', 'true');
+      waModal.setAttribute('aria-labelledby', 'wa-modal-title');
+      waModal.innerHTML =
+        '<div class="wa-modal-card">' +
+        '  <button type="button" class="wa-modal-close" data-wa-close aria-label="Cerrar aviso">×</button>' +
+        '  <div class="wa-modal-badge" aria-hidden="true">' +
+        '    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' +
+        '  </div>' +
+        '  <h3 id="wa-modal-title" class="wa-modal-title">Estás por ir a WhatsApp</h3>' +
+        '  <p class="wa-modal-text" id="wa-modal-text">Te llevaremos automáticamente en <span class="wa-modal-count" id="wa-modal-count">3</span> segundos para continuar.</p>' +
+        '  <div class="wa-modal-actions">' +
+        '    <a href="#" id="wa-modal-go" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Ir a WhatsApp ahora</a>' +
+        '    <a href="#" id="wa-modal-explore" class="btn btn-secondary">Explorar el servicio primero</a>' +
+        '  </div>' +
+        '</div>';
+      document.body.appendChild(waModal);
 
-    var waCountEl = document.getElementById('wa-modal-count');
-    var waTextEl = document.getElementById('wa-modal-text');
-    var waGoBtn = document.getElementById('wa-modal-go');
-    var waExploreBtn = document.getElementById('wa-modal-explore');
-    var waCloseBtn = waModal.querySelector('[data-wa-close]');
-    var waTimer = null;
-    var waTargetUrl = '';
+      var waCountEl = document.getElementById('wa-modal-count');
+      var waTextEl = document.getElementById('wa-modal-text');
+      var waGoBtn = document.getElementById('wa-modal-go');
+      var waExploreBtn = document.getElementById('wa-modal-explore');
+      var waCloseBtn = waModal.querySelector('[data-wa-close]');
+      var waTimer = null;
+      var waTargetUrl = '';
 
-    function closeWaModal() {
-      if (waTimer) {
-        clearInterval(waTimer);
-        waTimer = null;
-      }
-      waModal.classList.remove('is-open');
-    }
-
-    function openWaModal(url, exploreHref) {
-      closeWaModal();
-      waTargetUrl = url;
-      waGoBtn.setAttribute('href', url);
-
-      if (exploreHref) {
-        waExploreBtn.setAttribute('href', exploreHref);
-        waExploreBtn.style.display = 'inline-flex';
-      } else {
-        waExploreBtn.style.display = 'none';
-      }
-
-      var seconds = 3;
-      waTextEl.innerHTML = 'Te llevaremos automáticamente en <span class="wa-modal-count" id="wa-modal-count">3</span> segundos para continuar.';
-      waCountEl = document.getElementById('wa-modal-count');
-      waModal.classList.add('is-open');
-
-      waTimer = setInterval(function () {
-        seconds -= 1;
-        if (seconds > 0) {
-          if (waCountEl) waCountEl.textContent = String(seconds);
-        } else {
+      function closeWaModal() {
+        if (waTimer) {
           clearInterval(waTimer);
           waTimer = null;
-          var opened = window.open(waTargetUrl, '_blank', 'noopener,noreferrer');
-          if (opened) {
-            closeWaModal();
-          } else {
-            waTextEl.textContent = 'Listo para continuar. Da clic abajo para abrir WhatsApp en otra pestaña.';
-          }
         }
-      }, 1000);
-    }
-
-    document.addEventListener('click', function (e) {
-      var link = e.target.closest('a[href*="wa.me"]');
-      if (!link || link.id === 'wa-modal-go' || link.hasAttribute('data-wa-direct') || link.hasAttribute('data-thx-wa-direct')) return;
-      e.preventDefault();
-      var exploreHref = link.getAttribute('data-wa-explore') || 'tienda.html';
-      openWaModal(link.getAttribute('href'), exploreHref);
-    });
-
-    waGoBtn.addEventListener('click', function () {
-      closeWaModal();
-    });
-
-    waExploreBtn.addEventListener('click', function () {
-      closeWaModal();
-    });
-
-    if (waCloseBtn) {
-      waCloseBtn.addEventListener('click', closeWaModal);
-    }
-
-    waModal.addEventListener('click', function (e) {
-      if (e.target === waModal) closeWaModal();
-    });
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && waModal.classList.contains('is-open')) {
-        closeWaModal();
+        waModal.classList.remove('is-open');
       }
-    });
+
+      openWaModal = function (url, exploreHref) {
+        closeWaModal();
+        waTargetUrl = url;
+        waGoBtn.setAttribute('href', url);
+
+        if (exploreHref) {
+          waExploreBtn.setAttribute('href', exploreHref);
+          waExploreBtn.style.display = 'inline-flex';
+        } else {
+          waExploreBtn.style.display = 'none';
+        }
+
+        var seconds = 3;
+        waTextEl.innerHTML = 'Te llevaremos automáticamente en <span class="wa-modal-count" id="wa-modal-count">3</span> segundos para continuar.';
+        waCountEl = document.getElementById('wa-modal-count');
+        waModal.classList.add('is-open');
+
+        waTimer = setInterval(function () {
+          seconds -= 1;
+          if (seconds > 0) {
+            if (waCountEl) waCountEl.textContent = String(seconds);
+          } else {
+            clearInterval(waTimer);
+            waTimer = null;
+            var opened = window.open(waTargetUrl, '_blank', 'noopener,noreferrer');
+            if (opened) {
+              closeWaModal();
+            } else {
+              waTextEl.textContent = 'Listo para continuar. Da clic abajo para abrir WhatsApp en otra pestaña.';
+            }
+          }
+        }, 1000);
+      };
+
+      document.addEventListener('click', function (e) {
+        var link = e.target.closest('a[href*="wa.me"]');
+        if (!link || link.id === 'wa-modal-go' || link.hasAttribute('data-wa-direct') || link.hasAttribute('data-thx-wa-direct')) return;
+        e.preventDefault();
+        var exploreHref = link.getAttribute('data-wa-explore') || 'tienda.html';
+        openWaModal(link.getAttribute('href'), exploreHref);
+      });
+
+      waGoBtn.addEventListener('click', function () {
+        closeWaModal();
+      });
+
+      waExploreBtn.addEventListener('click', function () {
+        closeWaModal();
+      });
+
+      if (waCloseBtn) {
+        waCloseBtn.addEventListener('click', closeWaModal);
+      }
+
+      waModal.addEventListener('click', function (e) {
+        if (e.target === waModal) closeWaModal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && waModal.classList.contains('is-open')) {
+          closeWaModal();
+        }
+      });
+    }
 
     /* Carga automática de miniaturas de YouTube */
     document.querySelectorAll('img[data-yt-id]').forEach(function (img) {
@@ -2655,7 +2658,24 @@
 
     /* Botón flotante compacto y cerrable de dudas por WhatsApp */
     (function initWaFloat() {
-      if (document.querySelector('[data-thx-root]') || document.querySelector('[data-pay-err-root]') || document.getElementById('dev-pay-form')) return;
+      var pathLower = (window.location.pathname || '').toLowerCase();
+      var isHiddenPage =
+        /(?:^|\/)(?:admin|aula|cursos|catalogo-cursos|acceso)(?:\.html)?$/.test(pathLower) ||
+        pathLower.indexOf('admin.html') !== -1 ||
+        pathLower.indexOf('aula.html') !== -1 ||
+        pathLower.indexOf('cursos.html') !== -1 ||
+        pathLower.indexOf('catalogo-cursos.html') !== -1 ||
+        pathLower.indexOf('acceso.html') !== -1;
+      if (
+        isHiddenPage ||
+        document.getElementById('adm-app') ||
+        document.querySelector('[data-cursos-aula]') ||
+        document.querySelector('[data-cursos-catalog]') ||
+        document.querySelector('[data-cursos-auth]') ||
+        document.querySelector('[data-thx-root]') ||
+        document.querySelector('[data-pay-err-root]') ||
+        document.getElementById('dev-pay-form')
+      ) return;
       try {
         if (window.sessionStorage.getItem('encardomy_wa_float_hidden') === '1') return;
       } catch (e) {}
