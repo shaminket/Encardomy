@@ -3117,5 +3117,54 @@
       syncSummary();
     });
 
+    /* Etiqueta con picos "Gratis" automática en los 99 artículos del Blog y en Newsletter móvil */
+    (function initFreeBursts() {
+      var POLY = '90,4 103,25 123,11 127,35 151,29 145,53 169,57 155,77 176,90 155,103 169,123 145,127 151,151 127,145 123,169 103,155 90,176 77,155 57,169 53,145 29,151 35,127 11,123 25,103 4,90 25,77 11,57 35,53 29,29 53,35 57,11 77,25';
+      var articleHead = document.querySelector('.blog-article-head');
+      var newsSection = document.getElementById('newsletter');
+      var celNewsInner = newsSection && !newsSection.querySelector('.crs-price-burst')
+        ? newsSection.querySelector('.newsletter-copy-inner')
+        : null;
+
+      if (!articleHead && !celNewsInner) return;
+
+      if (!document.getElementById('enc-burst-fallback')) {
+        var style = document.createElement('style');
+        style.id = 'enc-burst-fallback';
+        style.textContent =
+          '.crs-price-burst{position:absolute;display:flex;align-items:center;justify-content:center;transform:rotate(-7deg);filter:drop-shadow(0 12px 24px rgba(18,56,106,0.22));z-index:4;pointer-events:none}' +
+          '.crs-price-burst-svg{position:absolute;inset:0;width:100%;height:100%}' +
+          '.crs-price-burst-copy{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.05;color:#12386A}' +
+          '.crs-price-burst-free .crs-price-burst-amount{font-family:var(--font-display,"Sora",sans-serif);font-size:1.22rem;font-weight:800;letter-spacing:-0.02em;color:#12386A;margin:0}' +
+          '.crs-price-burst-article{top:-8px;right:-16px;width:112px;height:112px}' +
+          '.crs-price-burst-cel-news{top:-14px;right:-6px;width:96px;height:96px}' +
+          '.crs-price-burst-cel-news .crs-price-burst-amount{font-size:1.06rem}' +
+          '@media (max-width:767px){.crs-price-burst-article{position:relative;top:auto;right:auto;margin-bottom:4px;width:96px;height:96px}.crs-price-burst-article .crs-price-burst-amount{font-size:1.06rem}}';
+        document.head.appendChild(style);
+      }
+
+      function makeFreeBurst(extraClass, label) {
+        var el = document.createElement('div');
+        el.className = 'crs-price-burst crs-price-burst-free ' + extraClass;
+        el.setAttribute('aria-label', label);
+        el.innerHTML =
+          '<svg class="crs-price-burst-svg" viewBox="0 0 180 180" aria-hidden="true">' +
+          '<polygon points="' + POLY + '" fill="#21C98D"></polygon>' +
+          '</svg>' +
+          '<div class="crs-price-burst-copy"><strong class="crs-price-burst-amount">Gratis</strong></div>';
+        return el;
+      }
+
+      if (articleHead && !articleHead.querySelector('.crs-price-burst')) {
+        articleHead.style.position = 'relative';
+        articleHead.insertBefore(makeFreeBurst('crs-price-burst-article', 'Artículo gratis'), articleHead.firstChild);
+      }
+
+      if (celNewsInner) {
+        celNewsInner.style.position = 'relative';
+        celNewsInner.insertBefore(makeFreeBurst('crs-price-burst-cel-news', 'Newsletter semanal gratis'), celNewsInner.firstChild);
+      }
+    })();
+
   });
 })();
