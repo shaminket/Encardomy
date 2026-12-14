@@ -3,7 +3,8 @@
    Paleta oficial: #FFFFFF, #EEF2F7, #12386A, #2D7FF9, #21C98D, #0A0B0E, #40464F
    ============================================================================ */
 
-[hidden] {
+[hidden],
+.wa-float {
   display: none !important;
 }
 

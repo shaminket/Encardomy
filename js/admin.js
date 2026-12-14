@@ -344,11 +344,13 @@
         ? '<div class="adm-enroll-list">' + list.map(function (en) {
             var c = courseMap[en.course_id] || { title: 'Curso' };
             var kind = classifyEnrollment(en, courseMap);
-            var pill = kind === 'presale'
-              ? '<span class="adm-pill adm-pill-blue">Preventa · Estrena ' + esc(fmtDate(en.starts_at || c.launch_at)) + '</span>'
-              : (kind === 'active'
-                ? '<span class="adm-pill adm-pill-ok">Activo · ' + daysLeft(en.expires_at) + ' d · Vence ' + esc(fmtDate(en.expires_at)) + '</span>'
-                : '<span class="adm-pill adm-pill-bad">Vencido · ' + esc(fmtDate(en.expires_at)) + '</span>');
+            var pill = en.status !== 'active'
+              ? '<span class="adm-pill adm-pill-warn">Pausado · Vence ' + esc(fmtDate(en.expires_at)) + '</span>'
+              : (kind === 'presale'
+                ? '<span class="adm-pill adm-pill-blue">Preventa · Estrena ' + esc(fmtDate(en.starts_at || c.launch_at)) + '</span>'
+                : (kind === 'active'
+                  ? '<span class="adm-pill adm-pill-ok">Activo · ' + daysLeft(en.expires_at) + ' d · Vence ' + esc(fmtDate(en.expires_at)) + '</span>'
+                  : '<span class="adm-pill adm-pill-bad">Vencido · ' + esc(fmtDate(en.expires_at)) + '</span>'));
 
             var toggleLabel = en.status === 'active' ? 'Pausar' : 'Activar';
             return (
@@ -360,7 +362,8 @@
               '  </div>' +
               '  <div class="adm-enroll-actions">' +
               '    <button type="button" class="adm-btn adm-btn-soft adm-btn-sm" data-add-days="' + esc(en.id) + '">+10 días</button>' +
-              '    <button type="button" class="adm-btn adm-btn-soft adm-btn-sm" data-toggle-enroll="' + esc(en.id) + '" data-next-status="' + (en.status === 'active' ? 'paused' : 'active') + '">' + toggleLabel + '</button>' +
+              '    <button type="button" class="adm-btn adm-btn-soft adm-btn-sm" data-toggle-enroll="' + esc(en.id) + '" data-next-status="' + (en.status === 'active' ? 'pause' : 'active') + '">' + toggleLabel + '</button>' +
+              '    <button type="button" class="adm-btn adm-btn-danger adm-btn-sm" data-delete-enroll="' + esc(en.id) + '">Quitar</button>' +
               '  </div>' +
               '</div>'
             );
@@ -400,15 +403,42 @@
       });
     });
 
+    function tryUpdateEnrollStatus(id, candidates, idx, onDone) {
+      var st = candidates[idx];
+      sb.from('enrollments').update({ status: st }).eq('id', id).then(function (res) {
+        if (!res.error) { onDone(null, st); return; }
+        if (idx + 1 < candidates.length && String(res.error.message || '').indexOf('check constraint') !== -1) {
+          tryUpdateEnrollStatus(id, candidates, idx + 1, onDone);
+          return;
+        }
+        onDone(res.error, null);
+      });
+    }
+
     tbody.querySelectorAll('[data-toggle-enroll]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var id = btn.getAttribute('data-toggle-enroll');
-        var nextStatus = btn.getAttribute('data-next-status');
+        var action = btn.getAttribute('data-next-status');
+        var candidates = action === 'active' ? ['active'] : ['revoked', 'expired', 'cancelled', 'paused'];
         btn.disabled = true;
-        sb.from('enrollments').update({ status: nextStatus }).eq('id', id).then(function (res) {
+        tryUpdateEnrollStatus(id, candidates, 0, function (err) {
           btn.disabled = false;
-          if (res.error) { toast('Error al actualizar estado: ' + res.error.message); return; }
-          toast(nextStatus === 'active' ? 'Acceso activado.' : 'Acceso pausado.');
+          if (err) { toast('Error al actualizar estado: ' + err.message); return; }
+          toast(action === 'active' ? 'Acceso activado.' : 'Acceso pausado.');
+          loadAllSupabaseData();
+        });
+      });
+    });
+
+    tbody.querySelectorAll('[data-delete-enroll]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-delete-enroll');
+        if (!window.confirm('¿Quitar este curso asignado al usuario?')) return;
+        btn.disabled = true;
+        sb.from('enrollments').delete().eq('id', id).then(function (res) {
+          btn.disabled = false;
+          if (res.error) { toast('Error al quitar acceso: ' + res.error.message); return; }
+          toast('Acceso eliminado.');
           loadAllSupabaseData();
         });
       });

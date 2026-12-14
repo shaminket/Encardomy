@@ -990,7 +990,11 @@
       var cTitle = aulaRoot.querySelector('[data-aula-course-title]');
       var cVig = aulaRoot.querySelector('[data-aula-course-vigencia]');
       if (cTitle) cTitle.textContent = activeCourse.title;
-      if (cVig) cVig.textContent = 'Quedan ' + daysLeft(enrollment.expires_at) + ' días · Vence el ' + fmtDate(enrollment.expires_at);
+      if (cVig) {
+        cVig.textContent = enrollment.isAdminPreview
+          ? 'Modo Administrador · Acceso completo sin vencimiento'
+          : ('Quedan ' + daysLeft(enrollment.expires_at) + ' días · Vence el ' + fmtDate(enrollment.expires_at));
+      }
 
       Promise.all([
         sb.from('lessons').select('*').eq('course_id', activeCourse.id).order('sort_order', { ascending: true }),
@@ -1045,12 +1049,17 @@
       }
 
       function loadAndRenderAula(bannerHtml) {
+        var adminEmails = ['encardomy@gmail.com', 'shamynket@gmail.com', 'shaminket@gmail.com'];
+        var isAdminUser = adminEmails.indexOf(String(activeUser.email || '').toLowerCase()) !== -1;
+
         Promise.all([
           sb.from('profiles').select('full_name, school, email').eq('id', activeUser.id).maybeSingle(),
-          fetchUserEnrollments()
+          fetchUserEnrollments(),
+          isAdminUser ? sb.from('courses').select('*').order('sort_order', { ascending: true }) : Promise.resolve({ data: [] })
         ]).then(function (results) {
           var prof = results[0] && results[0].data;
           var enrolls = (results[1] && results[1].data) || [];
+          var adminCourses = (results[2] && results[2].data) || [];
 
           if (prof && prof.full_name) {
             try {
@@ -1063,11 +1072,10 @@
           }
 
           if (nameEl) nameEl.textContent = 'Hola, ' + ((prof && prof.full_name) || activeUser.email);
-          if (metaEl) metaEl.textContent = ((prof && prof.school) ? prof.school + ' · ' : '') + activeUser.email;
+          if (metaEl) metaEl.textContent = (isAdminUser ? 'Administrador · ' : '') + ((prof && prof.school) ? prof.school + ' · ' : '') + activeUser.email;
 
-          var adminEmails = ['encardomy@gmail.com', 'shamynket@gmail.com', 'shaminket@gmail.com'];
           var topActions = document.querySelector('.aula-top-actions');
-          if (topActions && adminEmails.indexOf(String(activeUser.email || '').toLowerCase()) !== -1 && !topActions.querySelector('[data-aula-admin-link]')) {
+          if (topActions && isAdminUser && !topActions.querySelector('[data-aula-admin-link]')) {
             var admLink = document.createElement('a');
             admLink.href = 'admin.html';
             admLink.className = 'aula-btn-outline';
@@ -1077,7 +1085,42 @@
           }
 
           if (!listView) return;
-          if (!enrolls.length) {
+
+          var adminSectionHtml = '';
+          if (isAdminUser && adminCourses.length) {
+            var adminCardsHtml = adminCourses.map(function (c, idx) {
+              var statusLabel = c.status === 'published'
+                ? 'Publicado'
+                : (c.status === 'presale' ? ('Preventa · Estrena ' + fmtDate(c.launch_at)) : 'Próximamente');
+              return (
+                '<article class="cat-card">' +
+                '  <div class="cat-card-media"><img src="' + esc(c.cover_url || 'assets/images/marca/cursos-birrete.png') + '" alt="' + esc(c.title) + '"></div>' +
+                '  <div class="cat-card-body">' +
+                '    <h3>' + esc(c.title || 'Curso Encardomy') + '</h3>' +
+                '    <p>' + esc(c.subtitle || c.description || '') + '</p>' +
+                '    <div class="cat-card-meta"><span>Modo Admin · ' + esc(statusLabel) + ' · ' + fmtMXN(c.price_mxn) + '</span></div>' +
+                '    <div class="cat-card-foot">' +
+                '      <button type="button" class="btn btn-primary" data-open-admin-course="' + idx + '">Entrar al curso (Admin)</button>' +
+                '    </div>' +
+                '  </div>' +
+                '</article>'
+              );
+            }).join('');
+
+            adminSectionHtml =
+              '<section class="aula-section" aria-label="Acceso total de administrador">' +
+              '  <div class="aula-section-head">' +
+              '    <div>' +
+              '      <h2>Todos los cursos (Modo Administrador)</h2>' +
+              '      <p>Tienes acceso automático a todo tu catálogo sin pagar para revisar videos, lecciones y material antes del estreno.</p>' +
+              '    </div>' +
+              '    <span class="aula-count-pill aula-count-active">' + adminCourses.length + (adminCourses.length === 1 ? ' curso' : ' cursos') + '</span>' +
+              '  </div>' +
+              '  <div class="cat-grid">' + adminCardsHtml + '</div>' +
+              '</section>';
+          }
+
+          if (!enrolls.length && !adminSectionHtml) {
             var folioHint = recentFolio
               ? '<p>Recibimos tu folio <strong>' + esc(recentFolio) + '</strong>. Si acabas de pagar en Clip, envíanos tu folio por WhatsApp para activar tu curso de inmediato.</p>'
               : '<p>Aún no tienes cursos inscritos en esta cuenta. Explora el catálogo para apartar en preventa o elegir tu curso.</p>';
@@ -1116,7 +1159,7 @@
             }
           });
 
-          var html = bannerHtml || '';
+          var html = (bannerHtml || '') + adminSectionHtml;
 
           if (presaleEnrolls.length) {
             var presaleCardsHtml = presaleEnrolls.map(function (item) {
@@ -1196,7 +1239,7 @@
               '  </div>' +
               '  <div class="cat-grid">' + activeCardsHtml + '</div>' +
               '</section>';
-          } else if (!presaleEnrolls.length) {
+          } else if (!presaleEnrolls.length && !adminSectionHtml) {
             html +=
               '<div class="aula-empty-active">' +
               '  <div>' +
@@ -1260,6 +1303,13 @@
               if (startIso) {
                 downloadCourseIcs({ title: c.title || 'Curso Encardomy', slug: c.slug || 'curso', launch_at: startIso });
               }
+            });
+          });
+
+          listView.querySelectorAll('[data-open-admin-course]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var i = parseInt(btn.getAttribute('data-open-admin-course'), 10);
+              if (adminCourses[i]) openCourse({ courses: adminCourses[i], isAdminPreview: true });
             });
           });
 
