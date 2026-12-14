@@ -672,6 +672,7 @@
 
     if (logoutBtn) {
       logoutBtn.addEventListener('click', function () {
+        try { window.localStorage.removeItem('encardomy_user_profile'); } catch (e) {}
         sb.auth.signOut().then(function () {
           window.location.replace('acceso.html');
         });
@@ -815,6 +816,16 @@
       ]).then(function (results) {
         var prof = results[0] && results[0].data;
         var enrolls = (results[1] && results[1].data) || [];
+
+        if (prof && prof.full_name) {
+          try {
+            window.localStorage.setItem('encardomy_user_profile', JSON.stringify({
+              id: activeUser.id,
+              full_name: prof.full_name,
+              school: prof.school || ''
+            }));
+          } catch (e) {}
+        }
 
         if (nameEl) nameEl.textContent = 'Hola, ' + ((prof && prof.full_name) || activeUser.email);
         if (metaEl) metaEl.textContent = ((prof && prof.school) ? prof.school + ' · ' : '') + activeUser.email;

@@ -2342,7 +2342,12 @@
         } else {
           clipHasName = false;
           if (nameWrap) nameWrap.hidden = false;
-          if (nameInput) nameInput.required = true;
+          if (nameInput) {
+            nameInput.required = true;
+            if (!nameInput.value.trim() && window.ENCARDOMY_USER && window.ENCARDOMY_USER.fullName) {
+              nameInput.value = window.ENCARDOMY_USER.fullName;
+            }
+          }
         }
 
         if (isAsesoriaOrder) {
@@ -3166,8 +3171,114 @@
       }
     })();
 
-    /* Botón azul "Iniciar sesión" en la barra superior (escritorio: entre Otros y lupa; celular: centrado al medio) */
+    /* Detección global de sesión Supabase + botón azul en barra superior con saludo dinámico */
     (function initNavLoginBtn() {
+      var SB_STORAGE_KEY = 'sb-gaabgjjgzqnnsgbtltfx-auth-token';
+      var PROFILE_CACHE_KEY = 'encardomy_user_profile';
+      var GREET_IDX_KEY = 'encardomy_nav_greet_idx';
+
+      function formatFirstName(rawName, email) {
+        var clean = String(rawName || '').trim();
+        var token = clean ? clean.split(/\s+/)[0] : '';
+        if (!token && email) {
+          token = String(email).split('@')[0].replace(/[._-]+/g, ' ').trim().split(/\s+/)[0] || '';
+        }
+        if (!token) return 'estudiante';
+        var titled = token.charAt(0).toUpperCase() + token.slice(1).toLowerCase();
+        return titled.length > 14 ? titled.slice(0, 13) + '…' : titled;
+      }
+
+      function readSessionUser() {
+        try {
+          var raw = window.localStorage.getItem(SB_STORAGE_KEY);
+          if (!raw) {
+            for (var i = 0; i < window.localStorage.length; i++) {
+              var k = window.localStorage.key(i);
+              if (k && /^sb-.*-auth-token$/.test(k)) {
+                raw = window.localStorage.getItem(k);
+                if (raw) break;
+              }
+            }
+          }
+          if (!raw) return null;
+          var data = JSON.parse(raw);
+          var session = (data && data.currentSession) ? data.currentSession : data;
+          if (!session || !session.user || (!session.access_token && !session.refresh_token)) return null;
+
+          var user = session.user;
+          var meta = user.user_metadata || {};
+          var fullName = String(meta.full_name || meta.name || '').trim();
+          var school = String(meta.school || '').trim();
+
+          try {
+            var cachedRaw = window.localStorage.getItem(PROFILE_CACHE_KEY);
+            if (cachedRaw) {
+              var cached = JSON.parse(cachedRaw);
+              if (cached && cached.id === user.id) {
+                if (cached.full_name) fullName = String(cached.full_name).trim();
+                if (cached.school) school = String(cached.school).trim();
+              }
+            }
+          } catch (e) {}
+
+          return {
+            id: user.id,
+            email: user.email || '',
+            fullName: fullName,
+            firstName: formatFirstName(fullName, user.email),
+            school: school
+          };
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function pickDynamicGreeting(firstName) {
+        var hour = new Date().getHours();
+        var pool;
+        if (hour >= 5 && hour < 12) {
+          pool = [
+            'Hola, ' + firstName,
+            'Buen día, ' + firstName,
+            'Qué tal, ' + firstName,
+            'A darle, ' + firstName
+          ];
+        } else if (hour >= 12 && hour < 19) {
+          pool = [
+            'Hola, ' + firstName,
+            'Qué onda, ' + firstName,
+            'Qué tal, ' + firstName,
+            'A darle, ' + firstName
+          ];
+        } else {
+          pool = [
+            'Hola, ' + firstName,
+            'Buenas, ' + firstName,
+            'Qué tal, ' + firstName,
+            'A darle, ' + firstName
+          ];
+        }
+
+        var nextIdx = 0;
+        try {
+          var prevRaw = window.sessionStorage.getItem(GREET_IDX_KEY);
+          if (prevRaw !== null && prevRaw !== '') {
+            var prevIdx = parseInt(prevRaw, 10);
+            var candidates = [];
+            for (var i = 0; i < pool.length; i++) {
+              if (i !== prevIdx) candidates.push(i);
+            }
+            nextIdx = candidates[Math.floor(Math.random() * candidates.length)] || 0;
+          }
+          window.sessionStorage.setItem(GREET_IDX_KEY, String(nextIdx));
+        } catch (e) {
+          nextIdx = Math.floor(Math.random() * pool.length);
+        }
+        return pool[nextIdx] || ('Hola, ' + firstName);
+      }
+
+      window.ENCARDOMY_USER = readSessionUser();
+
       var navInner = document.querySelector('.site-nav-inner');
       var rightActions = navInner && navInner.querySelector('.nav-right-actions');
       if (!navInner || !rightActions || navInner.querySelector('.nav-login-btn')) return;
@@ -3179,20 +3290,54 @@
         var loginStyle = document.createElement('style');
         loginStyle.id = 'enc-nav-login-style';
         loginStyle.textContent =
-          '.nav-login-btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:980px;background-color:#2D7FF9;color:#FFFFFF;font-family:var(--font-body,"Inter",sans-serif);font-size:0.94rem;font-weight:700;line-height:1;white-space:nowrap;flex-shrink:0;text-decoration:none;transition:background-color 180ms ease,transform 180ms ease}' +
+          '.nav-login-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 18px;border-radius:980px;background-color:#2D7FF9;color:#FFFFFF;font-family:var(--font-body,"Inter",sans-serif);font-size:0.94rem;font-weight:700;line-height:1;white-space:nowrap;flex-shrink:0;text-decoration:none;transition:background-color 180ms ease,transform 180ms ease}' +
           '.nav-login-btn:hover{background-color:#12386A;color:#FFFFFF}' +
           '.nav-login-btn:active{transform:scale(0.98)}' +
-          '@media (min-width:1024px) and (max-width:1280px){.site-nav-inner{gap:clamp(12px,1.8vw,24px);padding:0 clamp(18px,2.2vw,32px)}.nav-links{gap:clamp(4px,0.9vw,12px)}.nav-link{font-size:0.96rem;padding:8px 10px}.nav-login-btn{padding:8px 14px;font-size:0.88rem}}' +
-          '@media (max-width:1023px){.site-nav-inner{gap:10px}.nav-login-btn{margin:0 auto;padding:8px 16px;font-size:0.88rem}}' +
-          '@media (max-width:370px){.nav-login-btn{padding:7px 12px;font-size:0.82rem}}';
+          '.nav-login-dot{width:8px;height:8px;border-radius:50%;background-color:#21C98D;flex-shrink:0}' +
+          '.nav-login-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+          '@media (min-width:1024px) and (max-width:1280px){.site-nav-inner{gap:clamp(12px,1.8vw,24px);padding:0 clamp(18px,2.2vw,32px)}.nav-links{gap:clamp(4px,0.9vw,12px)}.nav-link{font-size:0.96rem;padding:8px 10px}.nav-login-btn{padding:8px 14px;font-size:0.88rem;max-width:185px}}' +
+          '@media (max-width:1023px){.site-nav-inner{gap:10px}.nav-login-btn{margin:0 auto;padding:8px 15px;font-size:0.88rem;max-width:190px}}' +
+          '@media (max-width:370px){.nav-login-btn{padding:7px 12px;font-size:0.82rem;max-width:155px}}';
         document.head.appendChild(loginStyle);
       }
 
       var loginBtn = document.createElement('a');
       loginBtn.className = 'nav-login-btn';
-      loginBtn.href = (rootPrefix || '') + 'acceso.html';
-      loginBtn.textContent = 'Iniciar sesión';
+
+      function renderLoginBtn(userObj) {
+        loginBtn.textContent = '';
+        if (userObj) {
+          var greeting = pickDynamicGreeting(userObj.firstName);
+          loginBtn.classList.add('is-logged-in');
+          loginBtn.href = (rootPrefix || '') + 'aula.html';
+          loginBtn.setAttribute('title', 'Ir a tu aula de Encardomy');
+          loginBtn.setAttribute('aria-label', greeting + ' — Ir a tu aula de Encardomy');
+          var dot = document.createElement('span');
+          dot.className = 'nav-login-dot';
+          dot.setAttribute('aria-hidden', 'true');
+          var label = document.createElement('span');
+          label.className = 'nav-login-label';
+          label.textContent = greeting;
+          loginBtn.appendChild(dot);
+          loginBtn.appendChild(label);
+        } else {
+          loginBtn.classList.remove('is-logged-in');
+          loginBtn.href = (rootPrefix || '') + 'acceso.html';
+          loginBtn.removeAttribute('title');
+          loginBtn.setAttribute('aria-label', 'Iniciar sesión en Encardomy');
+          loginBtn.textContent = 'Iniciar sesión';
+        }
+      }
+
+      renderLoginBtn(window.ENCARDOMY_USER);
       navInner.insertBefore(loginBtn, rightActions);
+
+      window.addEventListener('storage', function (e) {
+        if (!e || !e.key || e.key === SB_STORAGE_KEY || e.key === PROFILE_CACHE_KEY || /^sb-.*-auth-token$/.test(e.key)) {
+          window.ENCARDOMY_USER = readSessionUser();
+          renderLoginBtn(window.ENCARDOMY_USER);
+        }
+      });
     })();
 
   });
