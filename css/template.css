@@ -11850,3 +11850,100 @@ p {
     align-items: flex-start;
   }
 }
+
+/* Etiqueta de precio con picos (portada de Cursos) */
+.crs-hero-media-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.crs-price-burst {
+  position: absolute;
+  top: -28px;
+  right: -22px;
+  width: 152px;
+  height: 152px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 16px 30px rgba(18, 56, 106, 0.24));
+  z-index: 4;
+  pointer-events: none;
+}
+
+.crs-price-burst-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.crs-price-burst-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.05;
+  color: var(--enc-navy);
+}
+
+.crs-price-burst-from {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--enc-navy);
+}
+
+.crs-price-burst-amount {
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--enc-navy);
+  margin: 2px 0;
+}
+
+.crs-price-burst-mxn {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--enc-navy);
+}
+
+@media (max-width: 1023px) {
+  .crs-price-burst {
+    top: -18px;
+    right: -10px;
+    width: 132px;
+    height: 132px;
+  }
+
+  .crs-price-burst-amount {
+    font-size: 1.28rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .crs-price-burst {
+    top: -16px;
+    right: 8px;
+    width: 118px;
+    height: 118px;
+  }
+
+  .crs-price-burst-from,
+  .crs-price-burst-mxn {
+    font-size: 0.72rem;
+  }
+
+  .crs-price-burst-amount {
+    font-size: 1.12rem;
+  }
+}
