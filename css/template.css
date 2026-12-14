@@ -12111,3 +12111,29 @@ p {
     height: 118px;
   }
 }
+
+.blog-card-has-burst {
+  position: relative;
+  overflow: visible;
+}
+
+.blog-card-has-burst .blog-cover {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.blog-card-has-burst .blog-card-body {
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.crs-price-burst-blog-card {
+  top: -18px;
+  right: -12px;
+  width: 96px;
+  height: 96px;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 10px 20px rgba(18, 56, 106, 0.22));
+}
+
+.crs-price-burst-blog-card.crs-price-burst-free .crs-price-burst-amount {
+  font-size: 1.06rem;
+}

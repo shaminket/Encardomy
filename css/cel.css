@@ -3607,3 +3607,64 @@ body.cel-page {
   content-visibility: auto;
   contain-intrinsic-size: auto 520px;
 }
+
+/* Etiquetas Gratis en tarjetas del blog (móvil) */
+.blog-card-has-burst {
+  position: relative;
+  overflow: visible;
+}
+
+.blog-card-has-burst .blog-cover {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.blog-card-has-burst .blog-card-body {
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.crs-price-burst {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.crs-price-burst-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.crs-price-burst-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.05;
+  color: var(--enc-navy);
+}
+
+.crs-price-burst-amount {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--enc-navy);
+}
+
+.crs-price-burst-blog-card {
+  top: -14px;
+  right: 10px;
+  width: 86px;
+  height: 86px;
+  transform: rotate(-6deg);
+}
+
+.crs-price-burst-blog-card.crs-price-burst-free .crs-price-burst-amount {
+  font-size: 0.98rem;
+}
