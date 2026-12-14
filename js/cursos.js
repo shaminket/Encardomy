@@ -809,77 +809,313 @@
       activeUser = session.user;
       var aulaParams = new URLSearchParams(window.location.search);
       var recentFolio = (aulaParams.get('folio') || '').trim();
+      var renovadoFolio = (aulaParams.get('renovado') || '').trim();
+      var renovadoEnrollId = (aulaParams.get('enroll') || '').trim();
+      var renovadoDias = Math.max(10, Math.min(120, parseInt(aulaParams.get('dias'), 10) || EXTRA_STEP_DAYS));
+      var payError = aulaParams.get('pago') === 'error';
 
-      Promise.all([
-        sb.from('profiles').select('full_name, school, email').eq('id', activeUser.id).maybeSingle(),
-        sb.from('enrollments').select('id, expires_at, status, folio_clip, courses(id, slug, title, subtitle, cover_url)').eq('user_id', activeUser.id).order('created_at', { ascending: false })
-      ]).then(function (results) {
-        var prof = results[0] && results[0].data;
-        var enrolls = (results[1] && results[1].data) || [];
+      function loadAndRenderAula(bannerHtml) {
+        Promise.all([
+          sb.from('profiles').select('full_name, school, email').eq('id', activeUser.id).maybeSingle(),
+          sb.from('enrollments').select('id, expires_at, status, folio_clip, courses(id, slug, title, subtitle, cover_url)').eq('user_id', activeUser.id).order('created_at', { ascending: false })
+        ]).then(function (results) {
+          var prof = results[0] && results[0].data;
+          var enrolls = (results[1] && results[1].data) || [];
 
-        if (prof && prof.full_name) {
-          try {
-            window.localStorage.setItem('encardomy_user_profile', JSON.stringify({
-              id: activeUser.id,
-              full_name: prof.full_name,
-              school: prof.school || ''
-            }));
-          } catch (e) {}
-        }
+          if (prof && prof.full_name) {
+            try {
+              window.localStorage.setItem('encardomy_user_profile', JSON.stringify({
+                id: activeUser.id,
+                full_name: prof.full_name,
+                school: prof.school || ''
+              }));
+            } catch (e) {}
+          }
 
-        if (nameEl) nameEl.textContent = 'Hola, ' + ((prof && prof.full_name) || activeUser.email);
-        if (metaEl) metaEl.textContent = ((prof && prof.school) ? prof.school + ' · ' : '') + activeUser.email;
+          if (nameEl) nameEl.textContent = 'Hola, ' + ((prof && prof.full_name) || activeUser.email);
+          if (metaEl) metaEl.textContent = ((prof && prof.school) ? prof.school + ' · ' : '') + activeUser.email;
 
-        if (!listView) return;
-        if (!enrolls.length) {
-          var folioHint = recentFolio
-            ? '<p>Recibimos tu folio <strong>' + esc(recentFolio) + '</strong>. Si acabas de pagar en Clip, envíanos tu folio por WhatsApp para activar tu curso de inmediato.</p>'
-            : '<p>Aún no tienes cursos inscritos en esta cuenta. Explora el catálogo para elegir tu curso y tus días de acceso.</p>';
+          if (!listView) return;
+          if (!enrolls.length) {
+            var folioHint = recentFolio
+              ? '<p>Recibimos tu folio <strong>' + esc(recentFolio) + '</strong>. Si acabas de pagar en Clip, envíanos tu folio por WhatsApp para activar tu curso de inmediato.</p>'
+              : '<p>Aún no tienes cursos inscritos en esta cuenta. Explora el catálogo para elegir tu curso y tus días de acceso.</p>';
 
-          listView.innerHTML =
-            '<div class="crs-empty">' +
-            '  <h3>Tu cuenta ya está activa y lista</h3>' +
-            folioHint +
-            '  <div class="crs-hero-actions">' +
-            '    <a href="catalogo-cursos.html" class="btn btn-primary">Ver catálogo de cursos</a>' +
-            '    <a href="' + WA_URL + (recentFolio ? '?text=' + encodeURIComponent('Hola, acabo de pagar mi curso en Clip con folio ' + recentFolio + ' y mi correo es ' + activeUser.email) : '') + '" target="_blank" rel="noopener" class="btn btn-secondary">Soporte por WhatsApp</a>' +
-            '  </div>' +
-            '</div>';
-          return;
-        }
+            listView.innerHTML =
+              (bannerHtml || '') +
+              '<div class="crs-empty">' +
+              '  <h3>Tu cuenta ya está activa y lista</h3>' +
+              folioHint +
+              '  <div class="crs-hero-actions">' +
+              '    <a href="catalogo-cursos.html" class="btn btn-primary">Ver catálogo de cursos</a>' +
+              '    <a href="' + WA_URL + (recentFolio ? '?text=' + encodeURIComponent('Hola, acabo de pagar mi curso en Clip con folio ' + recentFolio + ' y mi correo es ' + activeUser.email) : '') + '" target="_blank" rel="noopener" class="btn btn-secondary">Soporte por WhatsApp</a>' +
+              '  </div>' +
+              '</div>';
+            return;
+          }
 
-        var cardsHtml = enrolls.map(function (en, idx) {
-          var c = en.courses || {};
-          var left = daysLeft(en.expires_at);
-          var isValid = en.status === 'active' && left > 0;
-          var statusText = isValid
-            ? 'Activo · ' + left + ' días restantes · Vence el ' + fmtDate(en.expires_at)
-            : 'Vigencia finalizada el ' + fmtDate(en.expires_at);
-          var action = isValid
-            ? '<button type="button" class="btn btn-primary" data-open-enroll="' + idx + '">Entrar al curso</button>'
-            : '<a href="' + WA_URL + '?text=' + encodeURIComponent('Hola, quiero agregar 10 días adicionales ($53.28 MXN) a mi curso: ' + (c.title || '')) + '" target="_blank" rel="noopener" class="btn btn-secondary">Agregar 10 días ($53.28)</a>';
+          var activeEnrolls = [];
+          var expiredEnrolls = [];
+          enrolls.forEach(function (en, idx) {
+            var left = daysLeft(en.expires_at);
+            var isValid = en.status === 'active' && left > 0;
+            if (isValid) {
+              activeEnrolls.push({ en: en, idx: idx, left: left });
+            } else {
+              expiredEnrolls.push({ en: en, idx: idx });
+            }
+          });
 
-          return (
-            '<article class="cat-card">' +
-            '  <div class="cat-card-media"><img src="' + esc(c.cover_url || 'assets/images/marca/cursos-birrete.png') + '" alt="' + esc(c.title) + '"></div>' +
-            '  <div class="cat-card-body">' +
-            '    <h3>' + esc(c.title || 'Curso Encardomy') + '</h3>' +
-            '    <p>' + esc(c.subtitle || '') + '</p>' +
-            '    <div class="cat-card-meta"><span>' + esc(statusText) + '</span></div>' +
-            '    <div class="cat-card-foot">' + action + '</div>' +
-            '  </div>' +
-            '</article>'
-          );
-        }).join('');
+          var html = bannerHtml || '';
 
-        listView.innerHTML = '<div class="cat-grid">' + cardsHtml + '</div>';
-        listView.querySelectorAll('[data-open-enroll]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var i = parseInt(btn.getAttribute('data-open-enroll'), 10);
-            if (enrolls[i]) openCourse(enrolls[i]);
+          if (activeEnrolls.length) {
+            var activeCardsHtml = activeEnrolls.map(function (item) {
+              var en = item.en;
+              var c = en.courses || {};
+              var statusText = 'Activo · ' + item.left + (item.left === 1 ? ' día restante' : ' días restantes') + ' · Vence el ' + fmtDate(en.expires_at);
+              return (
+                '<article class="cat-card">' +
+                '  <div class="cat-card-media"><img src="' + esc(c.cover_url || 'assets/images/marca/cursos-birrete.png') + '" alt="' + esc(c.title) + '"></div>' +
+                '  <div class="cat-card-body">' +
+                '    <h3>' + esc(c.title || 'Curso Encardomy') + '</h3>' +
+                '    <p>' + esc(c.subtitle || '') + '</p>' +
+                '    <div class="cat-card-meta"><span>' + esc(statusText) + '</span></div>' +
+                '    <div class="cat-card-foot">' +
+                '      <button type="button" class="btn btn-primary" data-open-enroll="' + item.idx + '">Entrar al curso</button>' +
+                '    </div>' +
+                '  </div>' +
+                '</article>'
+              );
+            }).join('');
+
+            html +=
+              '<section class="aula-section" aria-label="Cursos activos">' +
+              '  <div class="aula-section-head">' +
+              '    <div>' +
+              '      <h2>Cursos activos</h2>' +
+              '      <p>Entra a continuar tus lecciones y avanzar a tu ritmo.</p>' +
+              '    </div>' +
+              '    <span class="aula-count-pill aula-count-active">' + activeEnrolls.length + (activeEnrolls.length === 1 ? ' activo' : ' activos') + '</span>' +
+              '  </div>' +
+              '  <div class="cat-grid">' + activeCardsHtml + '</div>' +
+              '</section>';
+          } else {
+            html +=
+              '<div class="aula-empty-active">' +
+              '  <div>' +
+              '    <h3>No tienes cursos activos en este momento</h3>' +
+              '    <p>Tus cursos vencidos siguen guardados aquí abajo para reactivarlos por 10 días adicionales cuando quieras volver a verlos.</p>' +
+              '  </div>' +
+              '  <a href="catalogo-cursos.html" class="btn btn-primary">Explorar catálogo</a>' +
+              '</div>';
+          }
+
+          if (expiredEnrolls.length) {
+            var expiredCardsHtml = expiredEnrolls.map(function (item) {
+              var en = item.en;
+              var c = en.courses || {};
+              return (
+                '<article class="cat-card cat-card-expired" data-expired-card="' + item.idx + '" data-renew-blocks="1">' +
+                '  <div class="cat-card-media">' +
+                '    <img src="' + esc(c.cover_url || 'assets/images/marca/cursos-birrete.png') + '" alt="' + esc(c.title) + '">' +
+                '    <span class="aula-expired-badge">Vigencia vencida</span>' +
+                '  </div>' +
+                '  <div class="cat-card-body">' +
+                '    <h3>' + esc(c.title || 'Curso Encardomy') + '</h3>' +
+                '    <p>' + esc(c.subtitle || '') + '</p>' +
+                '    <div class="cat-card-meta"><span>Tu acceso terminó el <strong>' + esc(fmtDate(en.expires_at)) + '</strong> · Tu avance sigue guardado.</span></div>' +
+                '    <div class="aula-renew-controls">' +
+                '      <div class="aula-renew-stepper" role="group" aria-label="Bloques de 10 días adicionales">' +
+                '        <button type="button" class="aula-renew-step-btn" data-renew-minus="' + item.idx + '" aria-label="Quitar 10 días" disabled>−</button>' +
+                '        <span class="aula-renew-days" data-renew-days-label="' + item.idx + '">10 días</span>' +
+                '        <button type="button" class="aula-renew-step-btn" data-renew-plus="' + item.idx + '" aria-label="Sumar 10 días">+</button>' +
+                '      </div>' +
+                '      <button type="button" class="btn btn-primary aula-renew-pay-btn" data-renew-pay="' + item.idx + '">Reactivar 10 días · $53.28 MXN</button>' +
+                '      <p class="aula-renew-msg" data-renew-msg="' + item.idx + '" aria-live="polite"></p>' +
+                '    </div>' +
+                '  </div>' +
+                '</article>'
+              );
+            }).join('');
+
+            html +=
+              '<section class="aula-section aula-expired-section" aria-label="Cursos vencidos">' +
+              '  <div class="aula-section-head">' +
+              '    <div>' +
+              '      <h2>Cursos vencidos</h2>' +
+              '      <p>Ningún curso desaparece de tu cuenta. Reactiva el que necesites por bloques de 10 días adicionales ($53.28 MXN) con Clip.</p>' +
+              '    </div>' +
+              '    <span class="aula-count-pill">' + expiredEnrolls.length + (expiredEnrolls.length === 1 ? ' vencido' : ' vencidos') + '</span>' +
+              '  </div>' +
+              '  <div class="cat-grid">' + expiredCardsHtml + '</div>' +
+              '</section>';
+          }
+
+          listView.innerHTML = html;
+
+          listView.querySelectorAll('[data-open-enroll]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var i = parseInt(btn.getAttribute('data-open-enroll'), 10);
+              if (enrolls[i]) openCourse(enrolls[i]);
+            });
+          });
+
+          function updateRenewCardUI(card, idx, blocks) {
+            var days = blocks * EXTRA_STEP_DAYS;
+            var price = round2(blocks * EXTRA_STEP_PRICE).toFixed(2);
+            card.setAttribute('data-renew-blocks', String(blocks));
+            var minusBtn = card.querySelector('[data-renew-minus="' + idx + '"]');
+            var plusBtn = card.querySelector('[data-renew-plus="' + idx + '"]');
+            var daysLabel = card.querySelector('[data-renew-days-label="' + idx + '"]');
+            var payBtn = card.querySelector('[data-renew-pay="' + idx + '"]');
+            if (minusBtn) minusBtn.disabled = blocks <= 1;
+            if (plusBtn) plusBtn.disabled = blocks >= MAX_EXTRA_BLOCKS;
+            if (daysLabel) daysLabel.textContent = days + ' días';
+            if (payBtn) payBtn.textContent = 'Reactivar ' + days + ' días · $' + price + ' MXN';
+          }
+
+          listView.querySelectorAll('[data-renew-minus]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var idx = parseInt(btn.getAttribute('data-renew-minus'), 10);
+              var card = listView.querySelector('[data-expired-card="' + idx + '"]');
+              if (!card) return;
+              var cur = parseInt(card.getAttribute('data-renew-blocks'), 10) || 1;
+              if (cur > 1) updateRenewCardUI(card, idx, cur - 1);
+            });
+          });
+
+          listView.querySelectorAll('[data-renew-plus]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var idx = parseInt(btn.getAttribute('data-renew-plus'), 10);
+              var card = listView.querySelector('[data-expired-card="' + idx + '"]');
+              if (!card) return;
+              var cur = parseInt(card.getAttribute('data-renew-blocks'), 10) || 1;
+              if (cur < MAX_EXTRA_BLOCKS) updateRenewCardUI(card, idx, cur + 1);
+            });
+          });
+
+          listView.querySelectorAll('[data-renew-pay]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var idx = parseInt(btn.getAttribute('data-renew-pay'), 10);
+              var en = enrolls[idx];
+              var card = listView.querySelector('[data-expired-card="' + idx + '"]');
+              var msgEl = card && card.querySelector('[data-renew-msg="' + idx + '"]');
+              if (!en || !card) return;
+
+              var blocks = parseInt(card.getAttribute('data-renew-blocks'), 10) || 1;
+              var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
+              if (!apiUrl) {
+                if (msgEl) msgEl.textContent = 'El enlace de pago con Clip no está disponible en este momento. Escríbenos por WhatsApp para reactivarlo.';
+                return;
+              }
+
+              var c = en.courses || {};
+              btn.disabled = true;
+              btn.textContent = 'Conectando con Clip...';
+              if (msgEl) msgEl.textContent = '';
+
+              fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  product: 'curso_renovacion',
+                  enrollmentId: en.id,
+                  courseId: c.id || '',
+                  courseSlug: c.slug || '',
+                  courseTitle: c.title || 'Curso Encardomy',
+                  extraBlocks: blocks,
+                  userEmail: activeUser.email || ''
+                })
+              })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                  if (!data || !data.ok || !data.payment_request_url) {
+                    throw new Error((data && data.error) || 'No se pudo crear el enlace de pago en Clip.');
+                  }
+                  window.location.href = data.payment_request_url;
+                })
+                .catch(function (err) {
+                  btn.disabled = false;
+                  updateRenewCardUI(card, idx, blocks);
+                  if (msgEl) msgEl.textContent = 'No pudimos conectar con Clip: ' + (err && err.message ? err.message : 'intenta de nuevo en unos segundos.');
+                });
+            });
           });
         });
-      });
+      }
+
+      if (payError) {
+        var errBanner =
+          '<div class="aula-banner aula-banner-warn" role="alert">' +
+          '  <strong>El pago de reactivación no se completó</strong>' +
+          '  <p>No se realizó ningún cargo. Puedes intentar reactivar tu curso de nuevo aquí abajo cuando gustes.</p>' +
+          '</div>';
+        loadAndRenderAula(errBanner);
+        return;
+      }
+
+      if (renovadoFolio) {
+        var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
+        if (!apiUrl) {
+          loadAndRenderAula('');
+          return;
+        }
+        fetch(apiUrl + '?action=confirm&folio=' + encodeURIComponent(renovadoFolio))
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!data || !data.ok || !data.paid) {
+              var pendingBanner =
+                '<div class="aula-banner aula-banner-warn" role="status">' +
+                '  <strong>Folio ' + esc(renovadoFolio) + ' en verificación</strong>' +
+                '  <p>Si pagaste en efectivo o acabas de concluir en Clip, recarga esta página en un momento o compártenos tu folio por WhatsApp.</p>' +
+                '</div>';
+              loadAndRenderAula(pendingBanner);
+              return;
+            }
+
+            var newExpiry = new Date(Date.now() + renovadoDias * 24 * 60 * 60 * 1000).toISOString();
+            if (!renovadoEnrollId) {
+              var okFallback =
+                '<div class="aula-banner aula-banner-ok" role="status">' +
+                '  <strong>Pago confirmado en Clip · Folio ' + esc(renovadoFolio) + '</strong>' +
+                '  <p>Tu reactivación de +' + renovadoDias + ' días quedó registrada. Si aún no aparece arriba, compártenos tu folio por WhatsApp para aplicarlo al instante.</p>' +
+                '</div>';
+              loadAndRenderAula(okFallback);
+              return;
+            }
+
+            sb.from('enrollments')
+              .update({ status: 'active', expires_at: newExpiry, folio_clip: renovadoFolio })
+              .eq('id', renovadoEnrollId)
+              .eq('user_id', activeUser.id)
+              .select('id')
+              .then(function (updRes) {
+                try { window.history.replaceState({}, document.title, 'aula.html'); } catch (e) {}
+                if (!updRes.error && updRes.data && updRes.data.length) {
+                  var okBanner =
+                    '<div class="aula-banner aula-banner-ok" role="status">' +
+                    '  <strong>¡Curso reactivado con éxito! · Folio ' + esc(renovadoFolio) + '</strong>' +
+                    '  <p>Sumamos ' + renovadoDias + ' días adicionales de acceso. Tu curso ya está de vuelta arriba en Cursos activos.</p>' +
+                    '</div>';
+                  loadAndRenderAula(okBanner);
+                } else {
+                  var waLink = WA_URL + '?text=' + encodeURIComponent('Hola, acabo de reactivar mi curso por ' + renovadoDias + ' días en Clip. Folio: ' + renovadoFolio + ' · Correo: ' + activeUser.email);
+                  var rlsBanner =
+                    '<div class="aula-banner aula-banner-ok" role="status">' +
+                    '  <strong>Pago confirmado en Clip · Folio ' + esc(renovadoFolio) + '</strong>' +
+                    '  <p>Recibimos tu pago por +' + renovadoDias + ' días adicionales. Envíanos tu folio por WhatsApp si tu curso no sube a activos en unos segundos. <a href="' + waLink + '" target="_blank" rel="noopener">Confirmar por WhatsApp →</a></p>' +
+                    '</div>';
+                  loadAndRenderAula(rlsBanner);
+                }
+              });
+          })
+          .catch(function () {
+            loadAndRenderAula('');
+          });
+        return;
+      }
+
+      loadAndRenderAula('');
     });
   }
 })();

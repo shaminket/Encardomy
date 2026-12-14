@@ -12137,3 +12137,225 @@ p {
 .crs-price-burst-blog-card.crs-price-burst-free .crs-price-burst-amount {
   font-size: 1.06rem;
 }
+
+/* ==========================================================================
+   AULA PRIVADA — CURSOS ACTIVOS, CURSOS VENCIDOS Y REACTIVACIÓN CON CLIP
+   ========================================================================== */
+.aula-banner {
+  background-color: var(--enc-white);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  border-left: 5px solid var(--enc-blue);
+  box-shadow: 0 12px 28px rgba(18, 56, 106, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aula-banner-ok {
+  border-left-color: var(--enc-mint);
+}
+
+.aula-banner-warn {
+  border-left-color: var(--enc-navy);
+}
+
+.aula-banner strong {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--enc-navy);
+}
+
+.aula-banner p {
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--enc-graphite);
+  margin: 0;
+}
+
+.aula-banner a {
+  color: var(--enc-blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.aula-section {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.aula-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.aula-section-head h2 {
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+  font-weight: 800;
+  color: var(--enc-navy);
+  margin: 0 0 4px;
+}
+
+.aula-section-head p {
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--enc-graphite);
+  margin: 0;
+}
+
+.aula-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--enc-white);
+  border: 1.5px solid #D9E2EC;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--enc-navy);
+  white-space: nowrap;
+}
+
+.aula-count-active {
+  background-color: var(--enc-mint);
+  border-color: var(--enc-mint);
+  color: var(--enc-white);
+}
+
+.aula-empty-active {
+  background-color: var(--enc-white);
+  border: 1.5px solid #D9E2EC;
+  border-radius: var(--radius-md);
+  padding: 24px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.aula-empty-active h3 {
+  font-size: 1.18rem;
+  color: var(--enc-navy);
+  margin: 0 0 4px;
+}
+
+.aula-empty-active p {
+  font-size: 0.94rem;
+  color: var(--enc-graphite);
+  margin: 0;
+}
+
+.aula-expired-section {
+  margin-top: 44px;
+  padding-top: 36px;
+  border-top: 2px solid #D9E2EC;
+}
+
+.cat-card-expired {
+  border-color: #D9E2EC;
+  background-color: var(--enc-white);
+}
+
+.cat-card-expired .cat-card-media {
+  position: relative;
+}
+
+.cat-card-expired .cat-card-media img {
+  filter: grayscale(65%);
+  opacity: 0.85;
+}
+
+.aula-expired-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--enc-navy);
+  color: var(--enc-white);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.aula-renew-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.aula-renew-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--enc-light);
+}
+
+.aula-renew-step-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background-color: var(--enc-white);
+  color: var(--enc-navy);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+
+.aula-renew-step-btn:hover:not(:disabled) {
+  background-color: var(--enc-blue);
+  color: var(--enc-white);
+}
+
+.aula-renew-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.aula-renew-days {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--enc-navy);
+}
+
+.aula-renew-pay-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 18px;
+  font-size: 0.94rem;
+}
+
+.aula-renew-msg {
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--enc-navy);
+  margin: 0;
+}
+
+.aula-renew-msg:empty {
+  display: none;
+}
+
