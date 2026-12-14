@@ -1,10 +1,14 @@
 /**
- * ENCARDOMY CURSOS — AUTENTICACIÓN, CATÁLOGO Y AULA PRIVADA (Supabase)
+ * ENCARDOMY CURSOS — CATÁLOGO CON CLIP (30 DÍAS + $53.28 C/10 DÍAS), ACCESO POST-PAGO Y AULA PRIVADA
  */
 (function () {
   var SUPABASE_URL = 'https://gaabgjjgzqnnsgbtltfx.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_xcLAw24iNMj4S1te8P181Q_-X3hv9w1';
   var WA_URL = 'https://wa.me/525571985641';
+  var BASE_DAYS = 30;
+  var EXTRA_STEP_DAYS = 10;
+  var EXTRA_STEP_PRICE = 53.28;
+  var MAX_EXTRA_BLOCKS = 12;
 
   if (!window.supabase || !window.supabase.createClient) {
     console.error('Supabase JS no cargó correctamente.');
@@ -21,8 +25,12 @@
       .replace(/"/g, '&quot;');
   }
 
+  function round2(n) {
+    return Math.round(Number(n || 0) * 100) / 100;
+  }
+
   function fmtMXN(n) {
-    var num = Number(n || 0);
+    var num = round2(n);
     return num > 0 ? '$' + num.toFixed(2) + ' MXN' : 'Próximamente';
   }
 
@@ -58,20 +66,167 @@
   }
 
   /* ========================================================================
-     1. CATÁLOGO PÚBLICO (cursos.html)
+     0. ACTUALIZAR CTA DE SESIÓN SI YA ESTÁ LOGUEADO (cursos.html / catalogo-cursos.html)
+     ======================================================================== */
+  var authCtas = document.querySelectorAll('[data-cursos-auth-cta]');
+  if (authCtas.length) {
+    sb.auth.getSession().then(function (res) {
+      var session = res && res.data && res.data.session;
+      if (session) {
+        authCtas.forEach(function (el) {
+          el.textContent = 'Entrar a mi aula →';
+          el.setAttribute('href', 'aula.html');
+        });
+      }
+    });
+  }
+
+  /* ========================================================================
+     1. CATÁLOGO DE CURSOS + CALCULADORA 30 DÍAS (+10 DÍAS / $53.28) + CLIP (catalogo-cursos.html)
      ======================================================================== */
   var catalogRoot = document.querySelector('[data-cursos-catalog]');
   if (catalogRoot) {
     var gridEl = catalogRoot.querySelector('[data-cursos-grid]');
-    var authBtn = document.querySelector('[data-cursos-auth-cta]');
+    var payAlert = document.querySelector('[data-cat-pay-alert]');
+    var chkSection = document.querySelector('[data-course-checkout]');
+    var paramsCat = new URLSearchParams(window.location.search);
 
-    sb.auth.getSession().then(function (res) {
-      var session = res && res.data && res.data.session;
-      if (session && authBtn) {
-        authBtn.textContent = 'Entrar a mi aula →';
-        authBtn.setAttribute('href', 'aula.html');
+    if (payAlert && paramsCat.get('pago') === 'error') {
+      payAlert.hidden = false;
+    }
+
+    var selectedCourse = null;
+    var extraBlocks = 0;
+
+    var chkTitle = chkSection && chkSection.querySelector('[data-chk-title]');
+    var chkDesc = chkSection && chkSection.querySelector('[data-chk-desc]');
+    var chkDays = chkSection && chkSection.querySelector('[data-chk-days]');
+    var chkBlocks = chkSection && chkSection.querySelector('[data-chk-blocks]');
+    var chkExtraLabel = chkSection && chkSection.querySelector('[data-chk-extra-label]');
+    var chkTotal = chkSection && chkSection.querySelector('[data-chk-total]');
+    var chkSumTitle = chkSection && chkSection.querySelector('[data-chk-sum-title]');
+    var chkSumBase = chkSection && chkSection.querySelector('[data-chk-sum-base]');
+    var chkSumExtra = chkSection && chkSection.querySelector('[data-chk-sum-extra]');
+    var chkSumDays = chkSection && chkSection.querySelector('[data-chk-sum-days]');
+    var chkMinus = chkSection && chkSection.querySelector('[data-chk-minus]');
+    var chkPlus = chkSection && chkSection.querySelector('[data-chk-plus]');
+    var chkLegal = chkSection && chkSection.querySelector('[data-legal-accept]');
+    var chkMsg = chkSection && chkSection.querySelector('[data-chk-msg]');
+    var chkPayBtn = chkSection && chkSection.querySelector('[data-chk-pay-btn]');
+
+    function updateCheckoutUI() {
+      if (!selectedCourse || !chkSection) return;
+      var basePrice = round2(selectedCourse.price_mxn);
+      var extraDays = extraBlocks * EXTRA_STEP_DAYS;
+      var totalDays = BASE_DAYS + extraDays;
+      var extraCost = round2(extraBlocks * EXTRA_STEP_PRICE);
+      var total = round2(basePrice + extraCost);
+
+      if (chkTitle) chkTitle.textContent = selectedCourse.title;
+      if (chkDesc) chkDesc.textContent = selectedCourse.subtitle || selectedCourse.description || 'Acceso en línea con tu cuenta personal y avance guardado.';
+      if (chkDays) chkDays.textContent = totalDays + ' días';
+      if (chkBlocks) chkBlocks.textContent = String(extraBlocks);
+      if (chkExtraLabel) {
+        chkExtraLabel.textContent = extraBlocks > 0
+          ? '+' + extraDays + ' días adicionales (+$' + extraCost.toFixed(2) + ' MXN)'
+          : 'Sin días adicionales ($0.00 MXN)';
       }
-    });
+      if (chkTotal) chkTotal.textContent = '$' + total.toFixed(2) + ' MXN';
+      if (chkSumTitle) chkSumTitle.textContent = selectedCourse.title;
+      if (chkSumBase) chkSumBase.textContent = '$' + basePrice.toFixed(2) + ' MXN';
+      if (chkSumExtra) chkSumExtra.textContent = '+' + extraDays + ' días ($' + extraCost.toFixed(2) + ' MXN)';
+      if (chkSumDays) chkSumDays.textContent = totalDays + ' días naturales';
+      if (chkMinus) chkMinus.disabled = extraBlocks <= 0;
+      if (chkPlus) chkPlus.disabled = extraBlocks >= MAX_EXTRA_BLOCKS;
+      if (chkPayBtn) chkPayBtn.textContent = 'Pagar $' + total.toFixed(2) + ' MXN con Clip';
+    }
+
+    function selectCourse(course) {
+      selectedCourse = course;
+      extraBlocks = 0;
+      if (chkMsg) chkMsg.textContent = '';
+      if (chkSection) {
+        chkSection.hidden = false;
+        updateCheckoutUI();
+        chkSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    if (chkMinus) {
+      chkMinus.addEventListener('click', function () {
+        if (extraBlocks > 0) {
+          extraBlocks -= 1;
+          updateCheckoutUI();
+        }
+      });
+    }
+
+    if (chkPlus) {
+      chkPlus.addEventListener('click', function () {
+        if (extraBlocks < MAX_EXTRA_BLOCKS) {
+          extraBlocks += 1;
+          updateCheckoutUI();
+        }
+      });
+    }
+
+    if (chkLegal) {
+      chkLegal.addEventListener('change', function () {
+        var wrap = chkLegal.closest('.cfg-legal-check');
+        if (wrap && chkLegal.checked) wrap.classList.remove('is-error');
+        if (chkMsg && chkLegal.checked) chkMsg.textContent = '';
+      });
+    }
+
+    if (chkPayBtn) {
+      chkPayBtn.addEventListener('click', function () {
+        if (!selectedCourse) return;
+        if (!chkLegal || !chkLegal.checked) {
+          var wrap = chkLegal && chkLegal.closest('.cfg-legal-check');
+          if (wrap) wrap.classList.add('is-error');
+          if (chkMsg) chkMsg.textContent = 'Marca la casilla para aceptar los Términos y Condiciones, la Política de Reembolsos y el Aviso de Privacidad.';
+          if (chkLegal) chkLegal.focus();
+          return;
+        }
+
+        var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
+        if (!apiUrl) {
+          if (chkMsg) chkMsg.textContent = 'El enlace de pago con Clip no está disponible en este momento. Escríbenos por WhatsApp para ayudarte.';
+          return;
+        }
+
+        chkPayBtn.disabled = true;
+        chkPayBtn.textContent = 'Generando enlace seguro de Clip...';
+        if (chkMsg) chkMsg.textContent = '';
+
+        var payload = {
+          product: 'curso',
+          courseId: selectedCourse.id,
+          courseSlug: selectedCourse.slug,
+          courseTitle: selectedCourse.title,
+          basePrice: round2(selectedCourse.price_mxn),
+          extraBlocks: extraBlocks
+        };
+
+        fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!data || !data.ok || !data.payment_request_url) {
+              throw new Error((data && data.error) || 'No se pudo generar el enlace de pago con Clip.');
+            }
+            window.location.href = data.payment_request_url;
+          })
+          .catch(function (err) {
+            chkPayBtn.disabled = false;
+            updateCheckoutUI();
+            if (chkMsg) chkMsg.textContent = 'No pudimos conectar con Clip: ' + (err && err.message ? err.message : 'intenta de nuevo en unos segundos.');
+          });
+      });
+    }
 
     sb.from('courses')
       .select('id, slug, title, subtitle, description, price_mxn, validity_days, cover_url, status')
@@ -82,10 +237,9 @@
           gridEl.innerHTML =
             '<div class="crs-empty">' +
             '  <h3>Catálogo en sincronización</h3>' +
-            '  <p>Ya puedes crear tu cuenta gratuita para apartar tu lugar y recibir aviso en cuanto publiquemos el primer curso.</p>' +
+            '  <p>En este momento estamos actualizando los cursos disponibles. Escríbenos por WhatsApp si necesitas información inmediata.</p>' +
             '  <div class="crs-hero-actions">' +
-            '    <a href="acceso.html?tab=registro" class="btn btn-primary">Crear cuenta gratis</a>' +
-            '    <a href="' + WA_URL + '" target="_blank" rel="noopener" class="btn btn-secondary">Preguntar por WhatsApp</a>' +
+            '    <a href="' + WA_URL + '?text=' + encodeURIComponent('Hola, quiero información sobre el catálogo de cursos de Encardomy.') + '" target="_blank" rel="noopener" class="btn btn-primary">Preguntar por WhatsApp</a>' +
             '  </div>' +
             '</div>';
           return;
@@ -95,45 +249,57 @@
         if (!rows.length) {
           gridEl.innerHTML =
             '<div class="crs-empty">' +
-            '  <h3>Estamos preparando los primeros cursos de Encardomy</h3>' +
-            '  <p>La plataforma con inicio de sesión y aula privada ya está activa. Crea tu cuenta gratis hoy para que tu perfil quede listo y te avisemos antes que a nadie cuando abramos inscripciones.</p>' +
+            '  <h3>Muy pronto publicaremos nuestros primeros cursos</h3>' +
+            '  <p>La plataforma de pago con Clip y el aula privada ya están listas. En cuanto activemos el primer curso aparecerá aquí para elegir tus días y pagar directo.</p>' +
             '  <div class="crs-hero-actions">' +
-            '    <a href="acceso.html?tab=registro" class="btn btn-primary">Crear mi cuenta gratis</a>' +
-            '    <a href="' + WA_URL + '?text=' + encodeURIComponent('Hola, quiero que me avisen cuando salgan los cursos de Encardomy.') + '" target="_blank" rel="noopener" class="btn btn-secondary">Avisarme por WhatsApp</a>' +
+            '    <a href="' + WA_URL + '?text=' + encodeURIComponent('Hola, avísenme cuando salga el primer curso de Encardomy.') + '" target="_blank" rel="noopener" class="btn btn-primary">Avisarme por WhatsApp</a>' +
+            '    <a href="cursos.html" class="btn btn-secondary">Volver a Cursos</a>' +
             '  </div>' +
             '</div>';
           return;
         }
 
-        gridEl.innerHTML = rows.map(function (c) {
-          var isSoon = c.status === 'coming_soon';
-          var badge = isSoon
-            ? '<span class="crs-pill">Próximamente</span>'
-            : '<span class="crs-pill crs-pill-mint">Disponible</span>';
+        gridEl.innerHTML = rows.map(function (c, idx) {
+          var isSoon = c.status === 'coming_soon' || !(Number(c.price_mxn) > 0);
           var cta = isSoon
-            ? '<a href="acceso.html?tab=registro" class="btn btn-secondary">Apartar lugar</a>'
-            : '<a href="acceso.html?curso=' + encodeURIComponent(c.slug) + '" class="btn btn-primary">Ver curso</a>';
+            ? '<a href="' + WA_URL + '?text=' + encodeURIComponent('Hola, avísenme cuando esté disponible el curso: ' + c.title) + '" target="_blank" rel="noopener" class="btn btn-secondary">Avisarme al abrir</a>'
+            : '<button type="button" class="btn btn-primary" data-pick-course="' + idx + '">Elegir y pagar con Clip</button>';
 
           return (
-            '<article class="crs-card">' +
-            '  <div class="crs-card-media"><img src="' + esc(c.cover_url || 'assets/images/marca/cursos-birrete.png') + '" alt="' + esc(c.title) + '" loading="lazy"></div>' +
-            '  <div class="crs-card-body">' +
-            '    <div class="crs-pill-row">' + badge + '<span class="crs-pill">Vigencia: ' + esc(c.validity_days || 90) + ' días</span></div>' +
+            '<article class="cat-card">' +
+            '  <div class="cat-card-media"><img src="' + esc(c.cover_url || 'assets/images/marca/cursos-birrete.png') + '" alt="' + esc(c.title) + '" loading="lazy"></div>' +
+            '  <div class="cat-card-body">' +
             '    <h3>' + esc(c.title) + '</h3>' +
             '    <p>' + esc(c.subtitle || c.description) + '</p>' +
-            '    <div class="crs-card-foot">' +
-            '      <span class="crs-price">' + fmtMXN(c.price_mxn) + '</span>' +
+            '    <div class="cat-card-meta">' +
+            '      <span>Vigencia base: <strong>30 días</strong> (+10 días por $53.28 MXN)</span>' +
+            '    </div>' +
+            '    <div class="cat-card-foot">' +
+            '      <strong class="cat-price">' + fmtMXN(c.price_mxn) + '</strong>' +
             '      ' + cta +
             '    </div>' +
             '  </div>' +
             '</article>'
           );
         }).join('');
+
+        gridEl.querySelectorAll('[data-pick-course]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var i = parseInt(btn.getAttribute('data-pick-course'), 10);
+            if (rows[i]) selectCourse(rows[i]);
+          });
+        });
+
+        var preSlug = paramsCat.get('curso');
+        if (preSlug) {
+          var match = rows.find(function (r) { return r.slug === preSlug && r.status !== 'coming_soon' && Number(r.price_mxn) > 0; });
+          if (match) selectCourse(match);
+        }
       });
   }
 
   /* ========================================================================
-     2. PANTALLA DE ACCESO PROGRESIVO (acceso.html)
+     2. PANTALLA DE ACCESO PROGRESIVO POST-PAGO (acceso.html)
      Paso 1: Correo -> Si existe: Contraseña | Si no existe: Registro sin repetir correo
      ======================================================================== */
   var authRoot = document.querySelector('[data-cursos-auth]');
@@ -155,11 +321,16 @@
     var forgotBtn = authRoot.querySelector('[data-auth-forgot]');
 
     var activeEmail = '';
+    var params = new URLSearchParams(window.location.search);
+    var paidFolio = (params.get('folio') || '').trim();
+    var isRecovery = params.get('mode') === 'recovery' || window.location.hash.indexOf('type=recovery') !== -1;
 
     var STEP_COPY = {
       email: {
-        title: 'Iniciar sesión',
-        sub: 'Escribe tu correo para entrar a tu aula.',
+        title: paidFolio ? 'Pago recibido · Activa tu acceso' : 'Iniciar sesión',
+        sub: paidFolio
+          ? 'Escribe tu correo para crear tu cuenta o iniciar sesión y entrar a tu aula.'
+          : 'Escribe tu correo para entrar a tu aula.',
         showChip: false
       },
       login: {
@@ -191,7 +362,7 @@
     }
 
     function showStep(step) {
-      setMsg('');
+      if (!paidFolio) setMsg('');
       var cfg = STEP_COPY[step] || STEP_COPY.email;
       if (titleEl) titleEl.textContent = cfg.title;
       if (subEl) subEl.textContent = cfg.sub;
@@ -227,6 +398,26 @@
       }
     }
 
+    // Verificar folio pagado en Clip si viene de catalogo-cursos.html -> Clip -> acceso.html?folio=CRS-...
+    if (paidFolio && !isRecovery) {
+      var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
+      if (apiUrl) {
+        setMsg('Verificando tu pago en Clip (' + paidFolio + ')...', true);
+        fetch(apiUrl + '?action=confirm&folio=' + encodeURIComponent(paidFolio))
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data && data.ok && data.paid) {
+              setMsg('Pago confirmado · Folio ' + data.folio + ' · ' + (data.estilo || 'Curso Encardomy') + ' (' + (data.tiempo || '30 días') + '). Escribe tu correo abajo para crear tu cuenta o iniciar sesión.', true);
+            } else {
+              setMsg('Folio ' + paidFolio + ' registrado. Si acabas de pagar en Clip, escribe tu correo para continuar con tu cuenta.', true);
+            }
+          })
+          .catch(function () {
+            setMsg('Folio ' + paidFolio + ' recibido. Escribe tu correo para crear tu cuenta o iniciar sesión.', true);
+          });
+      }
+    }
+
     // Mostrar / ocultar contraseña
     authRoot.querySelectorAll('[data-toggle-pass]').forEach(function (toggleBtn) {
       toggleBtn.addEventListener('click', function () {
@@ -253,8 +444,7 @@
       });
     }
 
-    var params = new URLSearchParams(window.location.search);
-    var isRecovery = params.get('mode') === 'recovery' || window.location.hash.indexOf('type=recovery') !== -1;
+    var aulaTarget = paidFolio ? 'aula.html?folio=' + encodeURIComponent(paidFolio) : 'aula.html';
 
     if (isRecovery) {
       showStep('recovery');
@@ -262,7 +452,7 @@
       showStep('email');
       sb.auth.getSession().then(function (res) {
         if (res && res.data && res.data.session) {
-          window.location.replace('aula.html');
+          window.location.replace(aulaTarget);
         }
       });
     }
@@ -284,7 +474,6 @@
         activeEmail = email;
         btn.disabled = true;
         btn.textContent = 'Verificando...';
-        setMsg('');
 
         sb.rpc('check_email_exists', { p_email: email }).then(function (res) {
           btn.disabled = false;
@@ -320,7 +509,6 @@
 
         btn.disabled = true;
         btn.textContent = 'Entrando...';
-        setMsg('');
 
         sb.auth.signInWithPassword({ email: activeEmail, password: password }).then(function (res) {
           btn.disabled = false;
@@ -335,7 +523,7 @@
             if (passInput) passInput.focus();
             return;
           }
-          window.location.replace('aula.html');
+          window.location.replace(aulaTarget);
         });
       });
     }
@@ -386,17 +574,17 @@
 
         btn.disabled = true;
         btn.textContent = 'Creando cuenta...';
-        setMsg('');
 
         sb.auth.signUp({
           email: activeEmail,
           password: password,
           options: {
-            emailRedirectTo: 'https://encardomy.shaminket.com/aula.html',
+            emailRedirectTo: 'https://encardomy.shaminket.com/' + aulaTarget,
             data: {
               full_name: fullName,
               school: school,
-              accepted_terms_at: new Date().toISOString()
+              accepted_terms_at: new Date().toISOString(),
+              last_clip_folio: paidFolio || null
             }
           }
         }).then(function (res) {
@@ -407,7 +595,7 @@
             return;
           }
           if (res.data && res.data.session) {
-            window.location.replace('aula.html');
+            window.location.replace(aulaTarget);
           } else {
             regForm.reset();
             showStep('verify');
@@ -618,6 +806,8 @@
         return;
       }
       activeUser = session.user;
+      var aulaParams = new URLSearchParams(window.location.search);
+      var recentFolio = (aulaParams.get('folio') || '').trim();
 
       Promise.all([
         sb.from('profiles').select('full_name, school, email').eq('id', activeUser.id).maybeSingle(),
@@ -631,13 +821,17 @@
 
         if (!listView) return;
         if (!enrolls.length) {
+          var folioHint = recentFolio
+            ? '<p>Recibimos tu folio <strong>' + esc(recentFolio) + '</strong>. Si acabas de pagar en Clip, envíanos tu folio por WhatsApp para activar tu curso de inmediato.</p>'
+            : '<p>Aún no tienes cursos inscritos en esta cuenta. Explora el catálogo para elegir tu curso y tus días de acceso.</p>';
+
           listView.innerHTML =
             '<div class="crs-empty">' +
             '  <h3>Tu cuenta ya está activa y lista</h3>' +
-            '  <p>Aún no tienes cursos inscritos en esta cuenta. Cuando adquieras un curso de Encardomy con este mismo correo, aparecerá aquí automáticamente con su vigencia.</p>' +
+            folioHint +
             '  <div class="crs-hero-actions">' +
-            '    <a href="cursos.html" class="btn btn-primary">Explorar cursos</a>' +
-            '    <a href="' + WA_URL + '" target="_blank" rel="noopener" class="btn btn-secondary">Soporte por WhatsApp</a>' +
+            '    <a href="catalogo-cursos.html" class="btn btn-primary">Ver catálogo de cursos</a>' +
+            '    <a href="' + WA_URL + (recentFolio ? '?text=' + encodeURIComponent('Hola, acabo de pagar mi curso en Clip con folio ' + recentFolio + ' y mi correo es ' + activeUser.email) : '') + '" target="_blank" rel="noopener" class="btn btn-secondary">Soporte por WhatsApp</a>' +
             '  </div>' +
             '</div>';
           return;
@@ -647,30 +841,27 @@
           var c = en.courses || {};
           var left = daysLeft(en.expires_at);
           var isValid = en.status === 'active' && left > 0;
-          var badge = isValid
-            ? '<span class="crs-pill crs-pill-mint">Activo · ' + left + ' días restantes</span>'
-            : '<span class="crs-pill">Vigencia finalizada (' + fmtDate(en.expires_at) + ')</span>';
+          var statusText = isValid
+            ? 'Activo · ' + left + ' días restantes · Vence el ' + fmtDate(en.expires_at)
+            : 'Vigencia finalizada el ' + fmtDate(en.expires_at);
           var action = isValid
             ? '<button type="button" class="btn btn-primary" data-open-enroll="' + idx + '">Entrar al curso</button>'
-            : '<a href="' + WA_URL + '?text=' + encodeURIComponent('Hola, quiero renovar la vigencia de mi curso: ' + (c.title || '')) + '" target="_blank" rel="noopener" class="btn btn-secondary">Renovar acceso</a>';
+            : '<a href="' + WA_URL + '?text=' + encodeURIComponent('Hola, quiero agregar 10 días adicionales ($53.28 MXN) a mi curso: ' + (c.title || '')) + '" target="_blank" rel="noopener" class="btn btn-secondary">Agregar 10 días ($53.28)</a>';
 
           return (
-            '<article class="crs-card">' +
-            '  <div class="crs-card-media"><img src="' + esc(c.cover_url || 'assets/images/marca/cursos-birrete.png') + '" alt="' + esc(c.title) + '"></div>' +
-            '  <div class="crs-card-body">' +
-            '    <div class="crs-pill-row">' + badge + '</div>' +
+            '<article class="cat-card">' +
+            '  <div class="cat-card-media"><img src="' + esc(c.cover_url || 'assets/images/marca/cursos-birrete.png') + '" alt="' + esc(c.title) + '"></div>' +
+            '  <div class="cat-card-body">' +
             '    <h3>' + esc(c.title || 'Curso Encardomy') + '</h3>' +
-            '    <p>' + esc(c.subtitle || 'Vence el ' + fmtDate(en.expires_at)) + '</p>' +
-            '    <div class="crs-card-foot">' +
-            '      <span class="crs-pill">Vence: ' + fmtDate(en.expires_at) + '</span>' +
-            '      ' + action +
-            '    </div>' +
+            '    <p>' + esc(c.subtitle || '') + '</p>' +
+            '    <div class="cat-card-meta"><span>' + esc(statusText) + '</span></div>' +
+            '    <div class="cat-card-foot">' + action + '</div>' +
             '  </div>' +
             '</article>'
           );
         }).join('');
 
-        listView.innerHTML = '<div class="crs-grid">' + cardsHtml + '</div>';
+        listView.innerHTML = '<div class="cat-grid">' + cardsHtml + '</div>';
         listView.querySelectorAll('[data-open-enroll]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var i = parseInt(btn.getAttribute('data-open-enroll'), 10);
