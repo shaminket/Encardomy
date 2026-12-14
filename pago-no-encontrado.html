@@ -44,7 +44,11 @@
             La página de confirmación solo se activa al completar un pedido en Clip. Si todavía no haces tu compra, explora nuestros servicios en la tienda y elige el que necesitas.
           </p>
 
-          <a href="tienda.html" class="btn btn-primary cfg-pay-btn">
+          <a href="/tienda" class="btn btn-primary cfg-pay-btn" data-err-retry hidden>
+            Volver a intentar mi pedido
+          </a>
+
+          <a href="/tienda" class="btn btn-secondary cfg-pay-btn" data-err-store>
             Ir a la tienda de Encardomy
           </a>
 
@@ -70,15 +74,42 @@
       var badge = document.querySelector('[data-err-badge]');
       var title = document.querySelector('[data-err-title]');
       var lead = document.querySelector('[data-err-lead]');
+      var retryBtn = document.querySelector('[data-err-retry]');
+      var storeBtn = document.querySelector('[data-err-store]');
 
-      if (motivo === 'pendiente') {
+      if (motivo === 'cancelado') {
+        if (badge) badge.textContent = 'Pago cancelado';
+        if (title) title.textContent = 'Tu pago fue cancelado y no se realizó ningún cobro';
+        if (lead) lead.textContent = 'Guardamos la configuración de tu pedido para que puedas retomarlo en un toque sin volver a llenar todo.';
+      } else if (motivo === 'pendiente') {
         if (badge) badge.textContent = 'Pago pendiente';
         if (title) title.textContent = 'Tu pago aún no aparece confirmado';
-        if (lead) lead.textContent = 'Clip todavía no reporta este pago como completado. Si aún no terminas tu compra, puedes visitar nuestra tienda para elegir tu servicio o escribirnos por WhatsApp si ya pagaste.';
+        if (lead) lead.textContent = 'Clip todavía no reporta este pago como completado. Si aún no terminas tu compra, puedes retomar tu pedido o escribirnos por WhatsApp si ya pagaste.';
       } else if (motivo === 'error') {
         if (badge) badge.textContent = 'Error de verificación';
         if (title) title.textContent = 'No pudimos validar tu pago en este momento';
-        if (lead) lead.textContent = 'Hubo un problema temporal al consultar tu folio con Clip. Si aún no realizas tu compra, entra a nuestra tienda; si ya pagaste, escríbenos por WhatsApp con tu comprobante.';
+        if (lead) lead.textContent = 'Hubo un problema temporal al consultar tu folio con Clip. Si aún no realizas tu compra, puedes reintentarlo; si ya pagaste, escríbenos por WhatsApp con tu comprobante.';
+      }
+
+      try {
+        var raw = sessionStorage.getItem('encardomy_last_clip_order_v1');
+        if (raw && retryBtn) {
+          var saved = JSON.parse(raw);
+          if (saved && saved.route) {
+            var cleanRoute = String(saved.route).replace(/\.html$/i, '').replace(/^\/+/, '');
+            var sep = cleanRoute.indexOf('?') === -1 ? '?' : '&';
+            retryBtn.href = '/' + cleanRoute + sep + 'pago=' + encodeURIComponent(motivo === 'error' ? 'error' : 'cancelado');
+            retryBtn.textContent = saved.label
+              ? 'Volver a intentar: ' + saved.label
+              : 'Volver a intentar mi pedido';
+            retryBtn.hidden = false;
+          }
+        }
+      } catch (e) {}
+
+      if (retryBtn && retryBtn.hidden && storeBtn) {
+        storeBtn.classList.remove('btn-secondary');
+        storeBtn.classList.add('btn-primary');
       }
     })();
   </script>

@@ -209,13 +209,37 @@
      ======================================================================== */
   var catalogRoot = document.querySelector('[data-cursos-catalog]');
   if (catalogRoot) {
+    var COURSE_SESSION_KEY = 'encardomy_cfg_curso_v1';
     var gridEl = catalogRoot.querySelector('[data-cursos-grid]');
     var payAlert = document.querySelector('[data-cat-pay-alert]');
     var chkSection = document.querySelector('[data-course-checkout]');
     var paramsCat = new URLSearchParams(window.location.search);
+    var pagoParam = (paramsCat.get('pago') || '').toLowerCase();
+    var motivoParam = (paramsCat.get('motivo') || '').toLowerCase();
+    var hasClipReturnIssue =
+      pagoParam === 'error' ||
+      pagoParam === 'cancelado' ||
+      motivoParam === 'cancelado' ||
+      motivoParam === 'pendiente' ||
+      motivoParam === 'error';
 
-    if (payAlert && paramsCat.get('pago') === 'error') {
-      payAlert.hidden = false;
+    function saveCourseSession() {
+      if (!selectedCourse) return;
+      try {
+        window.sessionStorage.setItem(COURSE_SESSION_KEY, JSON.stringify({
+          slug: selectedCourse.slug || '',
+          extraBlocks: extraBlocks
+        }));
+      } catch (e) {}
+    }
+
+    function loadCourseSession() {
+      try {
+        var raw = window.sessionStorage.getItem(COURSE_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
     }
 
     var selectedCourse = null;
@@ -241,6 +265,27 @@
     var chkLegal = chkSection && chkSection.querySelector('[data-legal-accept]');
     var chkMsg = chkSection && chkSection.querySelector('[data-chk-msg]');
     var chkPayBtn = chkSection && chkSection.querySelector('[data-chk-pay-btn]');
+
+    if (payAlert && hasClipReturnIssue) {
+      payAlert.hidden = false;
+      payAlert.innerHTML =
+        '<strong>Pago cancelado o no completado en Clip.</strong> ' +
+        'No se realizó ningún cargo y conservamos tu curso seleccionado. ' +
+        '<button type="button" class="cfg-return-retry" data-cat-retry-btn>Reintentar pago con Clip</button>';
+      var catRetryBtn = payAlert.querySelector('[data-cat-retry-btn]');
+      if (catRetryBtn) {
+        catRetryBtn.addEventListener('click', function () {
+          if (chkSection) {
+            chkSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          if (chkLegal && !chkLegal.checked) {
+            chkLegal.focus();
+          } else if (chkPayBtn) {
+            chkPayBtn.focus();
+          }
+        });
+      }
+    }
 
     function updateCheckoutUI() {
       if (!selectedCourse || !chkSection) return;
@@ -297,13 +342,15 @@
       }
     }
 
-    function selectCourse(course, shouldScroll) {
+    function selectCourse(course, shouldScroll, initialExtraBlocks) {
       selectedCourse = course;
-      extraBlocks = 0;
+      var parsedExtra = parseInt(initialExtraBlocks, 10);
+      extraBlocks = isFinite(parsedExtra) && parsedExtra >= 0 && parsedExtra <= MAX_EXTRA_BLOCKS ? parsedExtra : 0;
       if (chkMsg) chkMsg.textContent = '';
       if (chkSection) {
         chkSection.hidden = false;
         updateCheckoutUI();
+        saveCourseSession();
         if (shouldScroll !== false) {
           chkSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -315,6 +362,7 @@
         if (extraBlocks > 0) {
           extraBlocks -= 1;
           updateCheckoutUI();
+          saveCourseSession();
         }
       });
     }
@@ -324,6 +372,7 @@
         if (extraBlocks < MAX_EXTRA_BLOCKS) {
           extraBlocks += 1;
           updateCheckoutUI();
+          saveCourseSession();
         }
       });
     }
@@ -359,6 +408,14 @@
 
         var presale = isCoursePresale(selectedCourse);
         var totalCoursePrice = '$' + round2(round2(selectedCourse.price_mxn) + round2(extraBlocks * EXTRA_STEP_PRICE)).toFixed(2) + ' MXN';
+        saveCourseSession();
+        if (window.EncardomyClipSession) {
+          window.EncardomyClipSession.save({
+            route: 'catalogo-cursos',
+            label: selectedCourse.title,
+            total: totalCoursePrice
+          });
+        }
         if (window.EncardomyCheckoutOverlay) {
           window.EncardomyCheckoutOverlay.show({
             price: totalCoursePrice,
@@ -488,8 +545,16 @@
         var match = rows.find(function (r) { return r.slug === preSlug && r.status !== 'coming_soon' && Number(r.price_mxn) > 0; });
         if (match) selectCourse(match, true);
       } else {
-        var firstPick = rows.find(function (r) { return r.status !== 'coming_soon' && Number(r.price_mxn) > 0; });
-        if (firstPick) selectCourse(firstPick, false);
+        var savedCourse = loadCourseSession();
+        var savedMatch = savedCourse && savedCourse.slug
+          ? rows.find(function (r) { return r.slug === savedCourse.slug && r.status !== 'coming_soon' && Number(r.price_mxn) > 0; })
+          : null;
+        if (savedMatch) {
+          selectCourse(savedMatch, hasClipReturnIssue, savedCourse.extraBlocks);
+        } else {
+          var firstPick = rows.find(function (r) { return r.status !== 'coming_soon' && Number(r.price_mxn) > 0; });
+          if (firstPick) selectCourse(firstPick, false);
+        }
       }
     }
 

@@ -261,6 +261,15 @@
         if (hint) {
           hint.hidden = !locked;
         }
+        var trustAnchor = hint || btn;
+        var hasTrust = scope.querySelector('.cfg-clip-trust[data-trust-for="' + (btn.id || btn.getAttribute('data-cfg-pay') || btn.className) + '"]') ||
+          (trustAnchor.nextElementSibling && trustAnchor.nextElementSibling.classList && trustAnchor.nextElementSibling.classList.contains('cfg-clip-trust'));
+        if (!hasTrust && trustAnchor.parentNode) {
+          var trustEl = document.createElement('p');
+          trustEl.className = 'cfg-clip-trust';
+          trustEl.textContent = 'Cobro cifrado directo por Clip México · Encardomy nunca ve ni guarda los datos de tu tarjeta.';
+          trustAnchor.parentNode.insertBefore(trustEl, trustAnchor.nextSibling);
+        }
       });
     }
 
@@ -283,6 +292,104 @@
         syncLegalPayBtn(e.target);
       }
     });
+
+    /* ======================================================================
+       PERSISTENCIA DE PEDIDO Y AVISO DE RETORNO DE CLIP (CANCELADO / FALLIDO)
+       ====================================================================== */
+    window.EncardomyClipSession = (function () {
+      var KEY = 'encardomy_last_clip_order_v1';
+
+      function save(data) {
+        if (!data || typeof data !== 'object') return;
+        try {
+          window.sessionStorage.setItem(KEY, JSON.stringify({
+            route: data.route || '',
+            label: data.label || 'tu pedido',
+            total: data.total || '',
+            url: toCleanHref(window.location.pathname || '/tienda'),
+            ts: Date.now()
+          }));
+        } catch (e) {}
+      }
+
+      function load() {
+        try {
+          var raw = window.sessionStorage.getItem(KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function hasReturnIssue() {
+        var params = new URLSearchParams(window.location.search);
+        var pago = (params.get('pago') || '').toLowerCase();
+        var motivo = (params.get('motivo') || '').toLowerCase();
+        return (
+          pago === 'cancelado' ||
+          pago === 'error' ||
+          motivo === 'cancelado' ||
+          motivo === 'pendiente' ||
+          motivo === 'error'
+        );
+      }
+
+      function mountReturnBanner(container, payBtn) {
+        if (!container || !hasReturnIssue()) return;
+        if (container.querySelector('[data-clip-return-banner]')) return;
+        var banner = document.createElement('div');
+        banner.className = 'cfg-return-banner';
+        banner.setAttribute('data-clip-return-banner', '1');
+        banner.setAttribute('role', 'alert');
+        banner.innerHTML =
+          '<div class="cfg-return-banner-copy">' +
+          '  <strong>Pago cancelado o no completado en Clip</strong>' +
+          '  <p>No se realizó ningún cargo y conservamos tu selección lista para que reintentes sin volver a llenar nada.</p>' +
+          '</div>' +
+          '<div class="cfg-return-banner-actions">' +
+          '  <button type="button" class="cfg-return-retry" data-clip-retry-btn>Reintentar pago con Clip</button>' +
+          '  <button type="button" class="cfg-return-close" data-clip-dismiss-btn aria-label="Cerrar aviso">×</button>' +
+          '</div>';
+
+        container.insertBefore(banner, container.firstChild);
+
+        var retryBtn = banner.querySelector('[data-clip-retry-btn]');
+        var closeBtn = banner.querySelector('[data-clip-dismiss-btn]');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', function () {
+            if (payBtn) {
+              var scope = payBtn.closest('.cfg-checkout-card, .ase-plan-card, .vpt-result-approved, [data-course-checkout], form, section');
+              var legalBox = scope && scope.querySelector('[data-legal-accept]');
+              if (legalBox && !legalBox.checked) {
+                legalBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                legalBox.focus();
+              } else {
+                payBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                payBtn.focus();
+              }
+            }
+          });
+        }
+        if (closeBtn) {
+          closeBtn.addEventListener('click', function () {
+            banner.remove();
+            try {
+              var cleanUrl = new URL(window.location.href);
+              cleanUrl.searchParams.delete('pago');
+              cleanUrl.searchParams.delete('motivo');
+              window.history.replaceState(window.history.state, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+            } catch (e) {}
+          });
+        }
+      }
+
+      return {
+        KEY: KEY,
+        save: save,
+        load: load,
+        mountReturnBanner: mountReturnBanner
+      };
+    })();
 
     /* ======================================================================
        TARJETA DINÁMICA DE PAGO EN LA MISMA PÁGINA (COMPATIBLE 100% CON APP DE GOOGLE,
@@ -1112,6 +1219,7 @@
     document.querySelectorAll('[data-cfg-root]').forEach(function (root) {
       var STORAGE_KEY = 'encardomy_cfg_presentacion_v1';
       var BASE_PRICE = 143.84;
+      var PRECIO_EDITABLE_MXN = null; // TODO: confirmar precio final de editable en Clip y sincronizar en Código.gs
 
       var styleBtns = Array.prototype.slice.call(root.querySelectorAll('[data-cfg-style]'));
       var extBtns = Array.prototype.slice.call(root.querySelectorAll('[data-cfg-ext]'));
@@ -1148,6 +1256,10 @@
       var summaryCover = root.querySelector('[data-cfg-summary-cover]');
       var summaryTeam = root.querySelector('[data-cfg-summary-team]');
       var summaryDelivery = root.querySelector('[data-cfg-summary-delivery]');
+      var summaryEditable = root.querySelector('[data-cfg-summary-editable]');
+      var editableWrap = root.querySelector('[data-cfg-editable-wrap]');
+      var editableCheck = root.querySelector('[data-cfg-editable-check]');
+      var editablePriceEl = root.querySelector('[data-cfg-editable-price]');
       var exactWrap = root.querySelector('[data-cfg-exact-wrap]');
       var exactInput = root.querySelector('[data-cfg-exact-input]');
       var exactLabel = root.querySelector('[data-cfg-exact-label]');
@@ -1170,7 +1282,8 @@
         team: 'individual',
         teamMembers: 2,
         deliveryMode: 'dias',
-        deliveryDays: 30
+        deliveryDays: 30,
+        editablePptx: false
       };
       var activeRange = { min: 11, max: 20 };
       var selectedStyleLabel = 'Metodología Encardomy';
@@ -1185,9 +1298,15 @@
       function loadSavedState() {
         var saved = null;
         try {
-          var raw = window.localStorage.getItem(STORAGE_KEY);
-          if (raw) saved = JSON.parse(raw);
+          var sRaw = window.sessionStorage.getItem(STORAGE_KEY);
+          if (sRaw) saved = JSON.parse(sRaw);
         } catch (err) {}
+        if (!saved) {
+          try {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) saved = JSON.parse(raw);
+          } catch (err) {}
+        }
         if (!saved && window.location.hash && window.location.hash.indexOf('cfg=') !== -1) {
           try {
             var match = window.location.hash.match(/cfg=([^&]+)/);
@@ -1198,13 +1317,17 @@
       }
 
       function saveState() {
+        var serialized = JSON.stringify(state);
         try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          window.sessionStorage.setItem(STORAGE_KEY, serialized);
         } catch (err) {}
         try {
-          var encoded = encodeURIComponent(JSON.stringify(state));
+          window.localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (err) {}
+        try {
+          var encoded = encodeURIComponent(serialized);
           if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', '#cfg=' + encoded);
+            window.history.replaceState(null, '', window.location.pathname + window.location.search + '#cfg=' + encoded);
           }
         } catch (err) {}
       }
@@ -1331,7 +1454,19 @@
         var currentCoverExtra = getCoverExtra();
         var currentTeamExtra = getTeamExtra();
         var currentDeliveryExtra = getDeliveryExtra();
-        var total = BASE_PRICE + currentExtExtra + currentCoverExtra + currentTeamExtra + currentDeliveryExtra;
+        var hasEditablePrice = typeof PRECIO_EDITABLE_MXN === 'number' && isFinite(PRECIO_EDITABLE_MXN) && PRECIO_EDITABLE_MXN > 0;
+        var currentEditableExtra = (hasEditablePrice && state.editablePptx) ? PRECIO_EDITABLE_MXN : 0;
+        var total = BASE_PRICE + currentExtExtra + currentCoverExtra + currentTeamExtra + currentDeliveryExtra + currentEditableExtra;
+
+        if (editableWrap) {
+          editableWrap.hidden = !hasEditablePrice;
+        }
+        if (editablePriceEl && hasEditablePrice) {
+          editablePriceEl.textContent = '+ $' + PRECIO_EDITABLE_MXN.toFixed(2) + ' MXN';
+        }
+        if (editableCheck) {
+          editableCheck.checked = !!(hasEditablePrice && state.editablePptx);
+        }
 
         if (topbarPrice) topbarPrice.textContent = 'Total ' + formatMXN(total);
         if (totalEl) totalEl.textContent = formatMXN(total);
@@ -1339,7 +1474,7 @@
         /* Lógica estilo Apple en Extensión */
         extBtns.forEach(function (b) {
           var optExtra = parseFloat(b.getAttribute('data-cfg-ext-price')) || 0;
-          var optTotal = BASE_PRICE + optExtra + currentCoverExtra + currentTeamExtra + currentDeliveryExtra;
+          var optTotal = BASE_PRICE + optExtra + currentCoverExtra + currentTeamExtra + currentDeliveryExtra + currentEditableExtra;
           var diff = optExtra - currentExtExtra;
           var totalSpan = b.querySelector('[data-cfg-opt-total]');
           var diffSpan = b.querySelector('[data-cfg-opt-diff]');
@@ -1453,6 +1588,11 @@
           } else {
             summaryDelivery.textContent = daysCount + (daysCount === 1 ? ' día' : ' días') + ' (+$' + daysExtra.toFixed(2) + ')';
           }
+        }
+        if (summaryEditable) {
+          summaryEditable.textContent = (hasEditablePrice && state.editablePptx)
+            ? 'Incluido (PPTX editable +$' + PRECIO_EDITABLE_MXN.toFixed(2) + ')'
+            : 'Solo lectura (4 formatos)';
         }
       }
 
@@ -1793,6 +1933,14 @@
         });
       }
 
+      if (editableCheck) {
+        editableCheck.addEventListener('change', function () {
+          state.editablePptx = !!editableCheck.checked;
+          updatePricingAndSummary();
+          saveState();
+        });
+      }
+
       /* Restaurar estado guardado al cargar */
       var savedState = loadSavedState();
       if (savedState) {
@@ -1806,6 +1954,7 @@
         if (savedState.teamMembers) state.teamMembers = savedState.teamMembers;
         if (savedState.deliveryMode) state.deliveryMode = savedState.deliveryMode;
         if (savedState.deliveryDays) state.deliveryDays = savedState.deliveryDays;
+        if (typeof savedState.editablePptx === 'boolean') state.editablePptx = savedState.editablePptx;
       }
 
       var initialStyleBtn = styleBtns.filter(function (b) {
@@ -1825,6 +1974,10 @@
       selectCover(state.cover, false, false);
       selectTeam(state.team, false);
       selectDeliveryMode(state.deliveryMode, false);
+
+      if (window.EncardomyClipSession) {
+        window.EncardomyClipSession.mountReturnBanner(root.querySelector('.cfg-checkout-card') || root, payBtn);
+      }
 
       /* Precalentamiento silencioso del servidor de pagos mientras el cliente configura (ahorra 1.5–2.5s) */
       (function warmupCheckout() {
@@ -1848,6 +2001,14 @@
 
           var originalLabel = payBtn.textContent;
           var priceShown = totalEl ? totalEl.textContent : (topbarPrice ? topbarPrice.textContent : '');
+          saveState();
+          if (window.EncardomyClipSession) {
+            window.EncardomyClipSession.save({
+              route: 'cotizar-presentacion',
+              label: 'Presentación Encardomy',
+              total: priceShown
+            });
+          }
           payBtn.disabled = true;
           payBtn.textContent = 'Preparando pago seguro...';
           payMsg.textContent = 'Validando tu configuración y precio exacto...';
@@ -1911,7 +2072,7 @@
       };
 
       try {
-        var savedRaw = window.localStorage.getItem(STORAGE_KEY);
+        var savedRaw = window.sessionStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(STORAGE_KEY);
         if (savedRaw) {
           var parsed = JSON.parse(savedRaw);
           ALL_KEYS.forEach(function (k) {
@@ -1978,8 +2139,12 @@
       }
 
       function saveExamState() {
+        var serialized = JSON.stringify(state);
         try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          window.sessionStorage.setItem(STORAGE_KEY, serialized);
+        } catch (err) {}
+        try {
+          window.localStorage.setItem(STORAGE_KEY, serialized);
         } catch (err) {}
       }
 
@@ -2095,6 +2260,10 @@
 
       renderExam();
 
+      if (window.EncardomyClipSession) {
+        window.EncardomyClipSession.mountReturnBanner(root.querySelector('.cfg-checkout-card') || root, payBtn);
+      }
+
       /* Pre-calentamiento silencioso del Apps Script para acelerar Clip */
       setTimeout(function () {
         var warmUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
@@ -2115,6 +2284,14 @@
 
           var originalLabel = payBtn.textContent;
           var priceShown = fmtMXN(calcTotal());
+          saveExamState();
+          if (window.EncardomyClipSession) {
+            window.EncardomyClipSession.save({
+              route: 'cotizar-examen',
+              label: 'Preparación para exámenes',
+              total: priceShown
+            });
+          }
           payBtn.disabled = true;
           payBtn.textContent = 'Preparando pago seguro...';
           payMsg.textContent = 'Validando tu paquete de examen y total exacto...';
@@ -2558,11 +2735,31 @@
     /* Planes de Asesorías 1 a 1 con selector de sesiones y cobro directo en Clip (asesoria.html) */
     var aseCards = document.querySelectorAll('[data-ase-card]');
     if (aseCards.length) {
+      var ASE_STORAGE_KEY = 'encardomy_cfg_asesoria_v1';
+      var savedAseMap = {};
+      try {
+        var rawAse = window.sessionStorage.getItem(ASE_STORAGE_KEY);
+        if (rawAse) savedAseMap = JSON.parse(rawAse) || {};
+      } catch (e) {}
+
+      function saveAseMap() {
+        try {
+          window.sessionStorage.setItem(ASE_STORAGE_KEY, JSON.stringify(savedAseMap));
+        } catch (e) {}
+      }
+
+      if (window.EncardomyClipSession) {
+        var aseContainer = document.querySelector('.ase-plans-inner') || aseCards[0].parentNode;
+        var firstAsePay = aseCards[0].querySelector('[data-ase-pay]');
+        window.EncardomyClipSession.mountReturnBanner(aseContainer, firstAsePay);
+      }
+
       aseCards.forEach(function (card) {
         var duration = parseInt(card.getAttribute('data-ase-card'), 10) === 45 ? 45 : 30;
         var unitPrice = parseFloat(card.getAttribute('data-ase-unit')) || (duration === 45 ? 94.47 : 86.43);
-        var sessions = 1;
         var MAX_SESSIONS = 10;
+        var savedCount = parseInt(savedAseMap[String(duration)], 10);
+        var sessions = (isFinite(savedCount) && savedCount >= 1 && savedCount <= MAX_SESSIONS) ? savedCount : 1;
 
         var decBtn = card.querySelector('[data-ase-dec]');
         var incBtn = card.querySelector('[data-ase-inc]');
@@ -2585,6 +2782,8 @@
             unitNoteEl.textContent = sessions + (sessions === 1 ? ' sesión' : ' sesiones') + ' × ' + fmtMXN(unitPrice);
           }
           if (totalEl) totalEl.textContent = fmtMXN(total);
+          savedAseMap[String(duration)] = sessions;
+          saveAseMap();
         }
 
         if (decBtn) {
@@ -2618,6 +2817,15 @@
 
             var originalLabel = payBtn.textContent;
             var asePrice = fmtMXN(Math.round(unitPrice * sessions * 100) / 100);
+            savedAseMap[String(duration)] = sessions;
+            saveAseMap();
+            if (window.EncardomyClipSession) {
+              window.EncardomyClipSession.save({
+                route: 'cotizar-asesoria',
+                label: 'Asesoría 1 a 1 (' + duration + ' min)',
+                total: asePrice
+              });
+            }
             payBtn.disabled = true;
             payBtn.textContent = 'Conectando con Clip...';
             if (msgEl) msgEl.textContent = 'Reservando folio para ' + sessions + (sessions === 1 ? ' sesión' : ' sesiones') + ' de ' + duration + ' min...';
@@ -2783,6 +2991,7 @@
 
     /* === VOY POR TI — COTIZADOR INTERACTIVO Y ZONA DE ESTUDIO === */
     document.querySelectorAll('[data-vpt-root]').forEach(function (root) {
+      var VPT_STORAGE_KEY = 'encardomy_cfg_vpt_v1';
       var SERVICE_FEE = 357.84;
       var PRIMARY_ALCALDIAS = {
         'Cuauhtémoc': true,
@@ -2840,6 +3049,22 @@
         zoneStatus: 'pending',
         studyReason: ''
       };
+
+      function saveVptSession() {
+        try {
+          window.sessionStorage.setItem(VPT_STORAGE_KEY, JSON.stringify({
+            eventType: state.eventType,
+            walkOk: state.walkOk,
+            venue: venueInput ? venueInput.value : '',
+            alcaldia: alcaldiaSelect ? alcaldiaSelect.value : '',
+            address: addressInput ? addressInput.value : '',
+            station: stationInput ? stationInput.value : '',
+            date: dateInput ? dateInput.value : '',
+            time: timeInput ? timeInput.value : '',
+            ticket: ticketInput ? ticketInput.value : ''
+          }));
+        } catch (e) {}
+      }
 
       /* Fecha mínima = hoy */
       if (dateInput) {
@@ -3007,6 +3232,7 @@
             studyWaBtn.setAttribute('href', buildStudyWaUrl(state.studyReason));
           }
           syncSummary();
+          saveVptSession();
         });
       });
 
@@ -3019,6 +3245,7 @@
             b.setAttribute('aria-pressed', active ? 'true' : 'false');
           });
           evaluateQuickZone();
+          saveVptSession();
         });
       });
 
@@ -3026,6 +3253,7 @@
         alcaldiaSelect.addEventListener('change', function () {
           evaluateQuickZone();
           syncSummary();
+          saveVptSession();
         });
       }
 
@@ -3038,13 +3266,17 @@
             resetZoneResult();
           }
           syncSummary();
+          saveVptSession();
         };
         el.addEventListener('input', handleDetailChange);
         el.addEventListener('change', handleDetailChange);
       });
 
       if (ticketInput) {
-        ticketInput.addEventListener('input', syncSummary);
+        ticketInput.addEventListener('input', function () {
+          syncSummary();
+          saveVptSession();
+        });
       }
 
       function geocodeAndVerify(address, alcaldia, onDone) {
@@ -3170,6 +3402,14 @@
 
           var total = Math.round((SERVICE_FEE + ticket) * 100) / 100;
           var originalLabel = payBtn.textContent;
+          saveVptSession();
+          if (window.EncardomyClipSession) {
+            window.EncardomyClipSession.save({
+              route: 'cotizar-voy-por-ti',
+              label: 'Voy por ti',
+              total: fmtMXN(total)
+            });
+          }
           payBtn.disabled = true;
           payBtn.textContent = 'Conectando con Clip...';
           payMsg.textContent = 'Reservando tu folio y generando enlace seguro por ' + fmtMXN(total) + '...';
@@ -3219,6 +3459,44 @@
               payMsg.textContent = 'Hubo un problema al conectar con Clip: ' + err.message + '. Intenta de nuevo o escríbenos por WhatsApp.';
             });
         });
+      }
+
+      /* Restaurar selección de sesión en Voy por ti (si regresa de Clip o recarga) */
+      try {
+        var rawVpt = window.sessionStorage.getItem(VPT_STORAGE_KEY);
+        if (rawVpt) {
+          var savedVpt = JSON.parse(rawVpt);
+          if (savedVpt && typeof savedVpt === 'object') {
+            if (savedVpt.eventType) {
+              state.eventType = savedVpt.eventType;
+              typeBtns.forEach(function (b) {
+                var active = b.getAttribute('data-vpt-type') === state.eventType;
+                b.classList.toggle('is-selected', active);
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+              });
+            }
+            if (typeof savedVpt.walkOk === 'boolean') {
+              state.walkOk = savedVpt.walkOk;
+              walkBtns.forEach(function (b) {
+                var active = (b.getAttribute('data-vpt-walk') === 'ok') === state.walkOk;
+                b.classList.toggle('is-selected', active);
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+              });
+            }
+            if (venueInput && savedVpt.venue) venueInput.value = savedVpt.venue;
+            if (alcaldiaSelect && savedVpt.alcaldia) alcaldiaSelect.value = savedVpt.alcaldia;
+            if (addressInput && savedVpt.address) addressInput.value = savedVpt.address;
+            if (stationInput && savedVpt.station) stationInput.value = savedVpt.station;
+            if (dateInput && savedVpt.date) dateInput.value = savedVpt.date;
+            if (timeInput && savedVpt.time) timeInput.value = savedVpt.time;
+            if (ticketInput && savedVpt.ticket !== undefined && savedVpt.ticket !== '') ticketInput.value = savedVpt.ticket;
+            evaluateQuickZone();
+          }
+        }
+      } catch (e) {}
+
+      if (window.EncardomyClipSession) {
+        window.EncardomyClipSession.mountReturnBanner(root.querySelector('.vpt-summary-card') || root, payBtn || checkBtn);
       }
 
       syncSummary();
