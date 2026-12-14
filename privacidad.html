@@ -192,7 +192,8 @@
             <h2>2. Datos personales que recabamos</h2>
             <p>Dependiendo del servicio que utilices, podemos recabar únicamente los siguientes datos:</p>
             <ul class="legal-list">
-              <li><strong>Datos de identificación y contacto:</strong> nombre, correo electrónico y número de teléfono/WhatsApp.</li>
+              <li><strong>Datos de identificación y contacto:</strong> nombre completo, correo electrónico y número de teléfono/WhatsApp.</li>
+              <li><strong>Datos de cuenta y aula privada (Cursos Encardomy):</strong> nombre completo, correo electrónico, escuela o nivel educativo, fecha y hora de aceptación de documentos legales, cursos inscritos, vigencia activa y progreso de lecciones.</li>
               <li><strong>Datos académicos y de pedido:</strong> materia, tema, instrucciones, enlaces de Google Drive que decidas compartir y folios de seguimiento.</li>
               <li><strong>Datos logísticos (exclusivo para Voy por ti):</strong> nombre del recinto, alcaldía, dirección del teatro/museo/cine, estación cercana y fecha/hora del evento.</li>
               <li><strong>Datos para reembolso (solo cuando aplique una devolución autorizada):</strong> nombre del titular de la cuenta bancaria y cuenta CLABE para ejecutar la transferencia manual.</li>
@@ -200,7 +201,7 @@
             <div class="legal-callout">
               <strong>Qué datos NO recabamos ni guardamos</strong>
               <p>
-                Encardomy <strong>no recaba datos personales sensibles</strong>, <strong>no ve ni almacena números de tarjeta de débito/crédito ni CVV</strong> (todos los pagos los procesa directamente la pasarela externa <strong>Clip</strong>) y <strong>no sube a ningún servidor los archivos que procesas en nuestras Herramientas PDF</strong> (se ejecutan 100% en tu navegador).
+                Encardomy <strong>no recaba datos personales sensibles</strong>, <strong>no ve ni almacena números de tarjeta de débito/crédito ni CVV</strong> (todos los pagos los procesa directamente la pasarela externa <strong>Clip</strong>), <strong>no tiene acceso a tu contraseña en texto plano</strong> (se almacena cifrada en el servicio de autenticación) y <strong>no sube a ningún servidor los archivos que procesas en nuestras Herramientas PDF</strong> (se ejecutan 100% en tu navegador).
               </p>
             </div>
           </div>
@@ -209,6 +210,7 @@
             <h2>3. Finalidades del tratamiento</h2>
             <h3>Finalidades primarias (necesarias para prestarte el servicio)</h3>
             <ul class="legal-list">
+              <li>Crear, verificar y administrar tu cuenta de alumno en <strong>Cursos Encardomy</strong>, incluyendo validar si tu correo ya está registrado al iniciar sesión, controlar el acceso y vigencia en el aula privada y registrar tu avance de lecciones.</li>
               <li>Cotizar, procesar, confirmar y dar seguimiento a tus pedidos de Presentaciones, Preparación para exámenes, Asesorías 1 a 1, Voy por ti o Cursos.</li>
               <li>Recibir tus archivos o enlaces de Google Drive, coordinar horarios en Google Calendar/Meet y entregarte los productos o evidencias contratadas.</li>
               <li>Atender dudas, aclaraciones y, en los casos previstos en nuestra política, procesar reembolsos manuales por transferencia bancaria o gestionar créditos a favor.</li>
@@ -217,17 +219,20 @@
             <h3>Finalidades secundarias (opcionales)</h3>
             <ul class="legal-list">
               <li>Enviarte el newsletter semanal gratuito <strong>Mynkard</strong> a través de Substack, únicamente si decides suscribirte de forma voluntaria. Puedes darte de baja en cualquier momento desde el enlace al final de cada correo.</li>
+              <li>Notificarte por correo electrónico sobre lanzamientos o nuevos cursos de Encardomy si creaste una cuenta gratuita; puedes oponerte o pedir la baja en cualquier momento escribiendo a <a href="mailto:encardomy@gmail.com">encardomy@gmail.com</a>.</li>
             </ul>
           </div>
 
           <div class="legal-card">
             <h2>4. Proveedores y transferencias tecnológicas</h2>
             <p>
-              Encardomy no vende ni renta tus datos personales a terceros. Para operar el sitio y entregarte tus servicios utilizamos herramientas tecnológicas de terceros que actúan bajo sus propios avisos de privacidad:
+              Encardomy no vende ni renta tus datos personales a terceros. Para operar el sitio y entregarte tus servicios utilizamos proveedores tecnológicos que actúan como encargados o bajo sus propios avisos de privacidad (algunos con servidores ubicados en Estados Unidos, lo cual constituye una transferencia tecnológica internacional necesaria para prestar el servicio conforme a la LFPDPPP):
             </p>
             <ul class="legal-list">
+              <li><strong>Supabase:</strong> autenticación de cuentas, almacenamiento cifrado de contraseñas, base de datos PostgreSQL y control de acceso del aula privada de Cursos Encardomy.</li>
               <li><strong>Clip (PayClip):</strong> procesamiento seguro de pagos y generación de comprobantes.</li>
               <li><strong>Google (Drive, Calendar, Meet, Sheets y Apps Script):</strong> registro de folios, recepción de materiales compartidos y realización de videollamadas.</li>
+              <li><strong>Proveedores de video (YouTube / Bunny.net) y GitHub Pages:</strong> alojamiento estático del sitio y reproducción de lecciones dentro del aula privada.</li>
               <li><strong>WhatsApp (Meta):</strong> atención de dudas y seguimiento de pedidos pagados.</li>
               <li><strong>Substack:</strong> envío y gestión de suscripciones al newsletter Mynkard.</li>
               <li><strong>OpenStreetMap (Nominatim):</strong> consulta de coordenadas de la dirección del recinto cultural en <em>Voy por ti</em> para validar la zona de cobertura en CDMX.</li>
@@ -237,24 +242,24 @@
           <div class="legal-card">
             <h2>5. Uso de almacenamiento local del navegador y cookies</h2>
             <p>
-              Este sitio utiliza almacenamiento local del navegador (<code>localStorage</code> y <code>sessionStorage</code>) únicamente con fines técnicos y funcionales: recordar las opciones que seleccionas en los cotizadores para que no pierdas tu configuración al recargar y recordar si cerraste el botón flotante de dudas por WhatsApp. Encardomy no instala cookies publicitarias ni redes de anuncios de terceros.
+              Este sitio utiliza almacenamiento local del navegador (<code>localStorage</code> y <code>sessionStorage</code>) únicamente con fines técnicos y funcionales: mantener iniciada tu sesión de alumno en el aula privada (token de autenticación de Supabase), recordar las opciones que seleccionas en los cotizadores para que no pierdas tu configuración al recargar y recordar si cerraste el botón flotante de dudas por WhatsApp. Encardomy no instala cookies publicitarias ni redes de anuncios de terceros.
             </p>
           </div>
 
           <div class="legal-card">
-            <h2>6. Derechos ARCO y revocación del consentimiento</h2>
+            <h2>6. Derechos ARCO, eliminación de cuenta y revocación del consentimiento</h2>
             <p>
-              Tienes derecho a <strong>Acceder</strong> a tus datos personales, <strong>Rectificarlos</strong> si son inexactos, <strong>Cancelarlos</strong> cuando consideres que ya no son necesarios o <strong>Oponerte</strong> a su tratamiento (derechos ARCO), así como a revocar el consentimiento otorgado.
+              Tienes derecho a <strong>Acceder</strong> a tus datos personales, <strong>Rectificarlos</strong> si son inexactos, <strong>Cancelarlos</strong> cuando consideres que ya no son necesarios o <strong>Oponerte</strong> a su tratamiento (derechos ARCO), así como a revocar el consentimiento otorgado o solicitar la <strong>eliminación definitiva de tu cuenta de Cursos Encardomy</strong>.
             </p>
             <p>
-              Para ejercer cualquiera de estos derechos, envía un correo a <a href="mailto:encardomy@gmail.com">encardomy@gmail.com</a> con el asunto <strong>«Solicitud ARCO — Encardomy»</strong>, indicando tu nombre completo, el derecho que deseas ejercer, una descripción clara de los datos involucrados (por ejemplo, tu folio o correo) y un medio de contacto para responderte. Responderemos tu solicitud en un plazo máximo de <strong>20 días hábiles</strong> y, de resultar procedente, la haremos efectiva dentro de los <strong>15 días hábiles</strong> siguientes.
+              Para ejercer cualquiera de estos derechos, envía un correo a <a href="mailto:encardomy@gmail.com">encardomy@gmail.com</a> con el asunto <strong>«Solicitud ARCO — Encardomy»</strong>, indicando tu nombre completo, el derecho que deseas ejercer, una descripción clara de los datos involucrados (por ejemplo, tu folio o correo registrado) y un medio de contacto para responderte. Responderemos tu solicitud en un plazo máximo de <strong>20 días hábiles</strong> y, de resultar procedente, la haremos efectiva dentro de los <strong>15 días hábiles</strong> siguientes. La eliminación definitiva de una cuenta borra de forma irreversible el perfil, historial de avance y acceso a cursos vigentes sin derecho a reembolso.
             </p>
           </div>
 
           <div class="legal-card">
             <h2>7. Conservación y cambios al Aviso de Privacidad</h2>
             <p>
-              Conservaremos tus datos únicamente durante el tiempo necesario para cumplir con la entrega del servicio, atender aclaraciones o gestionar créditos vigentes (como el plazo de 3 meses en <em>Voy por ti</em>). Cualquier modificación a este Aviso de Privacidad se publicará directamente en esta misma página (<a href="privacidad.html">encardomy.shaminket.com/privacidad.html</a>).
+              Conservaremos tus datos únicamente durante el tiempo necesario para mantener activa tu cuenta de Cursos, cumplir con la entrega del servicio, atender aclaraciones o gestionar créditos vigentes (como el plazo de 3 meses en <em>Voy por ti</em>), o hasta que solicites su eliminación. Cualquier modificación a este Aviso de Privacidad se publicará directamente en esta misma página (<a href="privacidad.html">encardomy.shaminket.com/privacidad.html</a>).
             </p>
           </div>
         </article>
