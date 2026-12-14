@@ -12359,3 +12359,133 @@ p {
   display: none;
 }
 
+/* ==========================================================================
+   PREVENTA DE CURSOS — ETIQUETAS, RECORDATORIO CALENDARIO Y PRÓXIMOS ESTRENOS
+   ========================================================================== */
+.cat-presale-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+  background-color: var(--enc-navy);
+  color: var(--enc-white);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.cat-card-presale {
+  border-color: var(--enc-blue);
+}
+
+.cat-card-presale .cat-card-media {
+  position: relative;
+}
+
+.cat-presale-badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cat-badge-presale {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--enc-navy);
+  color: var(--enc-white);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.cat-badge-benefit {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--enc-mint);
+  color: var(--enc-navy);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.cat-card-meta-presale {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cat-cal-bar {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--enc-light);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cat-cal-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--enc-navy);
+}
+
+.cat-cal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cat-cal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid #D9E2EC;
+  background-color: var(--enc-light);
+  color: var(--enc-navy);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.cat-cal-btn:hover {
+  background-color: var(--enc-blue);
+  border-color: var(--enc-blue);
+  color: var(--enc-white);
+}
+
+.cat-cal-btn-wa {
+  background-color: var(--enc-white);
+  border-color: var(--enc-mint);
+  color: var(--enc-navy);
+}
+
+.cat-cal-btn-wa:hover {
+  background-color: var(--enc-mint);
+  border-color: var(--enc-mint);
+  color: var(--enc-white);
+}
+
+.aula-presale-section {
+  margin-bottom: 36px;
+}
+
+.aula-count-presale {
+  background-color: var(--enc-blue);
+  border-color: var(--enc-blue);
+  color: var(--enc-white);
+}
+
+

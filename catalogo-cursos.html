@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="48x48" href="assets/icons/favicon-48x48.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="css/template.css?v=15">
+  <link rel="stylesheet" href="css/template.css?v=21">
 </head>
 <body>
   <header class="site-nav" aria-label="Navegación principal">
@@ -109,9 +109,10 @@
     <section class="section section-white cat-hero" aria-label="Catálogo de cursos Encardomy">
       <div class="container cat-hero-inner">
         <div class="cat-hero-copy">
+          <span class="cat-presale-eyebrow">Preventa oficial · Beneficio de 60 días de acceso desde el estreno</span>
           <h1 class="cat-hero-title">Catálogo de cursos</h1>
           <p class="cat-hero-lead">
-            Elige tu curso, decide si quieres mantener los 30 días de acceso base o sumar bloques de 10 días adicionales por $53.28 MXN y completa tu pago seguro en Clip. Al confirmarse tu pago, te llevamos directo a registrarte o iniciar sesión<sup class="enc-sup">1</sup>.
+            Aparta nuestros primeros 3 cursos en preventa y recibe <strong>60 días de acceso</strong> (el doble del tiempo base) que empiezan a correr hasta el día de estreno. También puedes agendar cada fecha en tu calendario o activar recordatorio<sup class="enc-sup">1</sup>.
           </p>
         </div>
 
@@ -154,7 +155,7 @@
             <div class="cat-duration-head">
               <div>
                 <h3>Duración de tu acceso</h3>
-                <p>Cada curso dura 30 días naturales base. Agrega bloques de 10 días adicionales si quieres estudiar con más margen.</p>
+                <p data-chk-duration-desc>Cada curso dura 30 días naturales base. Agrega bloques de 10 días adicionales si quieres estudiar con más margen.</p>
               </div>
               <strong class="cat-duration-total" data-chk-days>30 días</strong>
             </div>
@@ -178,7 +179,7 @@
               <circle cx="12" cy="12" r="9"></circle>
               <path d="M8.5 12.5l2.3 2.3 4.7-5.1"></path>
             </svg>
-            <p>
+            <p data-chk-flow-text>
               <strong>Acceso inmediato tras el pago:</strong> en cuanto Clip confirme tu pago, te redirigimos automáticamente a la pantalla de acceso para crear tu cuenta o iniciar sesión y entrar a tu aula privada.
             </p>
           </div>
@@ -192,7 +193,8 @@
 
           <ul class="cfg-summary-list">
             <li><span>Curso</span><strong data-chk-sum-title>—</strong></li>
-            <li><span>Precio base (30 días)</span><strong data-chk-sum-base>$0.00 MXN</strong></li>
+            <li><span data-chk-base-label>Precio base (30 días)</span><strong data-chk-sum-base>$0.00 MXN</strong></li>
+            <li data-chk-start-row hidden><span>Inicio de acceso</span><strong data-chk-sum-start>—</strong></li>
             <li><span>Días adicionales</span><strong data-chk-sum-extra>+0 días ($0.00 MXN)</strong></li>
             <li><span>Vigencia total</span><strong data-chk-sum-days>30 días naturales</strong></li>
           </ul>
@@ -218,7 +220,7 @@
     <section class="section-soft prod-footnotes" aria-label="Notas y condiciones del catálogo de cursos">
       <div class="container">
         <ol class="prod-footnotes-list">
-          <li>Cada curso incluye 30 días naturales de acceso base desde su activación. Puedes sumar bloques adicionales de 10 días naturales por $53.28 MXN cada bloque al momento de tu compra en Clip.</li>
+          <li>Los cursos en preventa incluyen 60 días naturales de acceso que comienzan a contar a partir de la fecha oficial de estreno (no desde la fecha de compra). Los cursos ya estrenados incluyen 30 días naturales base, y en ambos casos puedes sumar bloques de 10 días adicionales por $53.28 MXN c/u.</li>
           <li>El registro o inicio de sesión en tu aula privada se habilita al concluir tu pago en Clip. El acceso es personal e intransferible conforme a nuestros <a href="terminos.html">Términos y condiciones</a>.</li>
         </ol>
       </div>
@@ -266,8 +268,8 @@
     </div>
   </footer>
 
-  <script src="js/nav.js?v=14"></script>
+  <script src="js/nav.js?v=16"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/cursos.js?v=3"></script>
+  <script src="js/cursos.js?v=5"></script>
 </body>
 </html>

@@ -51,6 +51,129 @@
     }
   }
 
+  var PRESALE_BASE_DAYS = 60;
+  var PRESALE_FALLBACK_COURSES = [
+    {
+      id: 'presale-ia-aplicada-al-estudio',
+      slug: 'ia-aplicada-al-estudio',
+      title: 'IA aplicada al estudio (sin copy-paste)',
+      subtitle: 'Usa IA como tutor real para investigar, resumir, practicar exámenes y mejorar tus entregas sin sonar robótico ni arriesgar plagio.',
+      description: 'Curso práctico en línea con ejemplos reales de bachillerato y universidad.',
+      price_mxn: 284.18,
+      validity_days: 60,
+      cover_url: 'assets/images/marca/cursos-birrete.png',
+      status: 'presale',
+      launch_at: '2027-02-12T12:00:00-06:00'
+    },
+    {
+      id: 'presale-expon-sin-nervios',
+      slug: 'expon-sin-nervios',
+      title: 'Expón sin nervios en 5 a 10 minutos',
+      subtitle: 'Prepara tu guion, controla los tiempos, domina el tono de voz y responde preguntas difíciles sin trabarte frente al salón.',
+      description: 'Método paso a paso para pasar de leer diapositivas a exponer con seguridad.',
+      price_mxn: 226.34,
+      validity_days: 60,
+      cover_url: 'assets/images/marca/cursos-birrete.png',
+      status: 'presale',
+      launch_at: '2027-04-12T12:00:00-06:00'
+    },
+    {
+      id: 'presale-semestre-sin-atrasos',
+      slug: 'semestre-sin-atrasos',
+      title: 'Semestre sin atrasos: sistema de entregas',
+      subtitle: 'Organiza tareas, proyectos y parciales en 15 minutos a la semana para dejar de desvelarte un día antes de entregar.',
+      description: 'Sistema ligero y realista pensado para el ritmo escolar de preparatoria y universidad.',
+      price_mxn: 213.42,
+      validity_days: 60,
+      cover_url: 'assets/images/marca/cursos-birrete.png',
+      status: 'presale',
+      launch_at: '2027-06-12T12:00:00-06:00'
+    }
+  ];
+
+  function fmtLongDate(isoDate) {
+    try {
+      return new Date(isoDate).toLocaleDateString('es-MX', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    } catch (e) {
+      return isoDate;
+    }
+  }
+
+  function isCoursePresale(course) {
+    if (!course) return false;
+    var launchMs = course.launch_at ? new Date(course.launch_at).getTime() : 0;
+    return course.status === 'presale' || (launchMs > Date.now());
+  }
+
+  function getCourseBaseDays(course) {
+    if (isCoursePresale(course)) {
+      return Number(course.validity_days) >= PRESALE_BASE_DAYS ? Number(course.validity_days) : PRESALE_BASE_DAYS;
+    }
+    return Number(course && course.validity_days) > 0 ? Number(course.validity_days) : BASE_DAYS;
+  }
+
+  function toCalendarUtcStamp(dateObj) {
+    function pad(v) { return v < 10 ? "0" + v : String(v); }
+    return (
+      dateObj.getUTCFullYear() +
+      pad(dateObj.getUTCMonth() + 1) +
+      pad(dateObj.getUTCDate()) + "T" +
+      pad(dateObj.getUTCHours()) +
+      pad(dateObj.getUTCMinutes()) +
+      pad(dateObj.getUTCSeconds()) + "Z"
+    );
+  }
+
+  function buildGoogleCalendarUrl(course) {
+    var start = new Date(course.launch_at || Date.now());
+    var end = new Date(start.getTime() + 60 * 60 * 1000);
+    var title = "Estreno curso Encardomy: " + (course.title || "Curso");
+    var details = "Hoy se estrena el curso \"" + (course.title || "") + "\" en Encardomy. Entra a tu aula en https://encardomy.shaminket.com/aula.html para comenzar tus 60 días de acceso.";
+    return (
+      "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      "&text=" + encodeURIComponent(title) +
+      "&dates=" + toCalendarUtcStamp(start) + "/" + toCalendarUtcStamp(end) +
+      "&details=" + encodeURIComponent(details) +
+      "&location=" + encodeURIComponent("https://encardomy.shaminket.com/aula.html")
+    );
+  }
+
+  function downloadCourseIcs(course) {
+    var start = new Date(course.launch_at || Date.now());
+    var end = new Date(start.getTime() + 60 * 60 * 1000);
+    var now = new Date();
+    var slug = String(course.slug || "curso").replace(/[^a-z0-9-]/gi, "-").toLowerCase();
+    var lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Encardomy//Cursos Preventa//ES",
+      "CALSCALE:GREGORIAN",
+      "BEGIN:VEVENT",
+      "UID:" + slug + "-estreno@encardomy.shaminket.com",
+      "DTSTAMP:" + toCalendarUtcStamp(now),
+      "DTSTART:" + toCalendarUtcStamp(start),
+      "DTEND:" + toCalendarUtcStamp(end),
+      "SUMMARY:Estreno curso Encardomy: " + String(course.title || "Curso").replace(/[\r\n]+/g, " "),
+      "DESCRIPTION:Hoy se estrena tu curso en Encardomy. Entra en https://encardomy.shaminket.com/aula.html para iniciar tus 60 dias de acceso.",
+      "URL:https://encardomy.shaminket.com/aula.html",
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ];
+    var blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "estreno-" + slug + ".ics";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
   function buildEmbedUrl(provider, ref) {
     var clean = String(ref || '').trim();
     if (!clean) return '';
@@ -82,7 +205,7 @@
   }
 
   /* ========================================================================
-     1. CATÁLOGO DE CURSOS + CALCULADORA 30 DÍAS (+10 DÍAS / $53.28) + CLIP (catalogo-cursos.html)
+     1. CATÁLOGO DE CURSOS + PREVENTA (60 DÍAS DESDE ESTRENO) + CLIP (catalogo-cursos.html)
      ======================================================================== */
   var catalogRoot = document.querySelector('[data-cursos-catalog]');
   if (catalogRoot) {
@@ -100,6 +223,11 @@
 
     var chkTitle = chkSection && chkSection.querySelector('[data-chk-title]');
     var chkDesc = chkSection && chkSection.querySelector('[data-chk-desc]');
+    var chkDurationDesc = chkSection && chkSection.querySelector('[data-chk-duration-desc]');
+    var chkFlowText = chkSection && chkSection.querySelector('[data-chk-flow-text]');
+    var chkBaseLabel = chkSection && chkSection.querySelector('[data-chk-base-label]');
+    var chkStartRow = chkSection && chkSection.querySelector('[data-chk-start-row]');
+    var chkSumStart = chkSection && chkSection.querySelector('[data-chk-sum-start]');
     var chkDays = chkSection && chkSection.querySelector('[data-chk-days]');
     var chkBlocks = chkSection && chkSection.querySelector('[data-chk-blocks]');
     var chkExtraLabel = chkSection && chkSection.querySelector('[data-chk-extra-label]');
@@ -116,14 +244,34 @@
 
     function updateCheckoutUI() {
       if (!selectedCourse || !chkSection) return;
+      var presale = isCoursePresale(selectedCourse);
+      var baseDays = getCourseBaseDays(selectedCourse);
       var basePrice = round2(selectedCourse.price_mxn);
       var extraDays = extraBlocks * EXTRA_STEP_DAYS;
-      var totalDays = BASE_DAYS + extraDays;
+      var totalDays = baseDays + extraDays;
       var extraCost = round2(extraBlocks * EXTRA_STEP_PRICE);
       var total = round2(basePrice + extraCost);
+      var launchLabel = selectedCourse.launch_at ? fmtLongDate(selectedCourse.launch_at) : '';
 
       if (chkTitle) chkTitle.textContent = selectedCourse.title;
       if (chkDesc) chkDesc.textContent = selectedCourse.subtitle || selectedCourse.description || 'Acceso en línea con tu cuenta personal y avance guardado.';
+      if (chkDurationDesc) {
+        chkDurationDesc.textContent = presale
+          ? 'Beneficio de preventa: incluye ' + baseDays + ' días naturales base que empiezan a contar hasta el ' + launchLabel + '. También puedes sumar bloques de 10 días extra.'
+          : 'Cada curso dura ' + baseDays + ' días naturales base. Agrega bloques de 10 días adicionales si quieres estudiar con más margen.';
+      }
+      if (chkFlowText) {
+        chkFlowText.innerHTML = presale
+          ? '<strong>Lugar apartado en preventa:</strong> al pagar en Clip activas tu cuenta y ves tu curso en «Próximos estrenos». Tus ' + totalDays + ' días empiezan a correr hasta el ' + esc(launchLabel) + '.'
+          : '<strong>Acceso inmediato tras el pago:</strong> en cuanto Clip confirme tu pago, te redirigimos automáticamente a la pantalla de acceso para crear tu cuenta o iniciar sesión y entrar a tu aula privada.';
+      }
+      if (chkBaseLabel) {
+        chkBaseLabel.textContent = presale
+          ? 'Preventa (' + baseDays + ' días desde estreno)'
+          : 'Precio base (' + baseDays + ' días)';
+      }
+      if (chkStartRow) chkStartRow.hidden = !(presale && launchLabel);
+      if (chkSumStart && launchLabel) chkSumStart.textContent = launchLabel;
       if (chkDays) chkDays.textContent = totalDays + ' días';
       if (chkBlocks) chkBlocks.textContent = String(extraBlocks);
       if (chkExtraLabel) {
@@ -135,10 +283,18 @@
       if (chkSumTitle) chkSumTitle.textContent = selectedCourse.title;
       if (chkSumBase) chkSumBase.textContent = '$' + basePrice.toFixed(2) + ' MXN';
       if (chkSumExtra) chkSumExtra.textContent = '+' + extraDays + ' días ($' + extraCost.toFixed(2) + ' MXN)';
-      if (chkSumDays) chkSumDays.textContent = totalDays + ' días naturales';
+      if (chkSumDays) {
+        chkSumDays.textContent = presale && launchLabel
+          ? totalDays + ' días (desde ' + fmtDate(selectedCourse.launch_at) + ')'
+          : totalDays + ' días naturales';
+      }
       if (chkMinus) chkMinus.disabled = extraBlocks <= 0;
       if (chkPlus) chkPlus.disabled = extraBlocks >= MAX_EXTRA_BLOCKS;
-      if (chkPayBtn) chkPayBtn.textContent = 'Pagar $' + total.toFixed(2) + ' MXN con Clip';
+      if (chkPayBtn) {
+        chkPayBtn.textContent = presale
+          ? 'Apartar en preventa · $' + total.toFixed(2) + ' MXN'
+          : 'Pagar $' + total.toFixed(2) + ' MXN con Clip';
+      }
     }
 
     function selectCourse(course) {
@@ -199,13 +355,17 @@
         chkPayBtn.textContent = 'Generando enlace seguro de Clip...';
         if (chkMsg) chkMsg.textContent = '';
 
+        var presale = isCoursePresale(selectedCourse);
         var payload = {
           product: 'curso',
           courseId: selectedCourse.id,
           courseSlug: selectedCourse.slug,
           courseTitle: selectedCourse.title,
           basePrice: round2(selectedCourse.price_mxn),
-          extraBlocks: extraBlocks
+          extraBlocks: extraBlocks,
+          isPresale: presale,
+          launchAt: presale ? (selectedCourse.launch_at || '') : '',
+          launchDateLabel: presale && selectedCourse.launch_at ? fmtDate(selectedCourse.launch_at) : ''
         };
 
         fetch(apiUrl, {
@@ -228,73 +388,112 @@
       });
     }
 
+    function renderCatalogRows(rows) {
+      if (!gridEl) return;
+      gridEl.innerHTML = rows.map(function (c, idx) {
+        var presale = isCoursePresale(c);
+        var baseDays = getCourseBaseDays(c);
+        var isSoon = c.status === 'coming_soon' || !(Number(c.price_mxn) > 0);
+        var launchShort = c.launch_at ? fmtDate(c.launch_at) : '';
+        var launchLong = c.launch_at ? fmtLongDate(c.launch_at) : '';
+        var daysToLaunch = c.launch_at ? daysLeft(c.launch_at) : 0;
+
+        var cta = isSoon
+          ? '<a href="' + WA_URL + '?text=' + encodeURIComponent('Hola, avísenme cuando esté disponible el curso: ' + c.title) + '" target="_blank" rel="noopener" class="btn btn-secondary">Avisarme al abrir</a>'
+          : '<button type="button" class="btn btn-primary" data-pick-course="' + idx + '">' + (presale ? 'Apartar en preventa' : 'Elegir y pagar con Clip') + '</button>';
+
+        var badgesHtml = presale
+          ? '<div class="cat-presale-badges">' +
+            '  <span class="cat-badge-presale">Preventa · Estrena ' + esc(launchShort) + '</span>' +
+            '  <span class="cat-badge-benefit">' + baseDays + ' días de acceso</span>' +
+            '</div>'
+          : '';
+
+        var metaHtml = presale
+          ? '<div class="cat-card-meta cat-card-meta-presale">' +
+            '  <span>Estreno: <strong>' + esc(launchLong) + '</strong> (faltan ' + daysToLaunch + (daysToLaunch === 1 ? ' día' : ' días') + ')</span>' +
+            '  <span>Tus <strong>' + baseDays + ' días</strong> empiezan a contar hasta el estreno.</span>' +
+            '</div>'
+          : '<div class="cat-card-meta">' +
+            '  <span>Vigencia base: <strong>' + baseDays + ' días</strong> (+10 días por $53.28 MXN)</span>' +
+            '</div>';
+
+        var waNotifyText = 'Hola, quiero que me avisen el ' + launchLong + ' cuando se estrene el curso "' + c.title + '" de Encardomy.';
+        var calBarHtml = presale && c.launch_at
+          ? '<div class="cat-cal-bar">' +
+            '  <span class="cat-cal-label">Agendar estreno o activar aviso:</span>' +
+            '  <div class="cat-cal-actions">' +
+            '    <a href="' + esc(buildGoogleCalendarUrl(c)) + '" target="_blank" rel="noopener" class="cat-cal-btn">Google Calendar</a>' +
+            '    <button type="button" class="cat-cal-btn" data-course-ics="' + idx + '">Apple / iCal (.ics)</button>' +
+            '    <a href="' + WA_URL + '?text=' + encodeURIComponent(waNotifyText) + '" target="_blank" rel="noopener" class="cat-cal-btn cat-cal-btn-wa">Avisarme</a>' +
+            '  </div>' +
+            '</div>'
+          : '';
+
+        return (
+          '<article class="cat-card' + (presale ? ' cat-card-presale' : '') + '">' +
+          '  <div class="cat-card-media">' +
+          '    <img src="' + esc(c.cover_url || 'assets/images/marca/cursos-birrete.png') + '" alt="' + esc(c.title) + '" loading="lazy">' +
+          '    ' + badgesHtml +
+          '  </div>' +
+          '  <div class="cat-card-body">' +
+          '    <h3>' + esc(c.title) + '</h3>' +
+          '    <p>' + esc(c.subtitle || c.description) + '</p>' +
+          '    ' + metaHtml +
+          '    ' + calBarHtml +
+          '    <div class="cat-card-foot">' +
+          '      <strong class="cat-price">' + fmtMXN(c.price_mxn) + '</strong>' +
+          '      ' + cta +
+          '    </div>' +
+          '  </div>' +
+          '</article>'
+        );
+      }).join('');
+
+      gridEl.querySelectorAll('[data-pick-course]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var i = parseInt(btn.getAttribute('data-pick-course'), 10);
+          if (rows[i]) selectCourse(rows[i]);
+        });
+      });
+
+      gridEl.querySelectorAll('[data-course-ics]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var i = parseInt(btn.getAttribute('data-course-ics'), 10);
+          if (rows[i] && rows[i].launch_at) downloadCourseIcs(rows[i]);
+        });
+      });
+
+      var preSlug = paramsCat.get('curso');
+      if (preSlug) {
+        var match = rows.find(function (r) { return r.slug === preSlug && r.status !== 'coming_soon' && Number(r.price_mxn) > 0; });
+        if (match) selectCourse(match);
+      }
+    }
+
     sb.from('courses')
-      .select('id, slug, title, subtitle, description, price_mxn, validity_days, cover_url, status')
+      .select('id, slug, title, subtitle, description, price_mxn, validity_days, cover_url, status, launch_at')
       .order('sort_order', { ascending: true })
       .then(function (res) {
-        if (!gridEl) return;
+        if (!res.error && res.data && res.data.length) {
+          renderCatalogRows(res.data);
+          return;
+        }
         if (res.error) {
-          gridEl.innerHTML =
-            '<div class="crs-empty">' +
-            '  <h3>Catálogo en sincronización</h3>' +
-            '  <p>En este momento estamos actualizando los cursos disponibles. Escríbenos por WhatsApp si necesitas información inmediata.</p>' +
-            '  <div class="crs-hero-actions">' +
-            '    <a href="' + WA_URL + '?text=' + encodeURIComponent('Hola, quiero información sobre el catálogo de cursos de Encardomy.') + '" target="_blank" rel="noopener" class="btn btn-primary">Preguntar por WhatsApp</a>' +
-            '  </div>' +
-            '</div>';
-          return;
+          return sb.from('courses')
+            .select('id, slug, title, subtitle, description, price_mxn, validity_days, cover_url, status')
+            .order('sort_order', { ascending: true })
+            .then(function (fallbackRes) {
+              var rows = (!fallbackRes.error && fallbackRes.data && fallbackRes.data.length)
+                ? fallbackRes.data
+                : PRESALE_FALLBACK_COURSES;
+              renderCatalogRows(rows);
+            });
         }
-
-        var rows = res.data || [];
-        if (!rows.length) {
-          gridEl.innerHTML =
-            '<div class="crs-empty">' +
-            '  <h3>Muy pronto publicaremos nuestros primeros cursos</h3>' +
-            '  <p>La plataforma de pago con Clip y el aula privada ya están listas. En cuanto activemos el primer curso aparecerá aquí para elegir tus días y pagar directo.</p>' +
-            '  <div class="crs-hero-actions">' +
-            '    <a href="' + WA_URL + '?text=' + encodeURIComponent('Hola, avísenme cuando salga el primer curso de Encardomy.') + '" target="_blank" rel="noopener" class="btn btn-primary">Avisarme por WhatsApp</a>' +
-            '    <a href="cursos.html" class="btn btn-secondary">Volver a Cursos</a>' +
-            '  </div>' +
-            '</div>';
-          return;
-        }
-
-        gridEl.innerHTML = rows.map(function (c, idx) {
-          var isSoon = c.status === 'coming_soon' || !(Number(c.price_mxn) > 0);
-          var cta = isSoon
-            ? '<a href="' + WA_URL + '?text=' + encodeURIComponent('Hola, avísenme cuando esté disponible el curso: ' + c.title) + '" target="_blank" rel="noopener" class="btn btn-secondary">Avisarme al abrir</a>'
-            : '<button type="button" class="btn btn-primary" data-pick-course="' + idx + '">Elegir y pagar con Clip</button>';
-
-          return (
-            '<article class="cat-card">' +
-            '  <div class="cat-card-media"><img src="' + esc(c.cover_url || 'assets/images/marca/cursos-birrete.png') + '" alt="' + esc(c.title) + '" loading="lazy"></div>' +
-            '  <div class="cat-card-body">' +
-            '    <h3>' + esc(c.title) + '</h3>' +
-            '    <p>' + esc(c.subtitle || c.description) + '</p>' +
-            '    <div class="cat-card-meta">' +
-            '      <span>Vigencia base: <strong>30 días</strong> (+10 días por $53.28 MXN)</span>' +
-            '    </div>' +
-            '    <div class="cat-card-foot">' +
-            '      <strong class="cat-price">' + fmtMXN(c.price_mxn) + '</strong>' +
-            '      ' + cta +
-            '    </div>' +
-            '  </div>' +
-            '</article>'
-          );
-        }).join('');
-
-        gridEl.querySelectorAll('[data-pick-course]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var i = parseInt(btn.getAttribute('data-pick-course'), 10);
-            if (rows[i]) selectCourse(rows[i]);
-          });
-        });
-
-        var preSlug = paramsCat.get('curso');
-        if (preSlug) {
-          var match = rows.find(function (r) { return r.slug === preSlug && r.status !== 'coming_soon' && Number(r.price_mxn) > 0; });
-          if (match) selectCourse(match);
-        }
+        renderCatalogRows(PRESALE_FALLBACK_COURSES);
+      })
+      .catch(function () {
+        renderCatalogRows(PRESALE_FALLBACK_COURSES);
       });
   }
 
@@ -814,10 +1013,24 @@
       var renovadoDias = Math.max(10, Math.min(120, parseInt(aulaParams.get('dias'), 10) || EXTRA_STEP_DAYS));
       var payError = aulaParams.get('pago') === 'error';
 
+      function fetchUserEnrollments() {
+        return sb.from('enrollments')
+          .select('id, starts_at, expires_at, status, folio_clip, courses(id, slug, title, subtitle, cover_url, launch_at)')
+          .eq('user_id', activeUser.id)
+          .order('created_at', { ascending: false })
+          .then(function (res) {
+            if (!res.error) return res;
+            return sb.from('enrollments')
+              .select('id, expires_at, status, folio_clip, courses(id, slug, title, subtitle, cover_url)')
+              .eq('user_id', activeUser.id)
+              .order('created_at', { ascending: false });
+          });
+      }
+
       function loadAndRenderAula(bannerHtml) {
         Promise.all([
           sb.from('profiles').select('full_name, school, email').eq('id', activeUser.id).maybeSingle(),
-          sb.from('enrollments').select('id, expires_at, status, folio_clip, courses(id, slug, title, subtitle, cover_url)').eq('user_id', activeUser.id).order('created_at', { ascending: false })
+          fetchUserEnrollments()
         ]).then(function (results) {
           var prof = results[0] && results[0].data;
           var enrolls = (results[1] && results[1].data) || [];
@@ -839,7 +1052,7 @@
           if (!enrolls.length) {
             var folioHint = recentFolio
               ? '<p>Recibimos tu folio <strong>' + esc(recentFolio) + '</strong>. Si acabas de pagar en Clip, envíanos tu folio por WhatsApp para activar tu curso de inmediato.</p>'
-              : '<p>Aún no tienes cursos inscritos en esta cuenta. Explora el catálogo para elegir tu curso y tus días de acceso.</p>';
+              : '<p>Aún no tienes cursos inscritos en esta cuenta. Explora el catálogo para apartar en preventa o elegir tu curso.</p>';
 
             listView.innerHTML =
               (bannerHtml || '') +
@@ -854,9 +1067,18 @@
             return;
           }
 
+          var presaleEnrolls = [];
           var activeEnrolls = [];
           var expiredEnrolls = [];
+          var nowMs = Date.now();
           enrolls.forEach(function (en, idx) {
+            var c = en.courses || {};
+            var startIso = en.starts_at || c.launch_at || '';
+            var isUpcoming = startIso && new Date(startIso).getTime() > nowMs;
+            if (isUpcoming && en.status === 'active') {
+              presaleEnrolls.push({ en: en, idx: idx, startIso: startIso });
+              return;
+            }
             var left = daysLeft(en.expires_at);
             var isValid = en.status === 'active' && left > 0;
             if (isValid) {
@@ -867,6 +1089,53 @@
           });
 
           var html = bannerHtml || '';
+
+          if (presaleEnrolls.length) {
+            var presaleCardsHtml = presaleEnrolls.map(function (item) {
+              var en = item.en;
+              var c = en.courses || {};
+              var fakeCourse = { title: c.title, slug: c.slug, launch_at: item.startIso };
+              var daysToOpen = daysLeft(item.startIso);
+              return (
+                '<article class="cat-card cat-card-presale">' +
+                '  <div class="cat-card-media">' +
+                '    <img src="' + esc(c.cover_url || 'assets/images/marca/cursos-birrete.png') + '" alt="' + esc(c.title) + '">' +
+                '    <div class="cat-presale-badges">' +
+                '      <span class="cat-badge-presale">Estrena ' + esc(fmtDate(item.startIso)) + '</span>' +
+                '      <span class="cat-badge-benefit">60 días desde el estreno</span>' +
+                '    </div>' +
+                '  </div>' +
+                '  <div class="cat-card-body">' +
+                '    <h3>' + esc(c.title || 'Curso Encardomy') + '</h3>' +
+                '    <p>' + esc(c.subtitle || '') + '</p>' +
+                '    <div class="cat-card-meta cat-card-meta-presale">' +
+                '      <span>Faltan <strong>' + daysToOpen + (daysToOpen === 1 ? ' día' : ' días') + '</strong> para el estreno (' + esc(fmtLongDate(item.startIso)) + ').</span>' +
+                '      <span>Tus días de acceso empiezan a contar hasta ese día (vence el <strong>' + esc(fmtDate(en.expires_at)) + '</strong>).</span>' +
+                '    </div>' +
+                '    <div class="cat-cal-bar">' +
+                '      <span class="cat-cal-label">Agendar recordatorio:</span>' +
+                '      <div class="cat-cal-actions">' +
+                '        <a href="' + esc(buildGoogleCalendarUrl(fakeCourse)) + '" target="_blank" rel="noopener" class="cat-cal-btn">Google Calendar</a>' +
+                '        <button type="button" class="cat-cal-btn" data-aula-ics="' + item.idx + '">Apple / iCal (.ics)</button>' +
+                '      </div>' +
+                '    </div>' +
+                '  </div>' +
+                '</article>'
+              );
+            }).join('');
+
+            html +=
+              '<section class="aula-section aula-presale-section" aria-label="Próximos estrenos en preventa">' +
+              '  <div class="aula-section-head">' +
+              '    <div>' +
+              '      <h2>Próximos estrenos (Preventa)</h2>' +
+              '      <p>Tu lugar ya está apartado. Tus 60 días de acceso comienzan automáticamente en la fecha de estreno.</p>' +
+              '    </div>' +
+              '    <span class="aula-count-pill aula-count-presale">' + presaleEnrolls.length + (presaleEnrolls.length === 1 ? ' apartado' : ' apartados') + '</span>' +
+              '  </div>' +
+              '  <div class="cat-grid">' + presaleCardsHtml + '</div>' +
+              '</section>';
+          }
 
           if (activeEnrolls.length) {
             var activeCardsHtml = activeEnrolls.map(function (item) {
@@ -899,7 +1168,7 @@
               '  </div>' +
               '  <div class="cat-grid">' + activeCardsHtml + '</div>' +
               '</section>';
-          } else {
+          } else if (!presaleEnrolls.length) {
             html +=
               '<div class="aula-empty-active">' +
               '  <div>' +
@@ -952,6 +1221,19 @@
           }
 
           listView.innerHTML = html;
+
+          listView.querySelectorAll('[data-aula-ics]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var i = parseInt(btn.getAttribute('data-aula-ics'), 10);
+              var en = enrolls[i];
+              if (!en) return;
+              var c = en.courses || {};
+              var startIso = en.starts_at || c.launch_at;
+              if (startIso) {
+                downloadCourseIcs({ title: c.title || 'Curso Encardomy', slug: c.slug || 'curso', launch_at: startIso });
+              }
+            });
+          });
 
           listView.querySelectorAll('[data-open-enroll]').forEach(function (btn) {
             btn.addEventListener('click', function () {
