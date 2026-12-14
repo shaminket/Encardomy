@@ -12488,4 +12488,496 @@ p {
   color: var(--enc-white);
 }
 
+/* ==========================================================================
+   OPTIMIZACIÓN OFICIAL PARA TABLETAS (HORIZONTAL Y VERTICAL)
+   - Tableta horizontal (1024px–1240px): versión de compu más estrecha y fluida
+   - Tableta vertical (768px–1023px): versión de celular más espaciada y limpia
+   ========================================================================== */
+
+@media (min-width: 1024px) and (max-width: 1240px) {
+  :root {
+    --gutter: 28px;
+    --section-py: 76px;
+  }
+
+  h1 { font-size: 3rem; }
+  h2 { font-size: 2.2rem; }
+  h3 { font-size: 1.32rem; }
+  p { font-size: 1.04rem; }
+
+  .site-nav {
+    height: 68px;
+    min-height: 62px;
+    max-height: 72px;
+  }
+
+  .nav-backdrop,
+  .nav-drawer,
+  .cfg-topbar {
+    top: 68px;
+  }
+
+  .site-nav-inner {
+    padding: 0 20px;
+    gap: 14px;
+  }
+
+  .nav-brand img {
+    height: 50px;
+  }
+
+  .nav-links {
+    gap: 4px;
+  }
+
+  .nav-link {
+    font-size: 0.92rem;
+    padding: 8px 10px;
+  }
+
+  .hero-section {
+    min-height: auto;
+    padding-top: 52px;
+    padding-bottom: 64px;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .hero-title {
+    font-size: clamp(2.15rem, 3.3vw, 2.85rem);
+  }
+
+  .hero-cards,
+  .hero-cards-col {
+    gap: 14px;
+  }
+
+  .hero-cards-col-offset {
+    margin-top: 16px;
+  }
+
+  .hero-card-body {
+    padding: 16px;
+  }
+
+  .showcase-section {
+    padding-top: 76px;
+    padding-bottom: 80px;
+  }
+
+  .showcase-stage {
+    max-width: 960px;
+  }
+
+  .slide-left {
+    transform: translateX(14px) scale(0.95);
+  }
+
+  .slide-right {
+    transform: translateX(-14px) scale(0.95);
+  }
+
+  .slide-center {
+    padding: 28px 26px;
+  }
+
+  .escritos-banner {
+    padding-top: 76px;
+    padding-bottom: 76px;
+  }
+
+  .escritos-grid {
+    grid-template-columns: 0.72fr 1.56fr 0.72fr;
+    gap: 22px;
+  }
+
+  .promo-tile {
+    padding: 48px 32px 40px;
+    min-height: 460px;
+    gap: 28px;
+  }
+
+  .promo-wide {
+    padding: 42px 38px;
+    gap: 32px;
+  }
+
+  .cursos-fullscreen {
+    min-height: auto;
+    padding: 68px 32px;
+  }
+
+  .cursos-grid {
+    min-height: auto;
+    gap: 28px;
+  }
+
+  .cursos-copy {
+    padding-left: 0;
+    gap: 20px;
+  }
+
+  .cursos-title {
+    font-size: clamp(3rem, 5.2vw, 4.4rem);
+  }
+
+  .cursos-subtitle {
+    font-size: 1.25rem;
+  }
+
+  .cursos-art {
+    width: 100%;
+    max-height: 460px;
+  }
+
+  .about-grid {
+    gap: 40px;
+  }
+
+  .about-circle {
+    max-width: 340px;
+  }
+
+  .trust-stats {
+    gap: 14px;
+  }
+
+  .trust-stat strong {
+    font-size: clamp(1.45rem, 2.1vw, 1.9rem);
+  }
+
+  .yt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .newsletter-split {
+    min-height: 480px;
+  }
+
+  .newsletter-visual,
+  .newsletter-copy {
+    padding: 52px 32px;
+  }
+
+  .store-top {
+    gap: 20px;
+  }
+
+  .store-cat-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 40px;
+  }
+
+  .store-card {
+    flex: 0 0 320px;
+    min-height: 400px;
+  }
+
+  .store-diff-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prod-hero {
+    min-height: auto;
+    padding: 48px 28px 60px;
+  }
+
+  .prod-hero-grid {
+    grid-template-columns: 0.96fr 1.04fr;
+    gap: 32px;
+  }
+
+  .cfg-layout {
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 32px;
+  }
+
+  .cfg-inbox-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .cat-checkout-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 28px;
+  }
+
+  .ase-plan-hero {
+    padding: 32px 28px;
+    gap: 24px;
+  }
+
+  .ase-host-grid,
+  .vpt-hero-grid,
+  .vpt-quoter-grid {
+    gap: 28px;
+  }
+
+  .footer-grid {
+    gap: 28px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --gutter: 36px;
+    --section-py: 68px;
+  }
+
+  h1 { font-size: 2.55rem; }
+  h2 { font-size: 1.95rem; }
+  h3 { font-size: 1.28rem; }
+  p { font-size: 1.04rem; }
+
+  .site-nav {
+    height: 66px;
+    min-height: 60px;
+    max-height: 70px;
+  }
+
+  .nav-backdrop,
+  .nav-drawer,
+  .cfg-topbar {
+    top: 66px;
+  }
+
+  .site-nav-inner {
+    padding: 0 28px;
+  }
+
+  .nav-brand img {
+    height: 48px;
+  }
+
+  .split {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .split-reverse > :first-child {
+    order: 0;
+  }
+
+  .hero-section {
+    min-height: auto;
+    padding: 48px 36px 56px;
+    background-position: center bottom;
+  }
+
+  .hero-section::before {
+    background-color: rgba(255, 255, 255, 0.72);
+  }
+
+  .hero-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .hero-card-wide {
+    grid-column: 1 / -1;
+  }
+
+  .cursos-fullscreen {
+    min-height: auto;
+    padding: 64px 36px;
+  }
+
+  .cursos-grid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 32px;
+  }
+
+  .cursos-copy {
+    align-items: center;
+    text-align: center;
+    padding-left: 0;
+    gap: 20px;
+  }
+
+  .cursos-pills {
+    justify-content: center;
+  }
+
+  .cursos-title {
+    font-size: 2.9rem;
+  }
+
+  .cursos-subtitle {
+    font-size: 1.18rem;
+    max-width: 580px;
+  }
+
+  .cursos-art {
+    width: 100%;
+    max-width: 420px;
+    max-height: 360px;
+  }
+
+  .about-section {
+    padding-top: 68px;
+    padding-bottom: 72px;
+  }
+
+  .about-header {
+    margin-bottom: 36px;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .about-media {
+    order: -1;
+  }
+
+  .about-circle {
+    max-width: 280px;
+  }
+
+  .trust-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
+    max-width: 640px;
+  }
+
+  .trust-stat:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .yt-section {
+    padding-top: 68px;
+    padding-bottom: 72px;
+  }
+
+  .yt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .newsletter-split {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .newsletter-visual,
+  .newsletter-copy {
+    padding: 52px 36px;
+  }
+
+  .blog-section {
+    padding-top: 68px;
+    padding-bottom: 72px;
+  }
+
+  .blog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .contact-section {
+    padding-top: 68px;
+    padding-bottom: 76px;
+  }
+
+  .contact-card {
+    padding: 34px 28px;
+  }
+
+  .store-top {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .store-emblem {
+    display: none;
+  }
+
+  .store-help,
+  .store-help-links {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .store-cat-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 36px;
+  }
+
+  .store-card {
+    flex: 0 0 340px;
+    min-height: 400px;
+  }
+
+  .store-diff-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prod-hero {
+    min-height: auto;
+    padding: 48px 36px 56px;
+  }
+
+  .prod-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .prod-hero-head {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .ase-topics-grid {
+    grid-template-columns: 1fr;
+    max-width: 640px;
+  }
+
+  .ase-plan-hero {
+    padding: 32px 26px;
+  }
+
+  .vpt-pass-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cfg-section {
+    padding-top: 40px;
+    padding-bottom: 72px;
+  }
+
+  .cfg-layout {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .cfg-stage {
+    padding: 22px;
+  }
+
+  .site-footer {
+    padding: 56px 36px 32px;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 28px;
+  }
+}
+
 
