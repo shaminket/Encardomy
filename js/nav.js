@@ -5,6 +5,24 @@
  * - Buscador: tolera errores de ortografía, interpreta palabras clave y filtra por categoría.
  */
 (function () {
+  /* URLs limpias sin .html en producción (GitHub Pages soporta rutas sin extensión) */
+  var IS_FILE_PROTOCOL = window.location.protocol === 'file:';
+  function toCleanHref(href) {
+    if (IS_FILE_PROTOCOL || !href) return href;
+    if (/^(?:https?:|mailto:|tel:|#|javascript:)/i.test(href)) return href;
+    return href.replace(/(^|\/)index\.html(?=($|[?#]))/i, function (m, slash) {
+      return slash ? '/' : './';
+    }).replace(/\.html(?=($|[?#]))/i, '');
+  }
+  if (!IS_FILE_PROTOCOL && window.history && window.history.replaceState) {
+    var curPath = window.location.pathname || '';
+    if (/\/index\.html$/i.test(curPath)) {
+      window.history.replaceState(window.history.state, '', curPath.replace(/\/index\.html$/i, '/') + window.location.search + window.location.hash);
+    } else if (/\.html$/i.test(curPath)) {
+      window.history.replaceState(window.history.state, '', curPath.replace(/\.html$/i, '') + window.location.search + window.location.hash);
+    }
+  }
+
   /* Arquitectura de dos números de WhatsApp:
      - ENCARDOMY_WA_DUDAS: dudas generales (atendido por IA)
      - ENCARDOMY_WA_PEDIDOS: pedidos pagados y entrega de Drive (atendido por humanos) */
@@ -16,98 +34,91 @@
     {
       title: 'Tienda completa Encardomy',
       category: 'Tienda',
-      href: 'tienda.html',
+      href: 'tienda',
       desc: 'Explora toda nuestra gama de productos y servicios educativos.',
       keywords: ['tienda', 'productos', 'catalogo', 'comprar', 'servicios', 'todo', 'precios', 'hacer tarea', 'tarea']
     },
     {
       title: 'Presentaciones 20 × 20',
       category: 'Presentaciones',
-      href: 'presentaciones.html',
+      href: 'presentaciones',
       desc: 'Diseño y estructura de presentaciones listas para exponer.',
       keywords: ['presentaciones', 'diapositivas', 'powerpoint', 'exposicion', 'exponer', 'slides', '20x20', 'hacer tarea', 'tarea']
     },
     {
       title: 'Preparación para exámenes',
       category: 'Exámenes',
-      href: 'examenes.html',
+      href: 'examenes',
       desc: 'Guías de estudio claras, repasos enfocados y material diseñado a la medida de tu examen.',
       keywords: ['examenes', 'examen', 'preparacion', 'guia', 'guias', 'estudio', 'repaso', 'parcial', 'final', 'extraordinario', 'estudiar', 'temario']
     },
     {
-      title: 'Imprimir documentos y hojas',
-      category: 'Imprimir',
-      href: 'imprimir.html',
-      desc: 'Sube tus archivos o enlaces y recibe tus impresiones listas para entregar.',
-      keywords: ['imprimir', 'impresiones', 'impreciones', 'inprimir', 'hojas', 'copias', 'drive', 'documentos', 'blanco y negro', 'pdf']
-    },
-    {
       title: 'Herramientas para PDF',
       category: 'Herramientas',
-      href: 'herramientas.html',
-      desc: 'Une, organiza y prepara tus archivos PDF en segundos y mándalos directo a imprimir.',
-      keywords: ['herramientas', 'heramientas', 'pdf', 'unir pdf', 'juntar pdf', 'combinar pdf', 'dividir pdf', 'comprimir pdf', 'archivos', 'imprimir']
+      href: 'herramientas',
+      desc: 'Une, organiza y prepara tus archivos PDF en segundos directo en tu navegador.',
+      keywords: ['herramientas', 'heramientas', 'pdf', 'unir pdf', 'juntar pdf', 'combinar pdf', 'dividir pdf', 'comprimir pdf', 'archivos']
     },
     {
       title: 'Voy a tu teatro, museo o cine por ti',
       category: 'Tienda',
-      href: 'voy-por-ti.html',
+      href: 'voy-por-ti',
       desc: 'Asisto a tus visitas escolares de teatro, museo o cine y te entrego evidencia y resumen.',
       keywords: ['teatro', 'museo', 'cine', 'boletos', 'visita', 'voy por ti', 'obra', 'pelicula', 'exposicion', 'puntos']
     },
     {
       title: 'Blog y videos educativos',
       category: 'Blog',
-      href: 'blog.html',
+      href: 'blog',
       desc: 'Videos, guías rápidas y consejos prácticos para estudiar y entregar mejor.',
       keywords: ['blog', 'blok', 'videos', 'youtube', 'tutoriales', 'consejos', 'aprender', 'estudiar', 'hacer tarea']
     },
     {
       title: 'Asesorías 1 a 1 por videollamada',
       category: 'Tienda',
-      href: 'asesoria.html',
+      href: 'asesoria',
       desc: 'Videollamada personalizada para revisar tu presentación, ensayar tu exposición o destrabar tu trabajo, con duración a tu medida.',
       keywords: ['asesoria', 'asesorias', 'videollamada', '1 a 1', 'uno a uno', 'mentoria', 'consultoria', 'exposicion', 'revisar', 'ayuda', 'zoom', 'meet', '30 minutos', 'ensayo', 'ensayar', 'dudas', 'sesion']
     },
     {
       title: 'Cursos de Encardomy',
       category: 'Cursos',
-      href: 'cursos.html',
+      href: 'cursos',
       desc: 'Cursos prácticos para dominar herramientas, exposiciones y estudio.',
       keywords: ['cursos', 'clases', 'aprender', 'educacion', 'taller', 'capacitacion', 'videos']
     },
     {
       title: 'Sobre Encardomy',
       category: 'Encardomy',
-      href: 'encardomy.html',
+      href: 'encardomy',
       desc: 'Nuestra historia, filosofía y quién está detrás del proyecto.',
       keywords: ['encardomy', 'historia', 'creador', 'creadores', 'quienes somos', 'shamynket', 'contacto']
     },
     {
       title: 'Diego Periañez',
       category: 'Encardomy',
-      href: 'diego-perianez.html',
+      href: 'diego-perianez',
       desc: 'Fundador de Encardomy y del ecosistema ShaMynKet.',
       keywords: ['diego', 'perianez', 'diego perianez', 'fundador', 'creador', 'autor', 'shamynket']
     },
     {
       title: 'Términos y Condiciones',
       category: 'Encardomy',
-      href: 'terminos.html',
+      href: 'terminos',
       desc: 'Reglas de contratación, pagos con Clip, alcance académico y propiedad intelectual.',
       keywords: ['terminos', 'condiciones', 'legal', 'contrato', 'reglas', 'facturas']
     },
     {
       title: 'Aviso de Privacidad',
       category: 'Encardomy',
-      href: 'privacidad.html',
+      href: 'privacidad',
       desc: 'Cómo protegemos tus datos personales y cómo ejercer tus derechos ARCO.',
       keywords: ['privacidad', 'datos', 'arco', 'lfpdppp', 'cookies', 'aviso']
     },
     {
       title: 'Cancelaciones y Reembolsos',
       category: 'Encardomy',
-      href: 'reembolsos.html',
+      href: 'reembolsos',
       desc: 'Reglas de reagendamiento en Asesorías 1 a 1, Voy por ti y pagos duplicados.',
       keywords: ['reembolso', 'reembolsos', 'devolucion', 'cancelacion', 'cancelar', 'reagendar']
     }
@@ -199,6 +210,16 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    /* Reescribe enlaces internos .html a rutas limpias sin extensión en producción */
+    if (!IS_FILE_PROTOCOL) {
+      document.querySelectorAll('a[href]').forEach(function (a) {
+        var rawHref = a.getAttribute('href');
+        if (rawHref && /\.html(?:$|[?#])/i.test(rawHref)) {
+          a.setAttribute('href', toCleanHref(rawHref));
+        }
+      });
+    }
+
     /* Validación obligatoria de aceptación activa de Términos, Reembolsos y Privacidad */
     function requireLegalConsent(scope, msgEl) {
       var box = scope && scope.querySelector('[data-legal-accept]');
@@ -576,110 +597,11 @@
     });
 
     /* ======================================================================
-       VENTANA EMERGENTE ANTES DE IR A WHATSAPP (3s automático + explorar)
+       APERTURA DIRECTA DE WHATSAPP (sin bloqueo ni cuenta regresiva de 3s)
        ====================================================================== */
-    var openWaModal = function () {};
-    if (!document.getElementById('adm-app')) {
-      var waModal = document.createElement('div');
-      waModal.className = 'wa-modal-backdrop';
-      waModal.setAttribute('role', 'dialog');
-      waModal.setAttribute('aria-modal', 'true');
-      waModal.setAttribute('aria-labelledby', 'wa-modal-title');
-      waModal.innerHTML =
-        '<div class="wa-modal-card">' +
-        '  <button type="button" class="wa-modal-close" data-wa-close aria-label="Cerrar aviso">×</button>' +
-        '  <div class="wa-modal-badge" aria-hidden="true">' +
-        '    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' +
-        '  </div>' +
-        '  <h3 id="wa-modal-title" class="wa-modal-title">Estás por ir a WhatsApp</h3>' +
-        '  <p class="wa-modal-text" id="wa-modal-text">Te llevaremos automáticamente en <span class="wa-modal-count" id="wa-modal-count">3</span> segundos para continuar.</p>' +
-        '  <div class="wa-modal-actions">' +
-        '    <a href="#" id="wa-modal-go" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Ir a WhatsApp ahora</a>' +
-        '    <a href="#" id="wa-modal-explore" class="btn btn-secondary">Explorar el servicio primero</a>' +
-        '  </div>' +
-        '</div>';
-      document.body.appendChild(waModal);
-
-      var waCountEl = document.getElementById('wa-modal-count');
-      var waTextEl = document.getElementById('wa-modal-text');
-      var waGoBtn = document.getElementById('wa-modal-go');
-      var waExploreBtn = document.getElementById('wa-modal-explore');
-      var waCloseBtn = waModal.querySelector('[data-wa-close]');
-      var waTimer = null;
-      var waTargetUrl = '';
-
-      function closeWaModal() {
-        if (waTimer) {
-          clearInterval(waTimer);
-          waTimer = null;
-        }
-        waModal.classList.remove('is-open');
-      }
-
-      openWaModal = function (url, exploreHref) {
-        closeWaModal();
-        waTargetUrl = url;
-        waGoBtn.setAttribute('href', url);
-
-        if (exploreHref) {
-          waExploreBtn.setAttribute('href', exploreHref);
-          waExploreBtn.style.display = 'inline-flex';
-        } else {
-          waExploreBtn.style.display = 'none';
-        }
-
-        var seconds = 3;
-        waTextEl.innerHTML = 'Te llevaremos automáticamente en <span class="wa-modal-count" id="wa-modal-count">3</span> segundos para continuar.';
-        waCountEl = document.getElementById('wa-modal-count');
-        waModal.classList.add('is-open');
-
-        waTimer = setInterval(function () {
-          seconds -= 1;
-          if (seconds > 0) {
-            if (waCountEl) waCountEl.textContent = String(seconds);
-          } else {
-            clearInterval(waTimer);
-            waTimer = null;
-            var opened = window.open(waTargetUrl, '_blank', 'noopener,noreferrer');
-            if (opened) {
-              closeWaModal();
-            } else {
-              waTextEl.textContent = 'Listo para continuar. Da clic abajo para abrir WhatsApp en otra pestaña.';
-            }
-          }
-        }, 1000);
-      };
-
-      document.addEventListener('click', function (e) {
-        var link = e.target.closest('a[href*="wa.me"]');
-        if (!link || link.id === 'wa-modal-go' || link.hasAttribute('data-wa-direct') || link.hasAttribute('data-thx-wa-direct')) return;
-        e.preventDefault();
-        var exploreHref = link.getAttribute('data-wa-explore') || 'tienda.html';
-        openWaModal(link.getAttribute('href'), exploreHref);
-      });
-
-      waGoBtn.addEventListener('click', function () {
-        closeWaModal();
-      });
-
-      waExploreBtn.addEventListener('click', function () {
-        closeWaModal();
-      });
-
-      if (waCloseBtn) {
-        waCloseBtn.addEventListener('click', closeWaModal);
-      }
-
-      waModal.addEventListener('click', function (e) {
-        if (e.target === waModal) closeWaModal();
-      });
-
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && waModal.classList.contains('is-open')) {
-          closeWaModal();
-        }
-      });
-    }
+    var openWaModal = function (url) {
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    };
 
     /* Carga automática de miniaturas de YouTube */
     document.querySelectorAll('img[data-yt-id]').forEach(function (img) {
@@ -2301,7 +2223,7 @@
 
       function redirectPaymentNotFound(motivo) {
         var qs = motivo ? '?motivo=' + encodeURIComponent(motivo) : '';
-        window.location.replace('pago-no-encontrado.html' + qs);
+        window.location.replace(toCleanHref('pago-no-encontrado.html') + qs);
       }
 
       function renderOrder(order) {
@@ -3332,7 +3254,7 @@
       if (!navInner || !rightActions || navInner.querySelector('.nav-login-btn')) return;
 
       var pathLower = (window.location.pathname || '').toLowerCase();
-      if (pathLower.indexOf('acceso.html') !== -1 || pathLower.indexOf('aula.html') !== -1) return;
+      if (/(?:^|\/)(?:acceso|aula)(?:\.html)?$/.test(pathLower)) return;
 
       if (!document.getElementById('enc-nav-login-style')) {
         var loginStyle = document.createElement('style');
@@ -3357,7 +3279,7 @@
         if (userObj) {
           var greeting = pickDynamicGreeting(userObj.firstName);
           loginBtn.classList.add('is-logged-in');
-          loginBtn.href = (rootPrefix || '') + 'aula.html';
+          loginBtn.href = toCleanHref((rootPrefix || '') + 'aula.html');
           loginBtn.setAttribute('title', 'Ir a tu aula de Encardomy');
           loginBtn.setAttribute('aria-label', greeting + ' — Ir a tu aula de Encardomy');
           var dot = document.createElement('span');
@@ -3370,7 +3292,7 @@
           loginBtn.appendChild(label);
         } else {
           loginBtn.classList.remove('is-logged-in');
-          loginBtn.href = (rootPrefix || '') + 'acceso.html';
+          loginBtn.href = toCleanHref((rootPrefix || '') + 'acceso.html');
           loginBtn.removeAttribute('title');
           loginBtn.setAttribute('aria-label', 'Iniciar sesión en Encardomy');
           loginBtn.textContent = 'Iniciar sesión';

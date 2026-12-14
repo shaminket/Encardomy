@@ -132,13 +132,13 @@
     var start = new Date(course.launch_at || Date.now());
     var end = new Date(start.getTime() + 60 * 60 * 1000);
     var title = "Estreno curso Encardomy: " + (course.title || "Curso");
-    var details = "Hoy se estrena el curso \"" + (course.title || "") + "\" en Encardomy. Entra a tu aula en https://encardomy.shaminket.com/aula.html para comenzar tus 60 días de acceso.";
+    var details = "Hoy se estrena el curso \"" + (course.title || "") + "\" en Encardomy. Entra a tu aula en https://encardomy.shaminket.com/aula para comenzar tus 60 días de acceso.";
     return (
       "https://calendar.google.com/calendar/render?action=TEMPLATE" +
       "&text=" + encodeURIComponent(title) +
       "&dates=" + toCalendarUtcStamp(start) + "/" + toCalendarUtcStamp(end) +
       "&details=" + encodeURIComponent(details) +
-      "&location=" + encodeURIComponent("https://encardomy.shaminket.com/aula.html")
+      "&location=" + encodeURIComponent("https://encardomy.shaminket.com/aula")
     );
   }
 
@@ -158,8 +158,8 @@
       "DTSTART:" + toCalendarUtcStamp(start),
       "DTEND:" + toCalendarUtcStamp(end),
       "SUMMARY:Estreno curso Encardomy: " + String(course.title || "Curso").replace(/[\r\n]+/g, " "),
-      "DESCRIPTION:Hoy se estrena tu curso en Encardomy. Entra en https://encardomy.shaminket.com/aula.html para iniciar tus 60 dias de acceso.",
-      "URL:https://encardomy.shaminket.com/aula.html",
+      "DESCRIPTION:Hoy se estrena tu curso en Encardomy. Entra en https://encardomy.shaminket.com/aula para iniciar tus 60 dias de acceso.",
+      "URL:https://encardomy.shaminket.com/aula",
       "END:VEVENT",
       "END:VCALENDAR"
     ];
@@ -198,7 +198,7 @@
       if (session) {
         authCtas.forEach(function (el) {
           el.textContent = 'Entrar a mi aula →';
-          el.setAttribute('href', 'aula.html');
+          el.setAttribute('href', 'aula');
         });
       }
     });
@@ -663,7 +663,7 @@
       });
     }
 
-    var aulaTarget = paidFolio ? 'aula.html?folio=' + encodeURIComponent(paidFolio) : 'aula.html';
+    var aulaTarget = paidFolio ? 'aula?folio=' + encodeURIComponent(paidFolio) : 'aula';
 
     if (isRecovery) {
       showStep('recovery');
@@ -865,7 +865,7 @@
             return;
           }
           setMsg('Contraseña actualizada. Entrando a tu aula...', true);
-          setTimeout(function () { window.location.replace('aula.html'); }, 1100);
+          setTimeout(function () { window.location.replace('aula'); }, 1100);
         });
       });
     }
@@ -893,7 +893,7 @@
       logoutBtn.addEventListener('click', function () {
         try { window.localStorage.removeItem('encardomy_user_profile'); } catch (e) {}
         sb.auth.signOut().then(function () {
-          window.location.replace('acceso.html');
+          window.location.replace('acceso');
         });
       });
     }
@@ -1026,7 +1026,7 @@
     sb.auth.getSession().then(function (res) {
       var session = res && res.data && res.data.session;
       if (!session || !session.user) {
-        window.location.replace('acceso.html');
+        window.location.replace('acceso');
         return;
       }
       activeUser = session.user;
@@ -1082,7 +1082,7 @@
           var topActions = document.querySelector('.aula-top-actions');
           if (topActions && isAdminUser && !topActions.querySelector('[data-aula-admin-link]')) {
             var admLink = document.createElement('a');
-            admLink.href = 'admin.html';
+            admLink.href = 'admin';
             admLink.className = 'aula-btn-outline';
             admLink.setAttribute('data-aula-admin-link', '1');
             admLink.textContent = 'Panel Admin';
@@ -1136,7 +1136,7 @@
               '  <h3>Tu cuenta ya está activa y lista</h3>' +
               folioHint +
               '  <div class="crs-hero-actions">' +
-              '    <a href="catalogo-cursos.html" class="btn btn-primary">Ver catálogo de cursos</a>' +
+              '    <a href="catalogo-cursos" class="btn btn-primary">Ver catálogo de cursos</a>' +
               (recentFolio ? '    <button type="button" class="btn btn-secondary" onclick="window.location.reload()">Volver a verificar pago</button>' : '') +
               '  </div>' +
               '</div>';
@@ -1251,7 +1251,7 @@
               '    <h3>No tienes cursos activos en este momento</h3>' +
               '    <p>Tus cursos vencidos siguen guardados aquí abajo para reactivarlos por 10 días adicionales cuando quieras volver a verlos.</p>' +
               '  </div>' +
-              '  <a href="catalogo-cursos.html" class="btn btn-primary">Explorar catálogo</a>' +
+              '  <a href="catalogo-cursos" class="btn btn-primary">Explorar catálogo</a>' +
               '</div>';
           }
 
@@ -1458,7 +1458,7 @@
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (data && data.ok && data.renewed) {
-              try { window.history.replaceState({}, document.title, 'aula.html'); } catch (e) {}
+              try { window.history.replaceState({}, document.title, 'aula'); } catch (e) {}
               var addedDays = data.totalDays || renovadoDias;
               var okBanner =
                 '<div class="aula-banner aula-banner-ok" role="status">' +
@@ -1517,7 +1517,7 @@
           .then(function (data) {
             if (data && data.ok && data.activated) {
               try { window.localStorage.removeItem('encardomy_pending_folio'); } catch (e) {}
-              try { window.history.replaceState({}, document.title, 'aula.html'); } catch (e) {}
+              try { window.history.replaceState({}, document.title, 'aula'); } catch (e) {}
               var okCourseBanner = data.isPresale
                 ? '<div class="aula-banner aula-banner-ok" role="status">' +
                   '  <strong>¡Lugar apartado automáticamente en preventa! · Folio ' + esc(recentFolio) + '</strong>' +
