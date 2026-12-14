@@ -1065,6 +1065,17 @@
           if (nameEl) nameEl.textContent = 'Hola, ' + ((prof && prof.full_name) || activeUser.email);
           if (metaEl) metaEl.textContent = ((prof && prof.school) ? prof.school + ' · ' : '') + activeUser.email;
 
+          var adminEmails = ['encardomy@gmail.com', 'shamynket@gmail.com', 'shaminket@gmail.com'];
+          var topActions = document.querySelector('.aula-top-actions');
+          if (topActions && adminEmails.indexOf(String(activeUser.email || '').toLowerCase()) !== -1 && !topActions.querySelector('[data-aula-admin-link]')) {
+            var admLink = document.createElement('a');
+            admLink.href = 'admin.html';
+            admLink.className = 'aula-btn-outline';
+            admLink.setAttribute('data-aula-admin-link', '1');
+            admLink.textContent = 'Panel Admin';
+            topActions.insertBefore(admLink, topActions.firstChild);
+          }
+
           if (!listView) return;
           if (!enrolls.length) {
             var folioHint = recentFolio

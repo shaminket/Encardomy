@@ -186,6 +186,10 @@
       if (res.data && res.data.user) {
         enterAdminApp(res.data.user);
       }
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = 'Entrar al panel';
+      setGateMsg('Error de conexión: ' + ((err && err.message) || 'intenta de nuevo.'));
     });
   });
 
@@ -246,6 +250,12 @@
       renderCoursesGrid();
       populateCourseSelects();
       loadLessonsForSelectedCourse();
+    }).catch(function (err) {
+      var tbody = $('adm-users-tbody');
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="4" class="adm-empty">Error al cargar datos de Supabase: ' + esc((err && err.message) || 'revisa tu conexión') + '</td></tr>';
+      }
+      toast('Error al cargar datos de Supabase.');
     });
   }
 
