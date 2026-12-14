@@ -539,6 +539,9 @@
     var activeEmail = '';
     var params = new URLSearchParams(window.location.search);
     var paidFolio = (params.get('folio') || '').trim();
+    if (paidFolio) {
+      try { window.localStorage.setItem('encardomy_pending_folio', paidFolio); } catch (e) {}
+    }
     var isRecovery = params.get('mode') === 'recovery' || window.location.hash.indexOf('type=recovery') !== -1;
 
     var STEP_COPY = {
@@ -1028,7 +1031,9 @@
       }
       activeUser = session.user;
       var aulaParams = new URLSearchParams(window.location.search);
-      var recentFolio = (aulaParams.get('folio') || '').trim();
+      var storedFolio = '';
+      try { storedFolio = (window.localStorage.getItem('encardomy_pending_folio') || '').trim(); } catch (e) {}
+      var recentFolio = (aulaParams.get('folio') || storedFolio || '').trim();
       var renovadoFolio = (aulaParams.get('renovado') || '').trim();
       var renovadoEnrollId = (aulaParams.get('enroll') || '').trim();
       var renovadoDias = Math.max(10, Math.min(120, parseInt(aulaParams.get('dias'), 10) || EXTRA_STEP_DAYS));
@@ -1122,7 +1127,7 @@
 
           if (!enrolls.length && !adminSectionHtml) {
             var folioHint = recentFolio
-              ? '<p>Recibimos tu folio <strong>' + esc(recentFolio) + '</strong>. Si acabas de pagar en Clip, envíanos tu folio por WhatsApp para activar tu curso de inmediato.</p>'
+              ? '<p>Estamos terminando de confirmar tu folio <strong>' + esc(recentFolio) + '</strong> con Clip. Si acabas de pagar en efectivo/OXXO, tu curso aparecerá aquí automáticamente en cuanto se refleje.</p>'
               : '<p>Aún no tienes cursos inscritos en esta cuenta. Explora el catálogo para apartar en preventa o elegir tu curso.</p>';
 
             listView.innerHTML =
@@ -1132,7 +1137,7 @@
               folioHint +
               '  <div class="crs-hero-actions">' +
               '    <a href="catalogo-cursos.html" class="btn btn-primary">Ver catálogo de cursos</a>' +
-              '    <a href="' + WA_URL + (recentFolio ? '?text=' + encodeURIComponent('Hola, acabo de pagar mi curso en Clip con folio ' + recentFolio + ' y mi correo es ' + activeUser.email) : '') + '" target="_blank" rel="noopener" class="btn btn-secondary">Soporte por WhatsApp</a>' +
+              (recentFolio ? '    <button type="button" class="btn btn-secondary" onclick="window.location.reload()">Volver a verificar pago</button>' : '') +
               '  </div>' +
               '</div>';
             return;
@@ -1432,62 +1437,125 @@
       }
 
       if (renovadoFolio) {
-        var apiUrl = window.ENCARDOMY_CHECKOUT_API_URL || '';
-        if (!apiUrl) {
+        var apiUrlRenew = window.ENCARDOMY_CHECKOUT_API_URL || '';
+        if (!apiUrlRenew || !session.access_token) {
           loadAndRenderAula('');
           return;
         }
-        fetch(apiUrl + '?action=confirm&folio=' + encodeURIComponent(renovadoFolio))
+        if (listView) {
+          listView.innerHTML = '<div class="crs-empty"><h3>Confirmando tu reactivación con Clip...</h3><p>Estamos sumando tus días adicionales en automático. Un segundo...</p></div>';
+        }
+        fetch(apiUrlRenew, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'claim_renewal',
+            folio: renovadoFolio,
+            enrollmentId: renovadoEnrollId,
+            accessToken: session.access_token
+          })
+        })
           .then(function (r) { return r.json(); })
           .then(function (data) {
-            if (!data || !data.ok || !data.paid) {
+            if (data && data.ok && data.renewed) {
+              try { window.history.replaceState({}, document.title, 'aula.html'); } catch (e) {}
+              var addedDays = data.totalDays || renovadoDias;
+              var okBanner =
+                '<div class="aula-banner aula-banner-ok" role="status">' +
+                '  <strong>¡Curso reactivado automáticamente! · Folio ' + esc(renovadoFolio) + '</strong>' +
+                '  <p>Sumamos ' + addedDays + ' días adicionales de acceso. Tu curso ya está de vuelta arriba en Cursos activos.</p>' +
+                '</div>';
+              loadAndRenderAula(okBanner);
+              return;
+            }
+            if (data && data.ok && !data.paid) {
               var pendingBanner =
                 '<div class="aula-banner aula-banner-warn" role="status">' +
                 '  <strong>Folio ' + esc(renovadoFolio) + ' en verificación</strong>' +
-                '  <p>Si pagaste en efectivo o acabas de concluir en Clip, recarga esta página en un momento o compártenos tu folio por WhatsApp.</p>' +
+                '  <p>Si pagaste en efectivo/OXXO o acabas de concluir en Clip, recarga esta página en un momento para que se reactive automáticamente.</p>' +
                 '</div>';
               loadAndRenderAula(pendingBanner);
               return;
             }
-
-            var newExpiry = new Date(Date.now() + renovadoDias * 24 * 60 * 60 * 1000).toISOString();
-            if (!renovadoEnrollId) {
-              var okFallback =
-                '<div class="aula-banner aula-banner-ok" role="status">' +
-                '  <strong>Pago confirmado en Clip · Folio ' + esc(renovadoFolio) + '</strong>' +
-                '  <p>Tu reactivación de +' + renovadoDias + ' días quedó registrada. Si aún no aparece arriba, compártenos tu folio por WhatsApp para aplicarlo al instante.</p>' +
-                '</div>';
-              loadAndRenderAula(okFallback);
-              return;
-            }
-
-            sb.from('enrollments')
-              .update({ status: 'active', expires_at: newExpiry, folio_clip: renovadoFolio })
-              .eq('id', renovadoEnrollId)
-              .eq('user_id', activeUser.id)
-              .select('id')
-              .then(function (updRes) {
-                try { window.history.replaceState({}, document.title, 'aula.html'); } catch (e) {}
-                if (!updRes.error && updRes.data && updRes.data.length) {
-                  var okBanner =
-                    '<div class="aula-banner aula-banner-ok" role="status">' +
-                    '  <strong>¡Curso reactivado con éxito! · Folio ' + esc(renovadoFolio) + '</strong>' +
-                    '  <p>Sumamos ' + renovadoDias + ' días adicionales de acceso. Tu curso ya está de vuelta arriba en Cursos activos.</p>' +
-                    '</div>';
-                  loadAndRenderAula(okBanner);
-                } else {
-                  var waLink = WA_URL + '?text=' + encodeURIComponent('Hola, acabo de reactivar mi curso por ' + renovadoDias + ' días en Clip. Folio: ' + renovadoFolio + ' · Correo: ' + activeUser.email);
-                  var rlsBanner =
-                    '<div class="aula-banner aula-banner-ok" role="status">' +
-                    '  <strong>Pago confirmado en Clip · Folio ' + esc(renovadoFolio) + '</strong>' +
-                    '  <p>Recibimos tu pago por +' + renovadoDias + ' días adicionales. Envíanos tu folio por WhatsApp si tu curso no sube a activos en unos segundos. <a href="' + waLink + '" target="_blank" rel="noopener">Confirmar por WhatsApp →</a></p>' +
-                    '</div>';
-                  loadAndRenderAula(rlsBanner);
-                }
-              });
+            var errRenewBanner =
+              '<div class="aula-banner aula-banner-warn" role="alert">' +
+              '  <strong>No pudimos completar la reactivación automática (' + esc(renovadoFolio) + ')</strong>' +
+              '  <p>' + esc((data && data.error) || 'Recarga esta página en unos segundos para reintentar.') + '</p>' +
+              '</div>';
+            loadAndRenderAula(errRenewBanner);
           })
           .catch(function () {
-            loadAndRenderAula('');
+            loadAndRenderAula(
+              '<div class="aula-banner aula-banner-warn" role="alert">' +
+              '  <strong>Conexión interrumpida al verificar ' + esc(renovadoFolio) + '</strong>' +
+              '  <p>Recarga esta página para terminar de activar tus días adicionales.</p>' +
+              '</div>'
+            );
+          });
+        return;
+      }
+
+      if (recentFolio && recentFolio.toUpperCase().indexOf('CRS-') === 0) {
+        var apiUrlCourse = window.ENCARDOMY_CHECKOUT_API_URL || '';
+        if (!apiUrlCourse || !session.access_token) {
+          loadAndRenderAula('');
+          return;
+        }
+        if (listView) {
+          listView.innerHTML = '<div class="crs-empty"><h3>Confirmando tu pago en Clip...</h3><p>Estamos activando tu curso automáticamente en tu cuenta. Un segundo...</p></div>';
+        }
+        fetch(apiUrlCourse, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'claim_course',
+            folio: recentFolio,
+            accessToken: session.access_token
+          })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data && data.ok && data.activated) {
+              try { window.localStorage.removeItem('encardomy_pending_folio'); } catch (e) {}
+              try { window.history.replaceState({}, document.title, 'aula.html'); } catch (e) {}
+              var okCourseBanner = data.isPresale
+                ? '<div class="aula-banner aula-banner-ok" role="status">' +
+                  '  <strong>¡Lugar apartado automáticamente en preventa! · Folio ' + esc(recentFolio) + '</strong>' +
+                  '  <p>Tu curso <strong>' + esc(data.courseTitle || '') + '</strong> ya quedó registrado con ' + (data.totalDays || 60) + ' días que comienzan en la fecha de estreno.</p>' +
+                  '</div>'
+                : '<div class="aula-banner aula-banner-ok" role="status">' +
+                  '  <strong>¡Curso activado automáticamente! · Folio ' + esc(recentFolio) + '</strong>' +
+                  '  <p>Ya tienes acceso inmediato a <strong>' + esc(data.courseTitle || 'tu curso') + '</strong> por ' + (data.totalDays || 30) + ' días. Puedes entrar aquí abajo.</p>' +
+                  '</div>';
+              loadAndRenderAula(okCourseBanner);
+              return;
+            }
+            if (data && data.ok && !data.paid) {
+              var pendingCourseBanner =
+                '<div class="aula-banner aula-banner-warn" role="status">' +
+                '  <strong>Pago en verificación · Folio ' + esc(recentFolio) + '</strong>' +
+                '  <p>Si pagaste en efectivo/OXXO o acabas de completar el cobro en Clip, recarga esta página en un par de minutos y tu curso se activará solo.</p>' +
+                '</div>';
+              loadAndRenderAula(pendingCourseBanner);
+              return;
+            }
+            if (data && data.error && String(data.error).indexOf('otra cuenta') !== -1) {
+              try { window.localStorage.removeItem('encardomy_pending_folio'); } catch (e) {}
+            }
+            var errCourseBanner =
+              '<div class="aula-banner aula-banner-warn" role="alert">' +
+              '  <strong>No pudimos activar el folio ' + esc(recentFolio) + ' automáticamente</strong>' +
+              '  <p>' + esc((data && data.error) || 'Recarga esta página en unos segundos para reintentar.') + '</p>' +
+              '</div>';
+            loadAndRenderAula(errCourseBanner);
+          })
+          .catch(function () {
+            loadAndRenderAula(
+              '<div class="aula-banner aula-banner-warn" role="alert">' +
+              '  <strong>Conexión interrumpida al verificar ' + esc(recentFolio) + '</strong>' +
+              '  <p>Recarga esta página para terminar de activar tu curso automáticamente.</p>' +
+              '</div>'
+            );
           });
         return;
       }
