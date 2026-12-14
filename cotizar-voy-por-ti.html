@@ -242,13 +242,8 @@
             </div>
 
             <div class="vpt-form-row">
-              <label class="vpt-field" for="vpt-venue">
-                <span class="vpt-label">2. Nombre del lugar</span>
-                <input type="text" id="vpt-venue" class="vpt-control" data-vpt-venue placeholder="Ej. Museo Franz Mayer o Teatro Milán" maxlength="120" required>
-              </label>
-
               <label class="vpt-field" for="vpt-alcaldia">
-                <span class="vpt-label">3. Alcaldía en CDMX</span>
+                <span class="vpt-label">2. Alcaldía en CDMX</span>
                 <select id="vpt-alcaldia" class="vpt-control" data-vpt-alcaldia required>
                   <option value="">Selecciona una alcaldía...</option>
                   <optgroup label="Cobertura directa">
@@ -273,27 +268,34 @@
                   </optgroup>
                 </select>
               </label>
-            </div>
-
-            <label class="vpt-field" for="vpt-address">
-              <span class="vpt-label">4. Dirección completa del lugar</span>
-              <input type="text" id="vpt-address" class="vpt-control" data-vpt-address placeholder="Calle, número exterior, colonia y código postal" maxlength="200" required>
-            </label>
-
-            <div class="vpt-form-row">
-              <label class="vpt-field" for="vpt-station">
-                <span class="vpt-label">5. Estación cercana (Metro, Metrobús o Cablebús)</span>
-                <input type="text" id="vpt-station" class="vpt-control" data-vpt-station placeholder="Ej. Metro Bellas Artes / Metrobús Reforma" maxlength="100" required>
-              </label>
 
               <div class="vpt-field">
-                <span class="vpt-label">6. Distancia caminando desde la estación</span>
+                <span class="vpt-label">3. Distancia caminando desde Metro / Metrobús</span>
                 <div class="vpt-walk-pills" role="group" aria-label="Distancia caminando">
                   <button type="button" class="vpt-type-btn is-selected" data-vpt-walk="ok" aria-pressed="true">Menos de 10 min</button>
                   <button type="button" class="vpt-type-btn" data-vpt-walk="far" aria-pressed="false">Más de 10 min</button>
                 </div>
               </div>
             </div>
+
+            <div class="vpt-live-zone" data-vpt-live-zone hidden role="status" aria-live="polite"></div>
+
+            <div class="vpt-form-row">
+              <label class="vpt-field" for="vpt-venue">
+                <span class="vpt-label">4. Nombre del lugar</span>
+                <input type="text" id="vpt-venue" class="vpt-control" data-vpt-venue placeholder="Ej. Museo Franz Mayer o Teatro Milán" maxlength="120" required>
+              </label>
+
+              <label class="vpt-field" for="vpt-station">
+                <span class="vpt-label">5. Estación cercana (Metro, Metrobús o Cablebús)</span>
+                <input type="text" id="vpt-station" class="vpt-control" data-vpt-station placeholder="Ej. Metro Bellas Artes / Metrobús Reforma" maxlength="100" required>
+              </label>
+            </div>
+
+            <label class="vpt-field" for="vpt-address">
+              <span class="vpt-label">6. Dirección completa del lugar</span>
+              <input type="text" id="vpt-address" class="vpt-control" data-vpt-address placeholder="Calle, número exterior, colonia y código postal" maxlength="200" required>
+            </label>
 
             <div class="vpt-form-row">
               <label class="vpt-field" for="vpt-date">

@@ -2323,12 +2323,14 @@ body.cel-page .exm-step-btn-add {
   box-shadow: 0 0 0 3px rgba(45, 127, 249, 0.18);
 }
 
-.cfg-pay-btn.is-legal-locked {
+.cfg-pay-btn.is-legal-locked,
+.btn.is-legal-locked {
   background-color: #6B7C93;
   opacity: 0.78;
 }
 
-.cfg-pay-btn.is-legal-locked:hover {
+.cfg-pay-btn.is-legal-locked:hover,
+.btn.is-legal-locked:hover {
   background-color: #55667D;
 }
 

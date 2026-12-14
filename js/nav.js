@@ -2814,6 +2814,7 @@
       var timeInput = root.querySelector('[data-vpt-time]');
       var checkBtn = root.querySelector('[data-vpt-check]');
       var checkMsg = root.querySelector('[data-vpt-check-msg]');
+      var liveZoneEl = root.querySelector('[data-vpt-live-zone]');
 
       var approvedBox = root.querySelector('[data-vpt-approved]');
       var studyBox = root.querySelector('[data-vpt-study]');
@@ -2959,6 +2960,41 @@
         syncSummary();
       }
 
+      function evaluateQuickZone() {
+        var alc = alcaldiaSelect ? alcaldiaSelect.value : '';
+        var quickReason = '';
+
+        if (alc && EXCLUDED_SOUTH[alc]) {
+          quickReason = 'La alcaldía ' + alc + ' no cuenta con cobertura automática (Iztapalapa, Xochimilco y zona sur pasan a revisión manual en Zona de estudio).';
+        } else if (alc && !PRIMARY_ALCALDIAS[alc]) {
+          quickReason = 'La alcaldía ' + alc + ' está fuera de nuestras 4 alcaldías de cobertura directa (Cuauhtémoc, Benito Juárez, Miguel Hidalgo y Venustiano Carranza) y requiere análisis manual.';
+        } else if (!state.walkOk) {
+          quickReason = 'El lugar queda a más de 10 minutos caminando del transporte público (Metro, Metrobús o Cablebús), por lo que requiere análisis en Zona de estudio.';
+        }
+
+        if (quickReason) {
+          if (liveZoneEl) {
+            liveZoneEl.hidden = false;
+            liveZoneEl.className = 'vpt-live-zone is-study';
+            liveZoneEl.textContent = 'Zona de estudio detectada: no necesitas llenar todo el formulario para saberlo. Puedes enviarlo directo por WhatsApp abajo (o completar los datos si prefieres).';
+          }
+          showStudyZone(quickReason);
+          return;
+        }
+
+        resetZoneResult();
+        if (liveZoneEl) {
+          if (alc && PRIMARY_ALCALDIAS[alc]) {
+            liveZoneEl.hidden = false;
+            liveZoneEl.className = 'vpt-live-zone is-direct';
+            liveZoneEl.textContent = 'Cobertura directa disponible en ' + alc + ' (a menos de 10 min del transporte). Completa los datos del evento para calcular el total.';
+          } else {
+            liveZoneEl.hidden = true;
+            liveZoneEl.textContent = '';
+          }
+        }
+      }
+
       typeBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
           state.eventType = btn.getAttribute('data-vpt-type') || 'Teatro';
@@ -2967,6 +3003,9 @@
             b.classList.toggle('is-selected', active);
             b.setAttribute('aria-pressed', active ? 'true' : 'false');
           });
+          if (state.zoneStatus === 'study' && studyWaBtn) {
+            studyWaBtn.setAttribute('href', buildStudyWaUrl(state.studyReason));
+          }
           syncSummary();
         });
       });
@@ -2979,20 +3018,29 @@
             b.classList.toggle('is-selected', active);
             b.setAttribute('aria-pressed', active ? 'true' : 'false');
           });
-          resetZoneResult();
+          evaluateQuickZone();
         });
       });
 
-      [venueInput, alcaldiaSelect, addressInput, stationInput, dateInput, timeInput].forEach(function (el) {
+      if (alcaldiaSelect) {
+        alcaldiaSelect.addEventListener('change', function () {
+          evaluateQuickZone();
+          syncSummary();
+        });
+      }
+
+      [venueInput, addressInput, stationInput, dateInput, timeInput].forEach(function (el) {
         if (!el) return;
-        el.addEventListener('input', function () {
-          resetZoneResult();
+        var handleDetailChange = function () {
+          if (state.zoneStatus === 'study') {
+            if (studyWaBtn) studyWaBtn.setAttribute('href', buildStudyWaUrl(state.studyReason));
+          } else {
+            resetZoneResult();
+          }
           syncSummary();
-        });
-        el.addEventListener('change', function () {
-          resetZoneResult();
-          syncSummary();
-        });
+        };
+        el.addEventListener('input', handleDetailChange);
+        el.addEventListener('change', handleDetailChange);
       });
 
       if (ticketInput) {

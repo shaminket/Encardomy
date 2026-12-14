@@ -7152,12 +7152,14 @@ p {
   font-size: 1.04rem;
 }
 
-.cfg-pay-btn.is-legal-locked {
+.cfg-pay-btn.is-legal-locked,
+.btn.is-legal-locked {
   background-color: #6B7C93;
   opacity: 0.78;
 }
 
-.cfg-pay-btn.is-legal-locked:hover {
+.cfg-pay-btn.is-legal-locked:hover,
+.btn.is-legal-locked:hover {
   background-color: #55667D;
 }
 
@@ -9944,6 +9946,30 @@ p {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.vpt-live-zone {
+  padding: 13px 16px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.vpt-live-zone[hidden] {
+  display: none;
+}
+
+.vpt-live-zone.is-direct {
+  background-color: var(--enc-white);
+  border-left: 4px solid var(--enc-mint);
+  color: var(--enc-navy);
+}
+
+.vpt-live-zone.is-study {
+  background-color: var(--enc-navy);
+  border-left: 4px solid var(--enc-blue);
+  color: var(--enc-white);
 }
 
 .vpt-form-msg {
