@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Iniciar sesión y crear cuenta — Cursos Encardomy</title>
+  <title>Iniciar sesión — Cursos Encardomy</title>
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#2D7FF9">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/favicon-192x192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="css/template.css?v=13">
+  <link rel="stylesheet" href="css/template.css?v=14">
 </head>
 <body>
 
@@ -144,71 +144,117 @@
     </div>
   </section>
 
-  
-
   <main class="auth-wrap" data-cursos-auth>
-    <div class="auth-card">
-      <h1>Tu cuenta Encardomy</h1>
-      <p class="auth-sub">Accede a tus cursos, materiales y vigencia activa desde un solo lugar.</p>
+    <div class="auth-shell">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <img src="assets/icons/encardomy-isotipo-nav.png" alt="Encardomy">
+        </div>
 
-      <div class="auth-tabs" role="tablist">
-        <button type="button" class="auth-tab is-active" data-auth-tab="login">Iniciar sesión</button>
-        <button type="button" class="auth-tab" data-auth-tab="registro">Crear cuenta</button>
+        <h1 class="auth-heading" data-auth-title>Iniciar sesión</h1>
+        <p class="auth-sub" data-auth-sub>Escribe tu correo para entrar a tu aula.</p>
+
+        <div class="auth-email-chip" data-auth-email-chip hidden>
+          <span class="auth-email-text" data-auth-email-display></span>
+          <button type="button" class="auth-change-btn" data-auth-change-email>Cambiar</button>
+        </div>
+
+        <p class="auth-msg" data-auth-msg aria-live="polite"></p>
+
+        <!-- Paso 1: Solo correo -->
+        <form class="auth-form auth-step" data-auth-form="email" novalidate>
+          <div class="auth-field">
+            <label for="auth-email-input">Correo electrónico</label>
+            <input id="auth-email-input" name="email" type="email" required autocomplete="email" autofocus placeholder="tu@correo.com">
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit">Continuar</button>
+        </form>
+
+        <!-- Paso 2A: Correo conocido -> Solo contraseña -->
+        <form class="auth-form auth-step" data-auth-form="login" hidden novalidate>
+          <div class="auth-field">
+            <label for="login-pass">Contraseña</label>
+            <div class="auth-pass-wrap">
+              <input id="login-pass" name="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña">
+              <button type="button" class="auth-pass-toggle" data-toggle-pass aria-label="Mostrar contraseña" aria-pressed="false">
+                <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button type="button" class="auth-link-btn" data-auth-forgot>¿Olvidaste tu contraseña?</button>
+          <button type="submit" class="btn btn-primary auth-submit">Iniciar sesión</button>
+        </form>
+
+        <!-- Paso 2B: Correo nuevo -> Solo los demás datos -->
+        <form class="auth-form auth-step" data-auth-form="registro" hidden novalidate>
+          <div class="auth-field">
+            <label for="reg-name">Nombre completo</label>
+            <input id="reg-name" name="full_name" type="text" required autocomplete="name" placeholder="Ej. Sofía Ramírez">
+          </div>
+          <div class="auth-field">
+            <label for="reg-school">Escuela o nivel</label>
+            <select id="reg-school" name="school" required>
+              <option value="">Selecciona tu escuela o nivel</option>
+              <option value="UNAM (ENP / CCH / Facultad)">UNAM (ENP / CCH / Facultad)</option>
+              <option value="IPN (CECyT / Superior)">IPN (CECyT / Superior)</option>
+              <option value="Preparatoria / Bachillerato">Preparatoria / Bachillerato</option>
+              <option value="Universidad">Universidad</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="auth-field">
+            <label for="reg-pass">Crea una contraseña</label>
+            <div class="auth-pass-wrap">
+              <input id="reg-pass" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+              <button type="button" class="auth-pass-toggle" data-toggle-pass aria-label="Mostrar contraseña" aria-pressed="false">
+                <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <label class="cfg-legal-check">
+            <input type="checkbox" data-auth-legal-accept>
+            <span>Acepto los <a href="terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a>, la <a href="reembolsos.html" target="_blank" rel="noopener">Política de Reembolsos</a> y el <a href="privacidad.html" target="_blank" rel="noopener">Aviso de Privacidad</a> de Encardomy, y reconozco que mi cuenta es personal e intransferible.</span>
+          </label>
+          <button type="submit" class="btn btn-primary auth-submit">Crear cuenta</button>
+        </form>
+
+        <!-- Paso 2C: Confirmación de correo -->
+        <div class="auth-verify auth-step" data-auth-panel="verify" hidden>
+          <div class="auth-verify-badge" aria-hidden="true">
+            <svg class="enc-icon" viewBox="0 0 24 24">
+              <path d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+          <p class="auth-verify-text">Te enviamos un enlace de confirmación a <strong data-auth-verify-email></strong>. Ábrelo para activar tu cuenta y entrar a tu aula.</p>
+          <button type="button" class="btn btn-primary auth-submit" data-auth-goto-login>Ya confirmé, iniciar sesión</button>
+          <button type="button" class="auth-text-btn" data-auth-change-email>Usar otro correo</button>
+        </div>
+
+        <!-- Paso 2D: Recuperar contraseña -->
+        <form class="auth-form auth-step" data-auth-form="recovery" hidden novalidate>
+          <div class="auth-field">
+            <label for="rec-pass">Nueva contraseña</label>
+            <div class="auth-pass-wrap">
+              <input id="rec-pass" name="new_password" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+              <button type="button" class="auth-pass-toggle" data-toggle-pass aria-label="Mostrar contraseña" aria-pressed="false">
+                <svg class="enc-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit">Guardar contraseña</button>
+        </form>
       </div>
 
-      <p class="auth-msg" data-auth-msg aria-live="polite"></p>
-
-      <form class="auth-form" data-auth-form="login">
-        <div class="auth-field">
-          <label for="login-email">Correo electrónico</label>
-          <input id="login-email" name="email" type="email" required autocomplete="email" placeholder="tu@correo.com">
-        </div>
-        <div class="auth-field">
-          <label for="login-pass">Contraseña</label>
-          <input id="login-pass" name="password" type="password" required autocomplete="current-password" placeholder="••••••••">
-        </div>
-        <button type="button" class="auth-link-btn" data-auth-forgot>¿Olvidaste tu contraseña?</button>
-        <button type="submit" class="btn btn-primary">Entrar a mi aula</button>
-      </form>
-
-      <form class="auth-form" data-auth-form="registro" hidden>
-        <div class="auth-field">
-          <label for="reg-name">Nombre completo</label>
-          <input id="reg-name" name="full_name" type="text" required autocomplete="name" placeholder="Ej. Sofía Ramírez">
-        </div>
-        <div class="auth-field">
-          <label for="reg-school">Escuela o nivel</label>
-          <select id="reg-school" name="school" required>
-            <option value="">Selecciona tu escuela o nivel</option>
-            <option value="UNAM (ENP / CCH / Facultad)">UNAM (ENP / CCH / Facultad)</option>
-            <option value="IPN (CECyT / Superior)">IPN (CECyT / Superior)</option>
-            <option value="Preparatoria / Bachillerato">Preparatoria / Bachillerato</option>
-            <option value="Universidad">Universidad</option>
-            <option value="Otro">Otro</option>
-          </select>
-        </div>
-        <div class="auth-field">
-          <label for="reg-email">Correo electrónico</label>
-          <input id="reg-email" name="email" type="email" required autocomplete="email" placeholder="tu@correo.com">
-        </div>
-        <div class="auth-field">
-          <label for="reg-pass">Contraseña (mínimo 6 caracteres)</label>
-          <input id="reg-pass" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Crea una contraseña segura">
-        </div>
-        <label class="cfg-legal-check">
-          <input type="checkbox" data-auth-legal-accept>
-          <span>Acepto los <a href="terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a>, la <a href="reembolsos.html" target="_blank" rel="noopener">Política de Reembolsos</a> y el <a href="privacidad.html" target="_blank" rel="noopener">Aviso de Privacidad</a> de Encardomy, y reconozco que mi cuenta es personal e intransferible.</span>
-        </label>
-        <button type="submit" class="btn btn-primary">Crear mi cuenta gratis</button>
-      </form>
-
-      <form class="auth-form" data-auth-form="recovery" hidden>
-        <div class="auth-field">
-          <label for="rec-pass">Escribe tu nueva contraseña</label>
-          <input id="rec-pass" name="new_password" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
-        </div>
-        <button type="submit" class="btn btn-primary">Guardar nueva contraseña</button>
-      </form>
+      <a href="cursos.html" class="auth-back-link">Volver a Cursos</a>
     </div>
   </main>
 
@@ -255,6 +301,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/nav.js?v=14"></script>
-  <script src="js/cursos.js?v=1"></script>
+  <script src="js/cursos.js?v=2"></script>
 </body>
 </html>
