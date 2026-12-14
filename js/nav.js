@@ -240,12 +240,33 @@
       return false;
     }
 
+    function syncLegalPayBtn(box) {
+      if (!box) return;
+      var scope = box.closest('.cfg-checkout-card, .ase-plan-card, .vpt-result-approved, [data-course-checkout], form, section');
+      if (!scope) return;
+      var btns = scope.querySelectorAll('[data-cfg-pay], [data-exm-pay], [data-ase-pay], [data-vpt-pay], [data-chk-pay-btn]');
+      btns.forEach(function (btn) {
+        btn.classList.toggle('is-legal-locked', !box.checked);
+      });
+    }
+
+    function syncAllLegalPayBtns() {
+      document.querySelectorAll('[data-legal-accept]').forEach(syncLegalPayBtn);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', syncAllLegalPayBtns);
+    } else {
+      syncAllLegalPayBtns();
+    }
+
     document.addEventListener('change', function (e) {
       if (e.target && e.target.matches && e.target.matches('[data-legal-accept]')) {
         var wrap = e.target.closest('.cfg-legal-check');
         if (wrap && e.target.checked) {
           wrap.classList.remove('is-error');
         }
+        syncLegalPayBtn(e.target);
       }
     });
 
@@ -650,11 +671,7 @@
       }
 
       if (!reduceMotion && 'IntersectionObserver' in window) {
-        trustStrip.classList.add('is-armed');
-        counters.forEach(function (el) {
-          el.textContent = formatCount(0, el);
-        });
-
+        trustStrip.classList.add('is-visible');
         var observer = new IntersectionObserver(function (entries) {
           entries.forEach(function (entry) {
             if (entry.isIntersecting) {
@@ -662,7 +679,7 @@
               observer.disconnect();
             }
           });
-        }, { threshold: 0.35 });
+        }, { threshold: 0.1 });
 
         observer.observe(trustStrip);
       }
@@ -1874,7 +1891,9 @@
         quizDificil: 1,
         tarjetas: 1,
         simulacro: 1,
-        hojaExpres: 1
+        hojaExpres: 1,
+        tiempoEntrega: '24 a 48 horas',
+        examDate: ''
       };
 
       try {
@@ -1885,6 +1904,12 @@
             var n = parseInt(parsed && parsed[k], 10);
             if (isFinite(n) && n >= 1 && n <= MAX_QTY) state[k] = n;
           });
+          if (parsed && typeof parsed.tiempoEntrega === 'string' && parsed.tiempoEntrega.trim()) {
+            state.tiempoEntrega = parsed.tiempoEntrega.trim();
+          }
+          if (parsed && typeof parsed.examDate === 'string') {
+            state.examDate = parsed.examDate.trim();
+          }
         }
       } catch (err) {}
 
@@ -1893,12 +1918,38 @@
       var sumMediaEl = root.querySelector('[data-exm-sum-media]');
       var sumQuizEl = root.querySelector('[data-exm-sum-quiz]');
       var sumStudyEl = root.querySelector('[data-exm-sum-study]');
+      var sumTimeEl = root.querySelector('[data-exm-sum-time]');
+      var timeBtns = root.querySelectorAll('[data-exm-time]');
+      var dateInput = root.querySelector('[data-exm-date]');
+      var timeNoteEl = root.querySelector('[data-exm-time-note]');
       var payBtn = root.querySelector('[data-exm-pay]');
       var payMsg = root.querySelector('[data-exm-pay-msg]');
       var mediaPanels = root.querySelectorAll('[data-exm-media]');
       var previewVideo = root.querySelector('[data-exm-video]');
       var previewAudio = root.querySelector('[data-exm-audio]');
       var modRows = root.querySelectorAll('[data-exm-row]');
+
+      if (dateInput) {
+        var nowDt = new Date();
+        var minIso = nowDt.getFullYear() + '-' + String(nowDt.getMonth() + 1).padStart(2, '0') + '-' + String(nowDt.getDate()).padStart(2, '0');
+        dateInput.setAttribute('min', minIso);
+        if (state.examDate) dateInput.value = state.examDate;
+        var syncDate = function () {
+          state.examDate = dateInput.value ? dateInput.value.trim() : '';
+          renderExam();
+        };
+        dateInput.addEventListener('input', syncDate);
+        dateInput.addEventListener('change', syncDate);
+      }
+
+      timeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-exm-time');
+          if (!val) return;
+          state.tiempoEntrega = val;
+          renderExam();
+        });
+      });
 
       function fmtMXN(amount) {
         return '$' + amount.toFixed(2) + ' MXN';
@@ -1970,6 +2021,23 @@
         }
         if (sumStudyEl) {
           sumStudyEl.textContent = state.tarjetas + ' tarjetas · ' + state.simulacro + ' simulacro · ' + state.hojaExpres + ' hoja exprés';
+        }
+        timeBtns.forEach(function (btn) {
+          var active = btn.getAttribute('data-exm-time') === state.tiempoEntrega;
+          btn.classList.toggle('is-selected', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        if (sumTimeEl) {
+          sumTimeEl.textContent = state.tiempoEntrega + (state.examDate ? ' · ' + state.examDate : '');
+        }
+        if (timeNoteEl) {
+          var isUrgent = state.tiempoEntrega.indexOf('Urgente') !== -1;
+          timeNoteEl.classList.toggle('is-urgent', isUrgent);
+          if (isUrgent) {
+            timeNoteEl.innerHTML = 'Para entregas en menos de 24 horas, <a href="' + WA_DUDAS_URL + '" target="_blank" rel="noopener noreferrer">confirma disponibilidad por WhatsApp antes de pagar</a> para asegurarnos de llegar a tiempo a tu examen.';
+          } else {
+            timeNoteEl.innerHTML = 'Tu carpeta en Google Drive se prepara dentro del plazo elegido a partir de que compartes tus apuntes y temario tras el pago.';
+          }
         }
         saveExamState();
       }
@@ -2056,6 +2124,8 @@
             tarjetas: state.tarjetas,
             simulacro: state.simulacro,
             hojaExpres: state.hojaExpres,
+            tiempoEntrega: state.tiempoEntrega,
+            examDate: state.examDate,
             acceptedTerms: true,
             acceptedTermsAt: new Date().toISOString()
           };

@@ -464,6 +464,30 @@
               </div>
             </div>
 
+            <!-- BLOQUE 3: ¿CUÁNTO TIEMPO ME DAS? -->
+            <div class="cfg-step-block">
+              <div class="exm-group-label">
+                <h2>¿Cuánto tiempo me das?</h2>
+                <span class="exm-group-tag">Estándar 24–48 h</span>
+              </div>
+
+              <div class="exm-time-pills" role="group" aria-label="Tiempo disponible antes de tu examen">
+                <button type="button" class="exm-time-pill" data-exm-time="Más de 3 días">Más de 3 días</button>
+                <button type="button" class="exm-time-pill" data-exm-time="2 a 3 días">2 a 3 días</button>
+                <button type="button" class="exm-time-pill is-selected" data-exm-time="24 a 48 horas">24 a 48 horas</button>
+                <button type="button" class="exm-time-pill" data-exm-time="Urgente (menos de 24 h)">Menos de 24 h</button>
+              </div>
+
+              <label class="exm-date-field">
+                <span>Fecha de tu examen (opcional)</span>
+                <input type="date" class="exm-date-input" data-exm-date>
+              </label>
+
+              <p class="exm-time-note" data-exm-time-note>
+                Entrega estándar en 24 a 48 horas a partir de que nos compartas tus apuntes o temario en Google Drive.
+              </p>
+            </div>
+
             <!-- TARJETA FINAL DE RESUMEN + PAGO CON CLIP -->
             <div class="cfg-checkout-card">
               <div class="cfg-checkout-head">
@@ -483,6 +507,10 @@
                 <li>
                   <span>Repaso y simulacro</span>
                   <strong data-exm-sum-study>1 tarjetas · 1 simulacro · 1 hoja exprés</strong>
+                </li>
+                <li>
+                  <span>Tiempo de entrega</span>
+                  <strong data-exm-sum-time>24 a 48 horas</strong>
                 </li>
                 <li>
                   <span>Entrega</span>

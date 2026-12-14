@@ -7152,6 +7152,94 @@ p {
   font-size: 1.04rem;
 }
 
+.cfg-pay-btn.is-legal-locked {
+  background-color: #6B7C93;
+  opacity: 0.78;
+}
+
+.cfg-pay-btn.is-legal-locked:hover {
+  background-color: #55667D;
+}
+
+.exm-time-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.exm-time-pill {
+  appearance: none;
+  border: 1.5px solid #D5E0EC;
+  background: #FFFFFF;
+  color: var(--ink-main, #0F2744);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.exm-time-pill:hover {
+  border-color: #164C88;
+}
+
+.exm-time-pill.is-selected {
+  border-color: #164C88;
+  background: #EEF5FF;
+  color: #12386A;
+}
+
+.exm-date-field {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.exm-date-field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #36506E;
+}
+
+.exm-date-input {
+  width: 100%;
+  max-width: 260px;
+  padding: 10px 12px;
+  border: 1.5px solid #D5E0EC;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  color: #0F2744;
+  background: #FFFFFF;
+}
+
+.exm-time-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #F4F8FD;
+  color: #2B4563;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.exm-time-note.is-urgent {
+  background: #FFF6E8;
+  color: #7A4300;
+  border: 1px solid #F3D19E;
+}
+
+.exm-time-note a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .cfg-checkout-note {
   font-size: 0.84rem;
   line-height: 1.52;
@@ -11965,23 +12053,34 @@ p {
 .crs-price-burst-sm {
   top: 14px;
   right: 14px;
-  width: 102px;
-  height: 102px;
+  width: 90px;
+  height: 90px;
   transform: rotate(-6deg);
   filter: drop-shadow(0 10px 20px rgba(18, 56, 106, 0.2));
 }
 
 .crs-price-burst-sm .crs-price-burst-from,
 .crs-price-burst-sm .crs-price-burst-mxn {
-  font-size: 0.64rem;
+  font-size: 0.62rem;
 }
 
 .crs-price-burst-sm .crs-price-burst-amount {
-  font-size: 1rem;
+  font-size: 0.94rem;
 }
 
 .store-card-has-burst .store-card-copy {
-  padding-right: 96px;
+  padding-right: 118px;
+}
+
+@media (max-width: 640px) {
+  .crs-price-burst-sm {
+    width: 82px;
+    height: 82px;
+  }
+
+  .store-card-has-burst .store-card-copy {
+    padding-right: 102px;
+  }
 }
 
 @media (max-width: 1023px) {
@@ -12035,6 +12134,9 @@ p {
 
 .hero-card-has-burst .hero-card-banner {
   border-radius: var(--radius-md) var(--radius-md) 0 0;
+  padding-right: 88px;
+  justify-content: flex-start;
+  text-align: left;
 }
 
 .hero-card-has-burst .hero-card-body {
@@ -12042,10 +12144,10 @@ p {
 }
 
 .crs-price-burst-hero-card {
-  top: -20px;
-  right: -14px;
-  width: 96px;
-  height: 96px;
+  top: -16px;
+  right: -10px;
+  width: 84px;
+  height: 84px;
   transform: rotate(-6deg);
   filter: drop-shadow(0 10px 20px rgba(18, 56, 106, 0.22));
 }

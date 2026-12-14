@@ -297,14 +297,16 @@
       }
     }
 
-    function selectCourse(course) {
+    function selectCourse(course, shouldScroll) {
       selectedCourse = course;
       extraBlocks = 0;
       if (chkMsg) chkMsg.textContent = '';
       if (chkSection) {
         chkSection.hidden = false;
         updateCheckoutUI();
-        chkSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (shouldScroll !== false) {
+          chkSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       }
     }
 
@@ -417,7 +419,7 @@
 
         var cta = isSoon
           ? '<a href="' + WA_URL + '?text=' + encodeURIComponent('Hola, avísenme cuando esté disponible el curso: ' + c.title) + '" target="_blank" rel="noopener" class="btn btn-secondary">Avisarme al abrir</a>'
-          : '<button type="button" class="btn btn-primary" data-pick-course="' + idx + '">' + (presale ? 'Apartar en preventa' : 'Elegir y pagar con Clip') + '</button>';
+          : '<button type="button" class="btn btn-primary" data-pick-course="' + idx + '">' + (presale ? ('Apartar · acceso desde ' + esc(launchShort)) : 'Elegir y pagar con Clip') + '</button>';
 
         var badgesHtml = presale
           ? '<div class="cat-presale-badges">' +
@@ -484,7 +486,10 @@
       var preSlug = paramsCat.get('curso');
       if (preSlug) {
         var match = rows.find(function (r) { return r.slug === preSlug && r.status !== 'coming_soon' && Number(r.price_mxn) > 0; });
-        if (match) selectCourse(match);
+        if (match) selectCourse(match, true);
+      } else {
+        var firstPick = rows.find(function (r) { return r.status !== 'coming_soon' && Number(r.price_mxn) > 0; });
+        if (firstPick) selectCourse(firstPick, false);
       }
     }
 
