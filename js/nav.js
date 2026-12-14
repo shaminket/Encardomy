@@ -3166,5 +3166,34 @@
       }
     })();
 
+    /* Botón azul "Iniciar sesión" en la barra superior (escritorio: entre Otros y lupa; celular: centrado al medio) */
+    (function initNavLoginBtn() {
+      var navInner = document.querySelector('.site-nav-inner');
+      var rightActions = navInner && navInner.querySelector('.nav-right-actions');
+      if (!navInner || !rightActions || navInner.querySelector('.nav-login-btn')) return;
+
+      var pathLower = (window.location.pathname || '').toLowerCase();
+      if (pathLower.indexOf('acceso.html') !== -1 || pathLower.indexOf('aula.html') !== -1) return;
+
+      if (!document.getElementById('enc-nav-login-style')) {
+        var loginStyle = document.createElement('style');
+        loginStyle.id = 'enc-nav-login-style';
+        loginStyle.textContent =
+          '.nav-login-btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:980px;background-color:#2D7FF9;color:#FFFFFF;font-family:var(--font-body,"Inter",sans-serif);font-size:0.94rem;font-weight:700;line-height:1;white-space:nowrap;flex-shrink:0;text-decoration:none;transition:background-color 180ms ease,transform 180ms ease}' +
+          '.nav-login-btn:hover{background-color:#12386A;color:#FFFFFF}' +
+          '.nav-login-btn:active{transform:scale(0.98)}' +
+          '@media (min-width:1024px) and (max-width:1280px){.site-nav-inner{gap:clamp(12px,1.8vw,24px);padding:0 clamp(18px,2.2vw,32px)}.nav-links{gap:clamp(4px,0.9vw,12px)}.nav-link{font-size:0.96rem;padding:8px 10px}.nav-login-btn{padding:8px 14px;font-size:0.88rem}}' +
+          '@media (max-width:1023px){.site-nav-inner{gap:10px}.nav-login-btn{margin:0 auto;padding:8px 16px;font-size:0.88rem}}' +
+          '@media (max-width:370px){.nav-login-btn{padding:7px 12px;font-size:0.82rem}}';
+        document.head.appendChild(loginStyle);
+      }
+
+      var loginBtn = document.createElement('a');
+      loginBtn.className = 'nav-login-btn';
+      loginBtn.href = (rootPrefix || '') + 'acceso.html';
+      loginBtn.textContent = 'Iniciar sesión';
+      navInner.insertBefore(loginBtn, rightActions);
+    })();
+
   });
 })();
