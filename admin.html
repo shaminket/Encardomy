@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrador — Encardomy</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#12386A">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="css/admin.css?v=1">
+</head>
+<body class="adm-shell">
+
+  <!-- PANTALLA DE ACCESO ADMINISTRADOR -->
+  <section id="adm-gate" class="adm-gate">
+    <div class="adm-gate-card">
+      <div class="adm-gate-brand">
+        <img src="assets/icons/encardomy-isotipo-nav.png" alt="Encardomy">
+        <span>Encardomy · Panel interno</span>
+      </div>
+      <h1 id="adm-gate-title">Acceso de administrador</h1>
+      <p id="adm-gate-sub">Inicia sesión con uno de los correos autorizados de Encardomy / ShaMynKet.</p>
+
+      <form id="adm-login-form">
+        <div class="adm-field">
+          <label for="adm-email">Correo autorizado</label>
+          <input id="adm-email" name="email" type="email" class="adm-input" placeholder="encardomy@gmail.com" autocomplete="username" required>
+        </div>
+        <div class="adm-field">
+          <label for="adm-pass">Contraseña de Supabase</label>
+          <input id="adm-pass" name="password" type="password" class="adm-input" placeholder="Tu contraseña" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="adm-btn adm-btn-primary adm-btn-block" id="adm-login-btn">Entrar al panel</button>
+      </form>
+
+      <div id="adm-denied-box" hidden>
+        <p style="margin-bottom:14px;">Tu cuenta actual (<strong id="adm-denied-email"></strong>) no tiene permisos de administrador.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="aula.html" class="adm-btn adm-btn-primary">Ir a mi aula</a>
+          <button type="button" class="adm-btn adm-btn-soft" id="adm-denied-logout">Cambiar de cuenta</button>
+        </div>
+      </div>
+
+      <p id="adm-gate-msg" class="adm-msg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- PANEL PRINCIPAL -->
+  <div id="adm-app" hidden>
+    <header class="adm-topbar">
+      <div class="adm-container adm-topbar-inner">
+        <div class="adm-topbar-title">
+          <img src="assets/icons/encardomy-isotipo-nav.png" alt="Encardomy">
+          <div>
+            <h1>Panel Administrador · Encardomy</h1>
+            <span id="adm-user-badge">Verificando sesión...</span>
+          </div>
+        </div>
+        <div class="adm-topbar-actions">
+          <button type="button" class="adm-top-btn" id="adm-refresh-all">Actualizar todo</button>
+          <a href="index.html" class="adm-top-btn">Ver sitio</a>
+          <a href="aula.html" class="adm-top-btn">Aula</a>
+          <button type="button" class="adm-top-btn" id="adm-logout-btn">Cerrar sesión</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="adm-main">
+      <div class="adm-container">
+
+        <!-- KPIs -->
+        <section class="adm-kpis" aria-label="Resumen general">
+          <article class="adm-kpi">
+            <span class="adm-kpi-label">Usuarios registrados</span>
+            <strong class="adm-kpi-val" id="kpi-users">—</strong>
+            <span class="adm-kpi-sub" id="kpi-users-sub">Cuentas en Supabase</span>
+          </article>
+          <article class="adm-kpi">
+            <span class="adm-kpi-label">Accesos activos</span>
+            <strong class="adm-kpi-val" id="kpi-active">—</strong>
+            <span class="adm-kpi-sub">Cursos vigentes hoy</span>
+          </article>
+          <article class="adm-kpi">
+            <span class="adm-kpi-label">Preventas apartadas</span>
+            <strong class="adm-kpi-val" id="kpi-presale">—</strong>
+            <span class="adm-kpi-sub">Esperando estreno</span>
+          </article>
+          <article class="adm-kpi">
+            <span class="adm-kpi-label">Cursos vencidos</span>
+            <strong class="adm-kpi-val" id="kpi-expired">—</strong>
+            <span class="adm-kpi-sub">Listos para reactivar</span>
+          </article>
+          <article class="adm-kpi">
+            <span class="adm-kpi-label">Pedidos pagados (Clip)</span>
+            <strong class="adm-kpi-val" id="kpi-orders">—</strong>
+            <span class="adm-kpi-sub" id="kpi-revenue">Conecta PIN en pestaña Pedidos</span>
+          </article>
+        </section>
+
+        <!-- NAVEGACIÓN DE PESTAÑAS -->
+        <nav class="adm-tabs" role="tablist" aria-label="Secciones del administrador">
+          <button type="button" class="adm-tab is-active" data-tab="usuarios">Usuarios y accesos</button>
+          <button type="button" class="adm-tab" data-tab="pedidos">Pedidos Clip (Sheets)</button>
+          <button type="button" class="adm-tab" data-tab="cursos">Cursos y Preventa</button>
+          <button type="button" class="adm-tab" data-tab="lecciones">Lecciones y videos</button>
+        </nav>
+
+        <!-- TAB 1: USUARIOS -->
+        <section id="tab-usuarios" class="adm-card" data-tab-panel="usuarios">
+          <div class="adm-card-head">
+            <div>
+              <h2>Usuarios registrados y cursos asignados</h2>
+              <p>Busca alumnos, revisa días restantes o activa cursos manualmente en un clic.</p>
+            </div>
+            <button type="button" class="adm-btn adm-btn-primary" id="adm-open-assign">+ Asignar curso a usuario</button>
+          </div>
+
+          <div class="adm-toolbar">
+            <input type="search" id="adm-user-search" class="adm-input" placeholder="Buscar por nombre, correo o escuela...">
+            <select id="adm-user-filter" class="adm-select">
+              <option value="all">Todos los usuarios</option>
+              <option value="active">Con curso activo</option>
+              <option value="presale">Con preventa apartada</option>
+              <option value="expired">Con curso vencido</option>
+              <option value="none">Sin cursos aún</option>
+            </select>
+          </div>
+
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Escuela</th>
+                  <th>Cursos y vigencia</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="adm-users-tbody">
+                <tr><td colspan="4" class="adm-empty">Cargando usuarios desde Supabase...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 2: PEDIDOS CLIP (GOOGLE SHEETS) -->
+        <section id="tab-pedidos" class="adm-card" data-tab-panel="pedidos" hidden>
+          <div class="adm-card-head">
+            <div>
+              <h2>Pedidos y pagos de Clip (Google Sheets)</h2>
+              <p>Presentaciones, Exámenes, Asesorías 1 a 1, Cursos y Voy por ti sincronizados en vivo.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a id="adm-sheet-link" href="#" target="_blank" rel="noopener" class="adm-btn adm-btn-soft" hidden>Abrir Google Sheet ↗</a>
+              <button type="button" class="adm-btn adm-btn-soft" id="adm-orders-reload" hidden>Recargar pedidos</button>
+            </div>
+          </div>
+
+          <div id="adm-pin-box" class="adm-toolbar" style="background:#F8FAFC;border:1px solid #E2E8F0;padding:14px;border-radius:14px;">
+            <input type="password" id="adm-pin-input" class="adm-input" placeholder="Escribe tu ADMIN_PIN o DEV_PIN de Apps Script">
+            <button type="button" class="adm-btn adm-btn-primary" id="adm-pin-connect">Conectar Google Sheets</button>
+            <span id="adm-pin-msg" class="adm-msg" style="margin:0;"></span>
+          </div>
+
+          <div id="adm-orders-controls" class="adm-toolbar" hidden>
+            <select id="adm-orders-source" class="adm-select">
+              <option value="pedidos">Pedidos generales</option>
+              <option value="voy">Voy por ti (CDMX)</option>
+            </select>
+            <select id="adm-orders-status" class="adm-select">
+              <option value="all">Todos los estados</option>
+              <option value="PAGADO">Pagados</option>
+              <option value="ENTREGADO">Entregados</option>
+              <option value="Pendiente">Pendientes</option>
+              <option value="Cancelado">Cancelados / Expirados</option>
+            </select>
+            <input type="search" id="adm-orders-search" class="adm-input" placeholder="Buscar por folio, cliente, servicio o lugar...">
+          </div>
+
+          <div id="adm-orders-wrap" class="adm-table-wrap" hidden>
+            <table class="adm-table">
+              <thead id="adm-orders-thead"></thead>
+              <tbody id="adm-orders-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: CURSOS Y PREVENTA -->
+        <section id="tab-cursos" class="adm-card" data-tab-panel="cursos" hidden>
+          <div class="adm-card-head">
+            <div>
+              <h2>Cursos y fechas de preventa</h2>
+              <p>Edita precios (mínimo $213.42 MXN), estado o fecha de estreno sin tocar código SQL.</p>
+            </div>
+            <button type="button" class="adm-btn adm-btn-primary" id="adm-new-course-btn">+ Nuevo curso</button>
+          </div>
+          <div id="adm-courses-grid" class="adm-course-grid"></div>
+        </section>
+
+        <!-- TAB 4: LECCIONES -->
+        <section id="tab-lecciones" class="adm-card" data-tab-panel="lecciones" hidden>
+          <div class="adm-card-head">
+            <div>
+              <h2>Lecciones y videos por curso</h2>
+              <p>Agrega videos de Bunny o YouTube y enlaces de material descargable.</p>
+            </div>
+            <button type="button" class="adm-btn adm-btn-primary" id="adm-new-lesson-btn">+ Agregar lección</button>
+          </div>
+
+          <div class="adm-toolbar">
+            <select id="adm-lesson-course" class="adm-select" style="min-width:280px;"></select>
+          </div>
+
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Orden</th>
+                  <th>Título</th>
+                  <th>Video</th>
+                  <th>Material</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="adm-lessons-tbody">
+                <tr><td colspan="5" class="adm-empty">Selecciona un curso para ver sus lecciones.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: ASIGNAR CURSO A USUARIO -->
+  <div id="modal-assign" class="adm-modal" hidden>
+    <div class="adm-modal-box">
+      <div class="adm-modal-head">
+        <h3>Asignar curso manualmente</h3>
+        <button type="button" class="adm-btn adm-btn-soft adm-btn-sm" data-close-modal="modal-assign">Cerrar</button>
+      </div>
+      <form id="form-assign">
+        <div class="adm-field">
+          <label for="assign-user">Usuario</label>
+          <select id="assign-user" class="adm-select" required></select>
+        </div>
+        <div class="adm-field">
+          <label for="assign-course">Curso</label>
+          <select id="assign-course" class="adm-select" required></select>
+        </div>
+        <div class="adm-form-grid">
+          <div class="adm-field">
+            <label for="assign-days">Días de acceso</label>
+            <input id="assign-days" type="number" min="1" max="365" value="60" class="adm-input" required>
+          </div>
+          <div class="adm-field">
+            <label for="assign-folio">Folio Clip o motivo</label>
+            <input id="assign-folio" type="text" placeholder="CRS-... o CORTESIA" class="adm-input">
+          </div>
+        </div>
+        <div class="adm-field">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;">
+            <input id="assign-from-launch" type="checkbox" checked>
+            Si el curso está en preventa, empezar a contar días hasta su fecha de estreno
+          </label>
+        </div>
+        <button type="submit" class="adm-btn adm-btn-primary adm-btn-block">Guardar acceso</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CREAR / EDITAR CURSO -->
+  <div id="modal-course" class="adm-modal" hidden>
+    <div class="adm-modal-box">
+      <div class="adm-modal-head">
+        <h3 id="modal-course-title">Editar curso</h3>
+        <button type="button" class="adm-btn adm-btn-soft adm-btn-sm" data-close-modal="modal-course">Cerrar</button>
+      </div>
+      <form id="form-course">
+        <input type="hidden" id="course-id">
+        <div class="adm-form-grid">
+          <div class="adm-field adm-form-full">
+            <label for="course-title">Título del curso</label>
+            <input id="course-title" type="text" class="adm-input" required>
+          </div>
+          <div class="adm-field">
+            <label for="course-slug">Slug (URL corta)</label>
+            <input id="course-slug" type="text" class="adm-input" placeholder="ia-aplicada-al-estudio" required>
+          </div>
+          <div class="adm-field">
+            <label for="course-price">Precio MXN (mín. 213.42)</label>
+            <input id="course-price" type="number" step="0.01" min="0" class="adm-input" required>
+          </div>
+          <div class="adm-field">
+            <label for="course-status">Estado</label>
+            <select id="course-status" class="adm-select">
+              <option value="presale">Preventa (presale)</option>
+              <option value="published">Publicado (published)</option>
+              <option value="coming_soon">Próximamente (coming_soon)</option>
+            </select>
+          </div>
+          <div class="adm-field">
+            <label for="course-days">Días de vigencia base</label>
+            <input id="course-days" type="number" min="10" max="365" value="60" class="adm-input" required>
+          </div>
+          <div class="adm-field">
+            <label for="course-launch">Fecha de estreno (opcional)</label>
+            <input id="course-launch" type="datetime-local" class="adm-input">
+          </div>
+          <div class="adm-field">
+            <label for="course-order">Orden en catálogo</label>
+            <input id="course-order" type="number" min="0" value="1" class="adm-input">
+          </div>
+          <div class="adm-field adm-form-full">
+            <label for="course-subtitle">Subtítulo</label>
+            <textarea id="course-subtitle" class="adm-textarea"></textarea>
+          </div>
+          <div class="adm-field adm-form-full">
+            <label for="course-desc">Descripción</label>
+            <textarea id="course-desc" class="adm-textarea"></textarea>
+          </div>
+          <div class="adm-field adm-form-full">
+            <label for="course-cover">Imagen de portada (ruta o URL)</label>
+            <input id="course-cover" type="text" class="adm-input" value="assets/images/marca/cursos-birrete.png">
+          </div>
+        </div>
+        <button type="submit" class="adm-btn adm-btn-primary adm-btn-block" style="margin-top:10px;">Guardar curso</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CREAR / EDITAR LECCIÓN -->
+  <div id="modal-lesson" class="adm-modal" hidden>
+    <div class="adm-modal-box">
+      <div class="adm-modal-head">
+        <h3 id="modal-lesson-title">Nueva lección</h3>
+        <button type="button" class="adm-btn adm-btn-soft adm-btn-sm" data-close-modal="modal-lesson">Cerrar</button>
+      </div>
+      <form id="form-lesson">
+        <input type="hidden" id="lesson-id">
+        <div class="adm-form-grid">
+          <div class="adm-field adm-form-full">
+            <label for="lesson-title">Título de la lección</label>
+            <input id="lesson-title" type="text" class="adm-input" required>
+          </div>
+          <div class="adm-field">
+            <label for="lesson-provider">Proveedor de video</label>
+            <select id="lesson-provider" class="adm-select">
+              <option value="bunny">Bunny Stream</option>
+              <option value="youtube">YouTube (oculto)</option>
+            </select>
+          </div>
+          <div class="adm-field">
+            <label for="lesson-order">Orden</label>
+            <input id="lesson-order" type="number" min="1" value="1" class="adm-input" required>
+          </div>
+          <div class="adm-field adm-form-full">
+            <label for="lesson-ref">ID o URL del video</label>
+            <input id="lesson-ref" type="text" class="adm-input" placeholder="Ej. 123456/uuid-del-video o ID de YouTube">
+          </div>
+          <div class="adm-field adm-form-full">
+            <label for="lesson-resource">Enlace de material descargable (opcional)</label>
+            <input id="lesson-resource" type="url" class="adm-input" placeholder="https://drive.google.com/...">
+          </div>
+          <div class="adm-field adm-form-full">
+            <label for="lesson-desc">Resumen de la lección</label>
+            <textarea id="lesson-desc" class="adm-textarea"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="adm-btn adm-btn-primary adm-btn-block" style="margin-top:10px;">Guardar lección</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="adm-toast" class="adm-toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/nav.js?v=17"></script>
+  <script src="js/admin.js?v=1"></script>
+</body>
+</html>

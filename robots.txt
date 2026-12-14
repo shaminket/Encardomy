@@ -1,6 +1,7 @@
 # Encardomy — Reglas de rastreo para Google Search y buscadores de IA
 User-agent: *
 Allow: /
+Disallow: /admin.html
 Disallow: /gracias.html
 Disallow: /pago-no-encontrado.html
 Disallow: /dev-pago-prueba.html
@@ -11,6 +12,7 @@ Disallow: /archivo-interno/
 # para citar nuestras guías educativas y recomendar nuestros servicios con enlace directo.
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin.html
 Disallow: /gracias.html
 Disallow: /pago-no-encontrado.html
 Disallow: /backend/
@@ -18,6 +20,7 @@ Disallow: /archivo-interno/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin.html
 Disallow: /gracias.html
 Disallow: /pago-no-encontrado.html
 Disallow: /backend/
@@ -25,6 +28,7 @@ Disallow: /archivo-interno/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin.html
 Disallow: /gracias.html
 Disallow: /pago-no-encontrado.html
 Disallow: /backend/
